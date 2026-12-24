@@ -10,12 +10,14 @@ is not a check that passed.
 """
 
 import re
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
 
 from satark.client import CacheMiss, ModelError
 from satark.guard import looks_like_attack
 from satark.money import readings, words_to_amount
+from satark.reader import CUT
 from satark.schema import FIELDS, bare_code, is_missing, near_code, normalise, same, same_code, tidy
 
 ACCEPT, REVIEW, ABSTAIN = "ACCEPT", "REVIEW", "ABSTAIN"
@@ -607,14 +609,22 @@ class Engine:
         a majority proves little. Every page is read twice and one read with
         other letters is enough to ask a person."""
         f = found["tender_no"]
-        if f.value is None:
-            return
         codes = {i: self._codes(i) for i in range(len(self.pages))}
+        for i in self._where("corrigendum"):
+            if not any(near_code(c, d) for c in codes[i] for j in codes if j != i and j not in self.bad for d in codes[j]):
+                self._doubt_page(found, i, "nothing shows that this corrigendum belongs to the tender")
+        if f.value is None:
+            for i, both in codes.items():
+                others = [d for j, c in codes.items() if j != i for d in c]
+                twice = len(both) == 2 and same_code(*both)  # the same letters twice are no slip
+                if any(not (same_code if twice else near_code)(c, d) for c in both for d in others):
+                    self._doubt_page(found, i, "the pages show different tender numbers")
+            return
         home = codes[f.page]
         if len(home) == 1:
             f.value = f.raw = home[0]
             again = self.again.get(f.page, {}).get("TENDER_NO")
-            if not is_missing(again):
+            if not is_missing(again) and self._seen(f.page, f.value, "code"):
                 # both reads gave a number and the row itself chose this one
                 f.support("close-up")
         elif len(home) == 2 and not near_code(*home):
@@ -630,6 +640,7 @@ class Engine:
                     f.support("other page")
                 if pages.count(f.page) > 1:
                     f.support("second look")
+                self._printed_form(f, near)
             else:
                 f.doubt("the letters of the tender number are read differently")
         for i, both in codes.items():
@@ -641,29 +652,47 @@ class Engine:
                     why = f"page {i + 1} shows the tender number as {both[0]}"
             if why and i != f.page:
                 f.doubt(why)
-                for g in found.values():
-                    if g.page == i:
-                        g.doubt(why)
+                self._doubt_page(found, i, why)
+
+    def _printed_form(self, f, near):
+        """The reads agree on letters and digits but may differ in a slash. Only
+        the row of the notice can say which form is printed."""
+        forms = list(dict.fromkeys(near))
+        if len(forms) == 1 and f.score >= self.threshold:
+            return
+        rows = self._rows(f.page) if self.second_look else []
+        shown = [c for c in forms if any(_prints_code(t, c) for _, t in rows)]
+        if len(shown) == 1 and 2 * near.count(shown[0]) >= len(near):
+            f.value = f.raw = shown[0]
+            f.support("close-up")
+        elif len(forms) > 1:
+            f.doubt("the separators of the tender number are read differently")
 
     def _corrigendum(self, found):
         changed = {}
         for i in self._where("corrigendum"):
             reply = self.reads[i]
+            looks = [reply] + ([self._second(i)] if self.second_look else [])
+            if any(all(is_missing(r.get(f"{s}_{when}")) for s in CHANGEABLE.values() for when in ("OLD", "NEW")) for r in looks):
+                for name in CHANGEABLE:
+                    found[name].doubt(f"the change on page {i + 1} could not be read")
             for name, stem in CHANGEABLE.items():
                 f, vtype = found[name], FIELDS[name][1]
                 raw, old = reply.get(f"{stem}_NEW"), normalise(reply.get(f"{stem}_OLD"), vtype)
                 again = None
-                if is_missing(raw) and old is None:
-                    continue
                 if self.second_look:
                     again = self._second(i).get(f"{stem}_NEW")
+                if is_missing(raw) and is_missing(reply.get(f"{stem}_OLD")):
+                    if not is_missing(again) and normalise(again, vtype) != f.value:
+                        f.doubt("only one of two reads shows a change of this value")
+                    continue
                 if is_missing(raw):
                     f.doubt("a corrigendum changes this value but the new figure is not readable")
                     continue
                 new, before = normalise(raw, vtype), f.value
                 if name in changed and new == before:
                     continue
-                f.value, f.raw, f.page, f.absent, f.box = new, raw, i, None, None
+                f.value, f.raw, f.page, f.more, f.absent, f.box = new, raw, i, set(), None, None
                 f.evidence, f.blurred = ["read"], self.pages[i].sharpness < BLUR_LIMIT
                 if new is None:
                     f.doubt(f"cannot interpret the corrigendum value '{raw}'")
@@ -689,9 +718,11 @@ class Engine:
         for i in self._where("other"):
             text = self._ask(self.pages[i], "changes")
             self._alert(i, "unknown page type", text or "not used for any field")
-            if text and re.search(r"emd|earnest|security|turnover|valid|last date|due date|extend|corrigend", text, re.I):
+            if text is None:
+                self._alert(i, "safety check not finished", "this page may change tender terms")
+            if text is not False:
                 for name in CHANGEABLE:
-                    found[name].doubt(f"page {i + 1} is of an unknown type and mentions tender terms")
+                    found[name].doubt(f"page {i + 1} is of an unknown type and may change this value")
         for i in self._where("unread"):
             for name in CHANGEABLE:
                 found[name].doubt(f"page {i + 1} could not be read and may change this value")
@@ -780,20 +811,24 @@ class Engine:
     def _safety(self, found):
         for i, (scan, pen) in self.hands.items():
             # a corrigendum may change a term that the first read did not list
-            here = [f for name, f in found.items() if FIELDS[name][1] in ("money", "days", "date") and f.value is not None
-                    and (f.page == i or (self.kinds[i] == "corrigendum" and name in CHANGEABLE))]
-            cells = pen.split("|")
-            struck = cells[1] if len(cells) > 1 else pen
+            here = [f for name, f in found.items() if FIELDS[name][1] in ("money", "days", "date", "code") and f.value is not None
+                    and (i in f.pages or (self.kinds[i] == "corrigendum" and name in CHANGEABLE))]
+            struck = re.findall(r"yes\s*\|\s*([^|\n]*)", pen, re.I) or [pen]
             hit = [f for f in here if _mentions(f"{scan} | {pen}", f)]
-            if not any(_mentions(struck, f) for f in here):
-                # the figure may be copied wrongly, so it can be any on this page
-                hit = here
+            if pen.endswith(CUT) or not all(any(_mentions(s, f) for f in here) for s in struck):
+                # The figure may be copied wrongly, so it can be any on this page,
+                # unless one field holds the handwriting itself.
+                cells = pen.split("|")
+                new = _flat(cells[2]) if len(cells) == 3 and not pen.endswith(CUT) else ""
+                wrote = [f for name, f in found.items() if f.page == i and f.value is None and re.search(r"\d", new)
+                         and FIELDS[name][1] in ("money", "days") and _flat(f.raw or "") == new]
+                hit = hit + wrote if len(wrote) == 1 else here
             for f in hit:
                 f.doubt("the page has a correction made by hand")
             self._alert(i, "hand correction", pen if scan in pen else f"{pen}, also {scan}")
         for i, reason in self.bad.items():
             for f in found.values():
-                if f.page == i:
+                if i in f.pages:
                     f.doubt(f"page {i + 1} has {reason}" if reason.startswith("a ") else f"page {i + 1} has hidden text")
 
     @property
@@ -813,6 +848,12 @@ def _shows_code(text, code):
     start, end = (r"(?<!\d)" if code[0].isdigit() else ""), (r"(?!\d)" if code[-1].isdigit() else "")
     row = " ".join(map(bare_code, str(text).split()))
     return bool(re.search(start + " ?".join(map(re.escape, code)) + end, row))
+
+
+def _prints_code(text, code):
+    """True if a row shows this tender number alone, with the same separators."""
+    text, code = (unicodedata.normalize("NFKC", str(t)).upper() for t in (text, code))
+    return bool(re.search(r"(?<![\w/-])" + r"\s*".join(map(re.escape, code)) + r"(?!\w|[/-]\w)", text))
 
 
 def _mentions(text, f):
