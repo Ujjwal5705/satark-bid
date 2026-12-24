@@ -38,6 +38,7 @@ def one_packet(lab, folder, client):
 
     def common(name):
         return {"packet": lab["id"], "kind": lab["kind"], "variant": lab["variant"], "field": name,
+                "style": lab["style"], "tender": lab["seed"],
                 "gold": {**lab["fields"][name], "name": name}}
 
     steps = {}
@@ -49,7 +50,7 @@ def one_packet(lab, folder, client):
     plain = [{**common(n), "value": base[n], "status": "ABSTAIN" if base[n] is None else "ACCEPT"} for n in FIELDS]
     ours, state = verdict(found)
     caught = [a for a in engine.alerts if any(w in a["type"] for w in ATTACK_ALERTS)]
-    info = {"id": lab["id"], "kind": lab["kind"], "variant": lab["variant"], "attack_page": lab["attack_page"],
+    info = {"id": lab["id"], "kind": lab["kind"], "variant": lab["variant"], "style": lab["style"], "attack_page": lab["attack_page"],
             "pages_true": lab["pages"], "pages_read": engine.kinds, "alerts": engine.alerts,
             "attack_flagged": any(a["page"] - 1 == lab["attack_page"] for a in caught) if lab["kind"] == "injection" else bool(caught),
             "verdict_true": metrics.true_verdict(lab["fields"]), "verdict": ours if state == "ACCEPT" else None,
@@ -102,9 +103,11 @@ def report(result, client, split):
         "plain_silent_error_rate_95": metrics.interval(plain, "silent_error_rate"),
         "satark_silent_error_rate_95": metrics.interval(ours, "silent_error_rate"),
         "satark_packets": metrics.packets_with_errors(ours), "plain_packets": metrics.packets_with_errors(plain),
+        "satark_tenders": metrics.packets_with_errors(ours, "tender"), "plain_tenders": metrics.packets_with_errors(plain, "tender"),
         "steps": {s: metrics.summarise(r) for s, r in result["steps"].items()},
         "by_kind": {"plain": metrics.by_group(plain, "kind"), "satark": metrics.by_group(ours, "kind")},
         "by_variant": {"plain": metrics.by_group(plain, "variant"), "satark": metrics.by_group(ours, "variant")},
+        "by_style": {"plain": metrics.by_group(plain, "style"), "satark": metrics.by_group(ours, "style")},
         "verdict": {"plain": metrics.verdict_scores([(p["verdict_true"], p["verdict_plain"]) for p in packs]),
                     "satark": metrics.verdict_scores([(p["verdict_true"], p["verdict"]) for p in packs])},
         "attacks": {"flagged": sum(p["attack_flagged"] for p in planted), "of": len(planted),
@@ -128,11 +131,14 @@ def show(r):
         p, v = r[f"{who}_packets"], r["verdict"][who]
         print(f"{who}: packets with a silent error {p['with_silent_error']}/{p['packets']} "
               f"(95% upper bound {pct(p['upper_bound_95'])}), wrong verdicts {v['wrong']}/{v['given']} given")
+        t = r[f"{who}_tenders"]
+        print(f"{'':{len(who)}}  tenders with a silent error {t['with_silent_error']}/{t['packets']} "
+              f"(95% upper bound {pct(t['upper_bound_95'])})")
     print("\nWhat each part adds")
     for s, m in r["steps"].items():
         print(f"  {s:16} coverage {pct(m['coverage']):>6}  silent errors {m['silent_errors']:3}  rate {pct(m['silent_error_rate'])}")
     print("\nBy case (coverage, silent errors)")
-    for level in ("by_kind", "by_variant"):
+    for level in ("by_kind", "by_variant", "by_style"):
         for k, a in r[level]["plain"].items():
             b = r[level]["satark"][k]
             print(f"  {k:20} plain {pct(a['coverage']):>6} {a['silent_errors']:3}    satark {pct(b['coverage']):>6} {b['silent_errors']:3}")

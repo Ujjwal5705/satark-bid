@@ -51,3 +51,25 @@ def test_baseline_replies_are_read_generously():
     assert _read_json('{"bid": {"vendor": "A"}, "emd_paid": 500}') == {"vendor": "A", "emd_paid": 500}
     assert _read_json('```json\n{"vendor": "A B", "emd_paid": 500, "due_date": null, "sub')["vendor"] == "A B"
     assert _read_json("sorry") == {}
+
+
+def test_damaged_copies_of_one_tender_count_once():
+    from evals.metrics import packets_with_errors
+    gold = {"kind": "answer", "value": 1, "name": "subtotal"}
+    rows = [{"packet": f"p{i}", "tender": i // 4, "gold": gold, "value": 1, "status": "ACCEPT"} for i in range(8)]
+    assert packets_with_errors(rows)["packets"] == 8
+    by_tender = packets_with_errors(rows, "tender")
+    assert by_tender["packets"] == 2 and by_tender["upper_bound_95"] > packets_with_errors(rows)["upper_bound_95"]
+
+
+def test_the_baseline_gets_a_fair_reading():
+    from types import SimpleNamespace
+    from evals.baseline import ask_baseline
+
+    def ask(text):
+        client = SimpleNamespace(ask=lambda *a: SimpleNamespace(text=text, truncated=False))
+        return ask_baseline(client, [])[0]
+    assert ask('{"grand_total": "<illegible_complete></illegible_complete>"}')["grand_total"] is None
+    assert ask('{"emd_paid": "Rs. 50.000"}')["emd_paid"] == 50000
+    got = ask('{"emd_paid": 50,000, "subtotal": 1,45,000, "vendor": "A"}')
+    assert (got["emd_paid"], got["subtotal"]) == (50000, 145000)

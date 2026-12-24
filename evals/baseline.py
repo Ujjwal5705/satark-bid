@@ -1,13 +1,16 @@
 """Plain Patram: every page in one request, one JSON answer, everything trusted.
 
-The prompt explains each field and asks for null when a value is absent, so the
-baseline gets a fair chance to abstain by itself.
+The prompt explains each field and asks for null when a value is absent, in
+conflict or changed by hand, so the baseline is told about every case in which
+an accepted value counts as an error.
 """
 
 import json
 import re
 
-from satark.schema import FIELDS, is_missing, normalise
+from satark.money import readings
+from satark.reader import unread
+from satark.schema import FIELDS, is_missing, normalise, tidy
 
 PROMPT = """These images are the pages of one tender packet. Extract these fields as JSON.
 tender_no: tender number
@@ -24,7 +27,7 @@ gst_amount: GST amount
 grand_total: bill of quantities grand total
 avg_turnover: average turnover in the certificate
 eligible: YES if turnover, EMD and validity of the bidder all meet the requirement, otherwise NO
-Copy values exactly as printed. Use null if a value is missing or unreadable. Output JSON only."""
+Copy values exactly as printed. Use null if a value is missing or unreadable, if the pages contradict each other about it, or if it was changed by hand. Output JSON only."""
 
 
 def _read_json(text):
@@ -34,7 +37,7 @@ def _read_json(text):
         data = json.loads(m.group(0))
     except (AttributeError, json.JSONDecodeError):
         pairs = re.findall(r'"(\w+)"\s*:\s*(?:"([^"]*)"|([\d.,]+)|(null))', text)
-        data = {k: a or b or None for k, a, b, _ in pairs}
+        data = {k: a or b.rstrip(".,") or None for k, a, b, _ in pairs}
     flat = {}
     for k, v in data.items() if isinstance(data, dict) else ():
         flat.update(v if isinstance(v, dict) else {k: v})
@@ -48,7 +51,12 @@ def ask_baseline(client, pages):
     out = {}
     for name, (_, vtype, _) in FIELDS.items():
         raw = data.get(name)
+        if not is_missing(raw) and unread(str(raw)):
+            raw = None
         value = normalise(raw, vtype)
+        if value is None and vtype == "money" and readings(raw):
+            # 50.000 on a rupee form most likely means fifty thousand
+            value = tidy(readings(raw)[-1])
         # an answer we cannot parse is still an answer the user would have seen
         out[name] = str(raw) if value is None and not is_missing(raw) else value
     said = str(data.get("eligible", "")).strip().upper()

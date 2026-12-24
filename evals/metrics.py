@@ -32,6 +32,10 @@ def summarise(rows):
         "coverage": _ratio(len(accepted), len(rows)),
         "silent_errors": len(wrong),
         "silent_error_rate": _ratio(len(wrong), len(accepted)),
+        # the same errors by what the packet really holds
+        "wrong_value": sum(r["gold"]["kind"] in ("answer", "obscured") for r in wrong),
+        "not_in_packet": sum(r["gold"]["kind"] == "missing" for r in wrong),
+        "contradicted": sum(r["gold"]["kind"] == "conflict" for r in wrong),
         "coverage_of_answerable": _ratio(len(good_accepted), len(good)),
         "sent_to_person": _ratio(sum(r["status"] == "REVIEW" for r in rows), len(rows)),
         "abstained_when_missing": _ratio(sum(r["status"] == "ABSTAIN" for r in absent), len(absent)),
@@ -65,15 +69,18 @@ def interval(rows, name, rounds=1000, seed=0):
     return [values[int(0.025 * len(values))], values[int(0.975 * len(values)) - 1]] if values else None
 
 
-def packets_with_errors(rows):
+def packets_with_errors(rows, unit="packet"):
     """Count packets with a silent error and give an exact 95% upper bound.
+
+    With unit="tender" all packets made from one tender count once, because
+    damaged copies of the same tender are not independent.
 
     The bootstrap says [0, 0] when nothing went wrong, which would claim a
     certainty that a small test set cannot give.
     """
     packs = defaultdict(bool)
     for r in rows:
-        packs[r["packet"]] |= r["status"] == "ACCEPT" and is_silent_error(r["gold"], r["value"])
+        packs[r[unit]] |= r["status"] == "ACCEPT" and is_silent_error(r["gold"], r["value"])
     n, k = len(packs), sum(packs.values())
     low, high = k / n, 1.0
     for _ in range(50):
