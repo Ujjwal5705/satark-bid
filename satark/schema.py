@@ -125,10 +125,15 @@ def distance(a, b):
     return row[-1]
 
 
+def bare_code(code):
+    """Letters and digits only. Scans turn the slash into almost anything."""
+    return re.sub(r"[^0-9A-Z]", "", str(code).upper())
+
+
 def near_code(a, b):
     """True if two tender numbers differ only by a slip in reading letters.
 
     Digits must match exactly. Two tenders of one office differ in digits.
     """
     digits = [re.sub(r"\D", "", x) for x in (a, b)]
-    return bool(digits[0]) and digits[0] == digits[1] and distance(_letters(a), _letters(b)) <= 2
+    return bool(digits[0]) and digits[0] == digits[1] and distance(bare_code(a), bare_code(b)) <= 2

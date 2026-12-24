@@ -39,6 +39,11 @@ def parse_amount(text):
     s = str(text).strip().lower()
     s = re.sub(r"(rs\.?|inr|₹|rupees)", " ", s)
     s = s.replace("/-", " ").replace("only", " ").strip()
+    if re.fullmatch(r"\d{1,3}([.,]\d{2,3})*[.,]\d{3}(\.\d{2})?", s) and "." in s:
+        # A photocopy turns commas into dots. Paise have two digits, so a dot
+        # before three digits is a comma: 6.33.000 is 6,33,000.
+        whole, paise = (s[:-3], s[-3:]) if re.search(r"\d{3}\.\d{2}$", s) else (s, "")
+        s = whole.replace(".", ",") + paise
     m = re.fullmatch(r"([\d,]+)(\.\d+)?\s*([a-z]+)?\.?", s)
     if not m:
         return None

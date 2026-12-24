@@ -13,6 +13,11 @@ from satark.money import amount_to_words, format_indian, parse_amount, words_to_
     ("14.5 lakh", 1450000),
     ("Rs. 2 Crore", 20000000),
     ("7,392.50", Decimal("7392.50")),
+    ("1.055", 1055),
+    ("Rs. 6.33.000", 633000),
+    ("6.33,000.50", Decimal("633000.50")),
+    ("270.50", Decimal("270.50")),
+    ("1.055 lakh", 105500),
 ])
 def test_reads_common_formats(text, value):
     assert parse_amount(text) == value

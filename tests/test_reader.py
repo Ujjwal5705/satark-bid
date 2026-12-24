@@ -1,4 +1,8 @@
-from satark.reader import parse_lines
+from types import SimpleNamespace
+
+import pytest
+
+from satark.reader import Reader, parse_lines
 
 
 def test_echoed_prompt_words_are_understood():
@@ -28,3 +32,23 @@ def test_rows_that_start_with_the_item_name():
     got = parse_lines("ITEM | qty | rate | amount\nRoad restoration | 220 | 1,050 | 2,31,000\n"
                       "Notice board 4x6 ft | 180 | 2,515 | 4,52,700\nTotal | 2 | 3 | 4")
     assert got["ITEM"] == [["220", "1,050", "2,31,000"], ["180", "2,515", "4,52,700"]]
+
+
+def replies(text, truncated=False):
+    ask = lambda *a: SimpleNamespace(text=text, truncated=truncated)
+    page = SimpleNamespace(zoom=None, rows=lambda: [(0, 0, 9, 9)], row_shot=lambda box: None)
+    return Reader(SimpleNamespace(ask=ask)), page
+
+
+@pytest.mark.parametrize("text, changed", [
+    ("NO", False), ("No.", False), ("**NO**", False), ("YES | Rs. 5,000 | 6,000", True),
+    ("", True), ("Not readable", True), ("The figure 5,000 is crossed out", True)])
+def test_only_a_clear_no_means_no_pen_change(text, changed):
+    reader, page = replies(text)
+    assert bool(reader.pen(page)) is changed
+
+
+def test_a_cut_or_tagged_row_counts_as_unread():
+    for text, cut in (("Rs. 50,0", True), ("<illegible_partial>Rs. 50,000</illegible_partial>", False)):
+        reader, page = replies(text, cut)
+        assert reader.rows(page) == [((0, 0, 9, 9), "UNCLEAR")]

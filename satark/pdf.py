@@ -53,6 +53,18 @@ class Page:
     def rows(self):
         return text_rows(self.zoom.image)
 
+    def row_shot(self, box):
+        """One row, cut to its text and padded. A long thin strip gets squeezed
+        on its way into the model and comes back as invented text."""
+        strip = self.zoom.image.crop(box)
+        inked = np.where(_writing(strip).sum(axis=0) > 0)[0]
+        if len(inked):
+            strip = strip.crop((max(0, int(inked[0]) - 25), 0, min(strip.width, int(inked[-1]) + 25), strip.height))
+        width = strip.width + 80
+        out = Image.new("RGB", (width, max(strip.height + 80, width // 5)), "white")
+        out.paste(strip, (40, (out.height - strip.height) // 2))
+        return Shot(out, f"{self.zoom.key}|row{tuple(int(v) for v in box)}")
+
 
 def _render(page, width):
     scale = width / page.rect.width
