@@ -306,8 +306,8 @@ class Engine:
             closed = False
             for i in self._where(kind):
                 reply = self.reads[i]
-                if closed and reply["ITEM"]:
-                    # a second complete bill, compare it instead of joining it
+                if closed:
+                    # a second bill or a summary, compare it instead of joining it
                     mine, other = add_up(doc), add_up(reply)
                     if mine.gst is not None and other.gst is not None and mine.gst != other.gst:
                         clash.add("GST")
@@ -316,12 +316,16 @@ class Engine:
                         doc[part] += reply[part]
                     if reply["TAX"]:
                         source.setdefault("GST", i)
-                for key, raw in reply.items():
-                    if key in ("ITEM", "TAX") or (key != "CUT" and is_missing(raw)):
+                for key, raw in [*reply.items(), *reply.get("MORE", [])]:
+                    if key in ("ITEM", "TAX", "MORE") or (key != "CUT" and is_missing(raw)):
                         continue
                     if key not in doc:
                         doc[key], source[key] = raw, i
-                    elif key not in ("CUT", "TENDER_NO", "WORDS"):
+                    elif key == "WORDS":
+                        said = [words_to_amount(w) for w in (doc[key], raw)]
+                        if None not in said and said[0] != said[1]:
+                            clash.add("PRICE")
+                    elif key not in ("CUT", "TENDER_NO"):
                         t = _type(key)
                         if not same(normalise(doc[key], t), normalise(raw, t), t):
                             clash.add(key)
@@ -364,7 +368,8 @@ class Engine:
         f.more = set(spots) if kind == "boq" else {self.source[kind][k] for k in proof if k in self.source[kind]}
         f.blurred = self.pages[f.page].sharpness < BLUR_LIMIT
         f.raw, f.value = self._raw(self.doc[kind], name)
-        if KEYS[name] in self.clash[kind]:
+        years = {"YEAR1", "YEAR2", "YEAR3"} if name == "avg_turnover" else set()
+        if (years | {KEYS[name]}) & self.clash[kind]:
             f.doubt(f"two {label} pages give different values")
         if f.value is not None:
             f.support("read")
@@ -721,18 +726,24 @@ class Engine:
                     found[name].doubt(f"the change on page {i + 1} could not be read")
             for name, stem in CHANGEABLE.items():
                 f, vtype = found[name], FIELDS[name][1]
-                raw, old = reply.get(f"{stem}_NEW"), normalise(reply.get(f"{stem}_OLD"), vtype)
+                raw, quoted = reply.get(f"{stem}_NEW"), reply.get(f"{stem}_OLD")
+                if is_missing(quoted) and self.second_look:
+                    quoted = self._second(i).get(f"{stem}_OLD")
+                old = normalise(quoted, vtype)
                 again = None
                 if self.second_look:
                     again = self._second(i).get(f"{stem}_NEW")
                 if is_missing(raw) and is_missing(reply.get(f"{stem}_OLD")):
-                    if not is_missing(again) and normalise(again, vtype) != f.value:
+                    late = self.second_look and not is_missing(self._second(i).get(f"{stem}_OLD"))
+                    if (late and is_missing(again)) or not is_missing(again) and normalise(again, vtype) != f.value:
                         f.doubt("only one of two reads shows a change of this value")
                     continue
                 if is_missing(raw):
                     f.doubt("a corrigendum changes this value but the new figure is not readable")
                     continue
                 new, before = normalise(raw, vtype), f.value
+                if any(k == f"{stem}_NEW" and normalise(v, vtype) != new for k, v in reply.get("MORE", [])):
+                    f.doubt("the corrigendum shows two new values")
                 if name in changed and new == before:
                     continue
                 f.value, f.raw, f.page, f.more, f.absent, f.box = new, raw, i, set(), None, None
@@ -740,6 +751,8 @@ class Engine:
                 if new is None:
                     f.doubt(f"cannot interpret the corrigendum value '{raw}'")
                     continue
+                if old is None and not is_missing(quoted) and before not in [tidy(v) for v in readings(quoted)]:
+                    f.doubt("the old value in the corrigendum could not be compared with the notice")
                 if new == old:
                     f.doubt("the corrigendum shows the same old and new value")
                 if again is not None and self.second_look:
@@ -861,6 +874,7 @@ class Engine:
                     and (i in f.pages or (self.kinds[i] == "corrigendum" and name in CHANGEABLE))]
             struck = re.findall(r"yes\s*\|\s*([^|\n]*)", pen, re.I) or [pen]
             hit = [f for f in here if _mentions(f"{scan} | {pen}", f)]
+            struck += [t for t in re.findall(r"(?<![\d,.])\d{1,3}(?:[,.]\d{2,3})*[,.]\d{3}(?![\d,.]*\d)", scan) if t not in pen]
             if pen.endswith(CUT) or not all(any(_mentions(s, f) for f in here) for s in struck):
                 # The figure may be copied wrongly, so it can be any on this page,
                 # unless one field holds the handwriting itself.
@@ -869,6 +883,12 @@ class Engine:
                 wrote = [f for name, f in found.items() if f.page == i and f.value is None and re.search(r"\d", new)
                          and FIELDS[name][1] in ("money", "days") and _flat(f.raw or "") == new]
                 hit = hit + wrote if len(wrote) == 1 else here
+            bill = [found[n] for n in ("subtotal", "gst_amount", "grand_total")]
+            if any(f in hit for f in bill):
+                # the figures of a bill follow from each other
+                hit = hit + [f for f in bill if f.value is not None]
+                if found["form_price"].value is not None and _mentions(f"{scan} | {pen}", bill[2]):
+                    hit.append(found["form_price"])
             for f in hit:
                 f.doubt("the page has a correction made by hand")
             self._alert(i, "hand correction", pen if scan in pen else f"{pen}, also {scan}")

@@ -116,6 +116,8 @@ def parse_lines(text, truncated=False):
             out["TAX"].append([name] + ([rate.group()] if rate else []) + parts[1:])
         elif name and name not in out:
             out[name] = parts[1]
+        elif name and not is_missing(parts[1]):
+            out.setdefault("MORE", []).append((name, parts[1]))
         elif name is None and len(parts) >= 4 and not _TOTAL.search(parts[0]) \
                 and all(re.search(r"\d", c) for c in parts[-3:]):
             # Patram sometimes writes the item name where we asked for ITEM

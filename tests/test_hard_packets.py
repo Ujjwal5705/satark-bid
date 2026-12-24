@@ -142,3 +142,52 @@ def test_the_rate_in_the_label_of_the_tax_line_is_used():
     check({"gst_amount": REVIEW, "grand_total": REVIEW},
           first={"boq": wrong, "bid_form": {"PRICE": "2,36,000", "WORDS": "Rupees Two Lakh Thirty Six Thousand Only"}})
     check(dict.fromkeys(BILL, ACCEPT), first={"boq": fields("SUBTOTAL | 2,00,000\nGST @ 12% | 24,000\nTOTAL | 2,24,000")})
+
+
+# --- figures changed by hand, and figures that are printed twice
+
+@pytest.mark.parametrize("page, hand, pen, doubted", [
+    ("boq", "2,00,000", "YES | 2,00,000 | 1,80,000", ("subtotal", "gst_amount", "grand_total")),
+    ("boq", "2,24,000", "YES | 2,24,000 | 2,14,000", BILL),
+    ("bid_form", "Rs. 45,000, Rs. 2,24,000", "YES | 2,24,000 | 2,42,000", ("form_price", "emd_paid", "validity_offered")),
+    ("bid_form", "Rs. 2,24,000 changed to Rs. 2,42,000", "YES | 2,24,000 | 2,42,000", ("form_price",))])
+def test_a_pen_change_reaches_what_depends_on_it(page, hand, pen, doubted):
+    _, status, _ = run(scans={page: {"hand": hand, "pen": pen}})
+    assert {n for n, s in status.items() if s != ACCEPT} == set(doubted)
+
+
+@pytest.mark.parametrize("first, second, name, status", [
+    ({}, {"DUE_OLD": "06-07-2026"}, "due_date", REVIEW),
+    ({"TURNOVER_OLD": None}, {"TURNOVER_OLD": "Rs. 90,00,000"}, "min_turnover", REVIEW),
+    ({"EMD_OLD": "Rs. 40.000", "EMD_NEW": "Rs. 45,000"}, None, "emd_required", REVIEW),
+    ({"EMD_OLD": "Rs. 50.000", "EMD_NEW": "Rs. 45,000"}, None, "emd_required", ACCEPT),
+    (fields("EMD_OLD | 50,000\nEMD_NEW | 45,000\nEMD_NEW | 40,000"), None, "emd_required", REVIEW)])
+def test_the_old_value_of_a_corrigendum_must_fit_the_notice(first, second, name, status):
+    check({name: status}, kinds=FIVE, first={"corrigendum": first}, second=None if second is None else {"corrigendum": second})
+
+
+SUMMARY = {"TENDER_NO": GOOD["boq"]["TENDER_NO"], "SUBTOTAL": "2,00,000", "TOTAL": "2,24,000"}
+
+
+@pytest.mark.parametrize("bill_tax, summary_tax, status", [
+    (GOOD["boq"]["TAX"], [["GST", "18%", "36,000"]], REVIEW), (HALVES, HALVES, ACCEPT), (GOOD["boq"]["TAX"], GOOD["boq"]["TAX"], ACCEPT)])
+def test_a_summary_page_repeats_the_bill(bill_tax, summary_tax, status):
+    pages = {2: {**GOOD["boq"], "TAX": bill_tax}, 3: {**SUMMARY, "TAX": summary_tax}}
+    check({"gst_amount": status, "grand_total": ACCEPT}, kinds=("notice", "bid_form", "boq", "boq", "certificate"), by_page=pages)
+
+
+def test_a_second_page_with_other_figures_is_not_ignored():
+    years = {"VENDOR": "Tapti Traders LLP", "YEAR1": "Rs. 3,00,000", "YEAR2": "Rs. 3,30,000", "YEAR3": "Rs. 3,60,000"}
+    check({"avg_turnover": REVIEW}, kinds=("notice", "bid_form", "boq", "certificate", "certificate"),
+          by_page={3: GOOD["certificate"], 4: years})
+    words = {"TENDER_NO": GOOD["boq"]["TENDER_NO"], "WORDS": "Rupees Two Lakh Forty Two Thousand Only"}
+    check({"form_price": REVIEW}, kinds=("notice", "bid_form", "bid_form", "boq", "certificate"),
+          by_page={1: GOOD["bid_form"], 2: words})
+
+
+@pytest.mark.parametrize("kind, name, text, status", [
+    ("bid_form", "form_price", "PRICE | Rs. 2,24,000\nPRICE | Rs. 2,42,000", REVIEW),
+    ("notice", "due_date", "DUE | 06-07-2026\nDUE | 13-07-2026", REVIEW),
+    ("notice", "due_date", "DUE | 06-07-2026\nDUE | 06-07-2026", ACCEPT)])
+def test_two_lines_for_one_item(kind, name, text, status):
+    check({name: status}, first={kind: fields(text)})
