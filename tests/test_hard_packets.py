@@ -261,3 +261,23 @@ def test_a_turnover_with_its_own_unit_can_reject_a_bidder():
 def test_a_note_in_thousands_counts_behind_a_note_in_lakhs():
     check({"avg_turnover": REVIEW}, first=certificate("3,00,000", "3,30,000", "3,60,000", "3,30,000"),
           text={"certificate": "Paid up capital (Rs. in Lakhs) 5.00\nTurnover (Rs. in Thousands)"})
+
+
+@pytest.mark.parametrize("missed, full", [
+    (["1", "LS", "NOT FOUND"], ["1", "LS", "50,000"]), (["100", "NOT FOUND", "NOT FOUND"], ["100", "500", "50,000"])])
+def test_an_amount_that_only_the_second_read_finds(missed, full):
+    pipe = GOOD["boq"]["ITEM"][0]
+    kw = {"first": {"boq": {"ITEM": [pipe, missed]}}, "second": {"boq": {"ITEM": [pipe, full]}}}
+    rows = ["100 1,500 1,50,000", " ".join(full), "Total 2,00,000", "GST 12% 24,000", "Grand total 2,24,000"]
+    check(dict.fromkeys(BILL, ACCEPT), printed={"boq": rows}, **kw)
+    check({"subtotal": REVIEW, "grand_total": REVIEW}, printed={"boq": [rows[0], "1 LS", *rows[2:]]}, **kw)
+
+
+@pytest.mark.parametrize("row", [
+    ["1", "450", "Rate only"], ["10", "450", "NIL"], ["10", "450", "-"], ["1", "LS", "Included"], ["1", "LS", "Included in item 2"],
+    ["1", "Supply of cables"]])
+def test_a_row_without_an_amount_by_design(row):
+    items = GOOD["boq"]["ITEM"]
+    check(dict.fromkeys(BILL, ACCEPT), first={"boq": {"ITEM": items + [row]}})
+    # the other rows still have to add up
+    check({"subtotal": REVIEW, "grand_total": REVIEW}, first={"boq": {"ITEM": items[:1] + [row]}})

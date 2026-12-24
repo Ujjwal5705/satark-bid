@@ -166,6 +166,14 @@ def _tax(cell, rate, sub, total, scale):
     return values[0] if len(values) == 1 else None
 
 
+def _no_amount(cells):
+    """Rate only, Included, NIL or a heading. The sum shows whether that is true."""
+    cell = str(cells[-1]).strip()
+    if re.fullmatch(r"[-\u2013\u2014]+|\W*(rate only|r\.?o\b|nil\b|incl|free\b).*", cell, re.I):
+        return True
+    return not is_missing(cell) and not re.search(r"\d", cell) and (len(cells) < 3 or _money(cells[-2]) is None)
+
+
 def add_up(reply):
     """Check a bill the way a clerk would: rows, items, tax, then total."""
     b, scale = Bill(), _scale(reply)
@@ -182,6 +190,8 @@ def add_up(reply):
                         if abs(q * r * s - a) <= max(1, 0.005 * scale)]
                 rows.append(bool(fits))
                 amount = fits[0] if fits else amount
+        elif _no_amount(cells):
+            amount = 0
         elif len(cells) >= 3 and scale == 1:
             q, r = _quantity(cells[-3]), _money(cells[-2])
             amount = None if None in (q, r) else tidy(float(q) * float(r))
@@ -470,7 +480,8 @@ class Engine:
         reply = self.doc["boq"]
         result = add_up(reply)
         parsed = all(found[n].value is not None or found[n].raw is None for n in names)
-        if (result.failed or not parsed) and self.second_look and len(spots) == 1:
+        missed = bool(reply["ITEM"]) and result.items is None
+        if (result.failed or not parsed or missed) and self.second_look and len(spots) == 1:
             # Either a misread or a real error in the document. Read it again.
             second = self._second(spots[0])
             retry = add_up(second)
