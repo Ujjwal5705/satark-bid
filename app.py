@@ -63,9 +63,10 @@ def show_verdict(result, tampered):
     st.header(word)
     answer = report["verdict"]["eligible"]
     gaps, remarks = view.gaps(result), view.remarks(result)
-    # a pass must not look settled when somebody tried to steer the check or when
-    # a part of the check is missing
-    (st.warning if answer == "YES" and (tampered or gaps or remarks) else BOX[answer])(why)
+    # a pass must not look settled when somebody tried to steer the check, when a
+    # part of the check is missing or when any field still needs a person
+    unsettled = tampered or gaps or remarks or len(view.fields_with(result, ACCEPT)) < len(report["fields"])
+    (st.warning if answer == "YES" and unsettled else BOX[answer])(why)
     if tampered and answer:
         st.warning("This packet also shows signs of tampering. Read the part on tampering before you use this answer.")
     for line in gaps:
@@ -139,8 +140,8 @@ def show_rest(result):
         st.dataframe([{"Field": f["label"], "Value": view.show(f["field"], f["value"]), "Page": str(f["page"]),
                        "Evidence": view.plain(f["reason"]).removeprefix("supported by ")} for f in fields],
                      hide_index=True, height="content",
-                     column_config={"Field": st.column_config.Column(width=226),
-                                    "Value": st.column_config.Column(width=230),
+                     column_config={"Field": st.column_config.Column(width=210),
+                                    "Value": st.column_config.Column(width=190),
                                     "Page": st.column_config.Column(width=50)})
     else:
         st.write("No field was accepted.")

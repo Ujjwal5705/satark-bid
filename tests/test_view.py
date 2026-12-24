@@ -496,3 +496,10 @@ def test_the_marked_row_is_the_printed_row(angle, turn):
     red = (pixels[..., 0] - pixels[..., 1] > 80).any(axis=1).nonzero()[0]
     assert y0 <= red[0] and red[-1] <= y1 and x1 == ZOOM_WIDTH
     assert not (pixels[y0:y1].max(axis=2) < 90).any()
+
+
+def test_a_pass_is_green_only_when_every_field_is_accepted(app):
+    assert press(app(*packet())).success
+    at = press(app(*packet(change={"boq": {"TENDER_NO": "PWD/ROAD/2025-26/900"}})))
+    assert at.header[0].value == "Eligible" and not at.success
+    assert "Other parts of the packet are still open" in at.warning[0].value
