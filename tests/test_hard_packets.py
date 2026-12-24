@@ -43,7 +43,7 @@ def test_a_change_that_only_one_read_sees_goes_to_a_person():
 @pytest.mark.parametrize("printed", ["6th July 2026", "July 6, 2026", "6 July 2026"])
 def test_a_date_in_words_is_not_replaced_by_the_date_of_the_notice(printed):
     rows = ["Tender No NPPD/ELEC/2026-27/101 Date 01-06-2026", "Last date for submission " + printed]
-    found = check({"due_date": REVIEW}, first={"notice": {"DUE": printed}}, second={"notice": {"DUE": "01-06-2026"}},
+    found = check({"due_date": ACCEPT}, first={"notice": {"DUE": printed}}, second={"notice": {"DUE": "01-06-2026"}},
                   printed={"notice": rows})
     assert found["due_date"].value == "2026-07-06"
 
@@ -223,14 +223,15 @@ def test_the_emd_of_a_notice_in_thousands(unit, emd, status):
     assert verdict(found)[0] == ("YES" if status == ACCEPT else None)
 
 
-@pytest.mark.parametrize("due, issued, rows", [
-    ("6TH JULY 2026", "JUNE 1, 2026", ["DATED: JUNE 1, 2026", "LAST DATE: 6TH JULY 2026"]),
-    ("6th July 2026", "1st June 2026", ["Dated 1st June 2026", "Last date 6 th July 2026"]),
-    ("6th July 2026", "1st June 2026", ["Dated 1st June 2026, last date 6th of July 2026"]),
-    ("6th July 2026", "1st June 2026", ["Dated 1st June 2026, last date 6thJuly 2026"])])
-def test_the_date_of_issue_does_not_win_because_the_due_date_is_printed_oddly(due, issued, rows):
+@pytest.mark.parametrize("due, issued, rows, status", [
+    ("6TH JULY 2026", "JUNE 1, 2026", ["DATED: JUNE 1, 2026", "LAST DATE: 6TH JULY 2026"], ACCEPT),
+    ("6th July 2026", "1st June 2026", ["Dated 1st June 2026", "Last date 6 th July 2026"], ACCEPT),
+    ("6th July 2026", "1st June 2026", ["Dated 1st June 2026, last date 6th of July 2026"], REVIEW),
+    ("6th July 2026", "1st June 2026", ["Dated 1st June 2026, last date 6thJuly 2026"], REVIEW)])
+def test_the_date_of_issue_does_not_win_because_the_due_date_is_printed_oddly(due, issued, rows, status):
     for one, two in ((due, issued), (issued, due)):
-        check({"due_date": REVIEW}, first={"notice": {"DUE": one}}, second={"notice": {"DUE": two}}, printed={"notice": rows})
+        found = check({"due_date": status}, first={"notice": {"DUE": one}}, second={"notice": {"DUE": two}}, printed={"notice": rows})
+        assert status == REVIEW or found["due_date"].value == "2026-07-06"
 
 
 def test_a_month_without_a_day_does_not_stop_the_close_up():
@@ -288,13 +289,14 @@ def test_a_row_without_an_amount_by_design(row):
     ("bid_form", "EMD_PAID", "emd_paid", "DD No. 412233 for Rs. 50,000", ACCEPT),
     ("bid_form", "EMD_PAID", "emd_paid", "Rs. 5,000 of Rs. 50,000", REVIEW),
     ("bid_form", "VALIDITY", "validity_offered", "90 calendar days", ACCEPT),
-    ("bid_form", "VALIDITY", "validity_offered", "120 calendar days", REVIEW),
+    ("bid_form", "VALIDITY", "validity_offered", "120 calendar days", ACCEPT),  # the row prints 90
     ("notice", "DUE", "due_date", "06-07-2026 3 PM", ACCEPT),
     ("notice", "DUE", "due_date", "up to 3:00 PM on 06-07-2026", ACCEPT),
     ("notice", "DUE", "due_date", "from 01-06-2026 to 06-07-2026", REVIEW)])
 def test_a_second_read_that_adds_words(kind, key, name, text, status):
     rows = {"notice": ["Last date 06-07-2026 3 PM"], "bid_form": ["EMD Rs. 50,000 vide DD No. 412233", "Validity 90 calendar days"]}
-    check({name: status}, second={kind: {key: text}}, printed=rows)
+    found = check({name: status}, second={kind: {key: text}}, printed=rows)
+    assert found[name].value == {"emd_paid": 50000, "validity_offered": 90, "due_date": "2026-07-06"}[name]
 
 
 def test_another_page_can_prove_what_the_second_read_missed():
@@ -357,3 +359,42 @@ def test_a_long_bill_whose_first_page_was_cut(item, total, status):
 def test_cr_behind_a_full_figure_is_credit():
     check({"emd_paid": ACCEPT}, second={"bid_form": {"EMD_PAID": "Rs. 5,000"}}, printed={"bid_form": ["EMD Rs. 50,000 Cr. to A/c"]})
     check({"emd_paid": REVIEW}, second={"bid_form": {"EMD_PAID": "Rs. 5,000"}}, printed={"bid_form": ["Net worth Rs. 5.00 Cr."]})
+
+
+# --- patterns that a simulation with random misreads found
+
+FORM = ["Total quoted price Rs. 2,24,000", "EMD submitted Rs. 50,000"]
+
+
+@pytest.mark.parametrize("first, second", [("Rs. 5,000", "Rs. 2,24,000"), ("Rs. 2,24,000", "Rs. 5,000"), ("Rs. 2,24,000", "Rs. 2,24,000")])
+def test_the_figure_of_the_next_row_is_no_answer(first, second):
+    found = check({"emd_paid": REVIEW, "form_price": ACCEPT}, first={"bid_form": {"EMD_PAID": first}},
+                  second={"bid_form": {"EMD_PAID": second}}, printed={"bid_form": FORM})
+    assert verdict(found) == (None, REVIEW)
+
+
+def test_a_slip_in_one_read_is_still_settled_by_the_row():
+    found = check({"emd_paid": ACCEPT, "form_price": ACCEPT}, first={"bid_form": {"EMD_PAID": "Rs. 5,000"}},
+                  second={}, printed={"bid_form": FORM})
+    assert found["emd_paid"].value == 50000
+
+
+def test_a_figure_that_is_off_by_one_rupee_does_not_add_up():
+    check({"avg_turnover": REVIEW}, first=certificate("Rs. 30,00,000", "Rs. 33,00,000", "Rs. 36,00,000", "Rs. 33,00,001"))
+    check({"avg_turnover": ACCEPT}, first=certificate("Rs. 30,00,000", "Rs. 33,00,000", "Rs. 36,00,001", "Rs. 33,00,000"))
+    check({"grand_total": REVIEW}, first={"boq": {"TOTAL": "2,24,001"}})
+
+
+def test_validity_in_calendar_days():
+    found = check({"validity_required": ACCEPT}, first={"notice": {"VALIDITY": "90 calendar days"}})
+    assert found["validity_required"].value == 90
+
+
+@pytest.mark.parametrize("unit_row, status", [("Turnover (Rs. in Lakhs)", ACCEPT), ("UNCLEAR", REVIEW)])
+def test_an_unreadable_unit_is_not_taken_from_another_row(unit_row, status):
+    rows = ["(Rs. in Lakhs)", unit_row, "Average 33.00"]
+    check({"avg_turnover": status}, first=certificate("30.00", "33.00", "36.00", "33.00"), printed={"certificate": rows})
+
+
+def test_a_validity_of_a_few_days_is_a_lost_digit():
+    check({"validity_required": REVIEW}, first={"notice": {"VALIDITY": "9 days"}})

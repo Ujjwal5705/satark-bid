@@ -59,7 +59,7 @@ def _money(s):
 
 
 def _days(s):
-    m = re.fullmatch(r"(\d{1,3})\s*(\((.*?)\))?\s*(days?)?\s*(\((.*?)\))?\s*((from|after)\b.*)?\.?", s, re.I)
+    m = re.fullmatch(r"(\d{1,3})\s*(\((.*?)\))?\s*((?:calendar )?days?)?\s*(\((.*?)\))?\s*((from|after)\b.*)?\.?", s, re.I)
     if not m:
         return None
     n = int(m.group(1))

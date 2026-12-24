@@ -28,6 +28,9 @@ BLUR_PENALTY = 0.10
 BLUR_LIMIT = 60
 THRESHOLD = 0.65
 SMALLEST_TURNOVER = 100_000
+SHORTEST_VALIDITY = 15
+# rounding to a rupee is allowed, a figure that is off by one rupee is a misread digit
+LESS_THAN_A_RUPEE = 0.99
 # below this the page probably prints lakhs or crores
 SMALLEST = {"min_turnover": SMALLEST_TURNOVER, "avg_turnover": SMALLEST_TURNOVER, "subtotal": 10_000, "grand_total": 10_000,
             "form_price": 10_000, "gst_amount": 500, "emd_required": 1_000, "emd_paid": 1_000}
@@ -45,6 +48,7 @@ DATES = (r"\d{1,4}[-/. ]\w+[-/. ,]+\d{2,4}", r"\d{1,2} ?(?:st|nd|rd|th)[-/. ]*[a
          r"[a-z]{3,9}\.? \d{1,2} ?(?:st|nd|rd|th)?[, ]+\d{4}")
 _MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
 DAY_AND_MONTH = re.compile(rf"\d ?(?:st|nd|rd|th)?\W*(?:day )?(?:of )?{_MONTH}\W+\d{{2}}|\b{_MONTH}\W*\d{{1,2}}(?:st|nd|rd|th)?\W+\d{{4}}", re.I)
+ISSUED = re.compile(r"\bdated\b|\bdate of (?:issue|publi)|\b(?:tender|nit|ref)\b[\w. ]*\bno\b", re.I)
 AGAIN_HAS_CODE = ("notice", "corrigendum", "bid_form", "boq")
 CHANGEABLE = {"min_turnover": "TURNOVER", "due_date": "DUE", "emd_required": "EMD", "validity_required": "VALIDITY"}
 
@@ -159,7 +163,7 @@ def _tax(cell, rate, sub, total, scale):
     """24.000 has two readings. The rate or the total has to pick one."""
     values = _either(cell, scale)
     if len(values) > 1:
-        slack = max(1, 0.01 * scale)
+        slack = max(LESS_THAN_A_RUPEE, 0.01 * scale)
         values = [v for v in values if sub is not None and (
             (rate is not None and abs(sub * rate / 100 - v) <= slack)
             or (total is not None and abs(sub + v - total) <= slack))]
@@ -187,7 +191,7 @@ def add_up(reply):
             pairs = [(float(q), r) for q in readings(m and m.group(1)) for r in _either(cells[-2])]
             if pairs:
                 fits = [a for a in options for q, r in pairs for s in {1, scale}
-                        if abs(q * r * s - a) <= max(1, 0.005 * scale)]
+                        if abs(q * r * s - a) <= max(LESS_THAN_A_RUPEE, 0.005 * scale)]
                 rows.append(bool(fits))
                 amount = fits[0] if fits else amount
         elif _no_amount(cells):
@@ -199,7 +203,7 @@ def add_up(reply):
     if rows:
         b.rows = all(rows)
     if amounts and None not in amounts and sub is not None and not reply.get("CUT"):
-        b.items = abs(sum(amounts) - sub) <= max(1, 0.01 * scale * len(amounts))
+        b.items = abs(sum(amounts) - sub) <= max(LESS_THAN_A_RUPEE, 0.01 * scale * len(amounts))
 
     lines = []
     for name, *cells in reply["TAX"]:
@@ -214,7 +218,7 @@ def add_up(reply):
         rates = [r for _, r, _ in split]
         options.append((None if None in rates else sum(rates), sum(v for _, _, v in split)))
     options = [o for o in options if o[1] is not None]
-    slack = max(1, 0.01 * scale)
+    slack = max(LESS_THAN_A_RUPEE, 0.01 * scale)
     if options:
         fits = [o for o in options if None not in (sub, total) and abs(sub + o[1] - total) <= slack]
         rate, b.gst = (fits or options)[0]
@@ -301,10 +305,14 @@ class Engine:
             self._prices(found)
         if self.second_look:
             self._look_again(found, last=True)
+        self._neighbours(found)
         if self.checks:
             for name, least in SMALLEST.items():
                 if found[name].value is not None and found[name].value < least:
                     found[name].doubt("the amount is too small, the page may print figures in lakhs")
+            for name in ("validity_required", "validity_offered"):
+                if found[name].value is not None and found[name].value < SHORTEST_VALIDITY:
+                    found[name].doubt("a bid is never valid for so few days, a digit may be missing")
         self._safety(found)
         return found
 
@@ -409,6 +417,9 @@ class Engine:
             rows = [t for t in texts if str(f.raw).strip() in FIGURE.findall(t)]
             notes = {unit_note([t]) for t in rows} if re.search("turnover|average", " ".join(rows), re.I) else set()
         scale = notes.pop() if len(notes) == 1 else None
+        own = [t for t in texts if unit_note([t]) and re.search("turnover|average", t, re.I)]
+        if not own and any(self._unread(i) for i in self._where(kind)):
+            scale = None  # the note we see may belong to the net worth, and the right one was not readable
         if scale is None:
             f.doubt("the turnover is too small, the page may print figures in lakhs")
             return
@@ -433,6 +444,23 @@ class Engine:
             if f.value < 10_000_000 and 1000 in {unit_note([t]) for t in lines}:
                 f.doubt("the page names a unit such as thousands, but the figure looks like rupees")
 
+    def _neighbours(self, found):
+        """A figure taken from the row of the other amount is really printed, so
+        the close-up finds it. It is still the wrong answer."""
+        def same_figure(a, b):
+            return not is_missing(a) and not is_missing(b) and bool(set(readings(a)) & set(readings(b)))
+
+        for pair in (("emd_required", "min_turnover"), ("form_price", "emd_paid")):
+            for name, other in (pair, pair[::-1]):
+                f, g = found[name], found[other]
+                if f.page is None or f.value is None or "amount in words" in f.evidence:
+                    continue
+                key = KEYS[other]
+                reads = [reply.get(key) for reply in (self.reads[f.page], self.again.get(f.page, {}))]
+                taken = "second look" not in f.evidence and any(same_figure(f.raw, r) for r in reads)
+                if taken or (g.page == f.page and same_figure(f.raw, g.raw)):
+                    f.doubt("the same figure is the answer to two questions")
+
     # close-up of single rows
 
     def _seen(self, i, value, vtype):
@@ -446,7 +474,8 @@ class Engine:
             elif vtype == "code":
                 ok = _shows_code(text, value)
             elif vtype == "date":
-                ok = value in _dates(text)
+                # the date of the notice itself is no last date
+                ok = value in _dates(text) and not ISSUED.search(text)
             else:
                 scale = _scale(self.doc.get(self.kinds[i], {}))
                 shown = AMOUNT.findall(text)
@@ -600,7 +629,7 @@ class Engine:
             unit = re.search(r"\d\.(\d\d+)\s*(lakh|lac|crore|cr)s?\b", str(reply.get("AVERAGE")), re.I)
             # 33.33 Lakh is rounded in its last digit, but 2 Crore for 1.09 is no rounding a check may pass
             step = (10_000_000 if unit[2].lower() in ("crore", "cr") else 100_000) / 10 ** len(unit[1]) if unit else 0
-            return None if None in years else abs(sum(years) / 3 - value) <= max(1, 0.01 * scale, step / 2)
+            return None if None in years else abs(sum(years) / 3 - value) <= max(LESS_THAN_A_RUPEE, 0.0051 * scale, step / 2)
 
         first = fits(self.doc["certificate"], avg.value)
         printed = [self.doc["certificate"].get(f"YEAR{n}") for n in (1, 2, 3)]
