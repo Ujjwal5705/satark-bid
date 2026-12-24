@@ -2,9 +2,9 @@ import io
 
 import pymupdf
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
-from satark.pdf import BadFile, load
+from satark.pdf import BadFile, Page, Shot, load
 
 
 def sheet():
@@ -93,3 +93,19 @@ def test_tilted_scans_are_straightened(angle):
     got = load(buf.getvalue())[0]
     assert abs(got.angle + angle) < 0.5
     assert len(got.rows()) == 9
+
+
+def test_a_row_is_cut_to_its_text_and_not_to_specks():
+    im = Image.new("RGB", (1240, 200), "white")
+    d = ImageDraw.Draw(im)
+    for x in range(300, 600, 14):
+        d.rectangle((x, 90, x + 7, 110), fill="black")
+    clean = Page(0, None, Shot(im.copy(), "k"), [], "", 200, 0, 0).row_shot((0, 80, 1240, 120))
+    for x in (4, 1200):
+        d.rectangle((x, 95, x + 1, 96), fill="black")
+    dirty = Page(0, None, Shot(im, "k"), [], "", 200, 0, 0).row_shot((0, 80, 1240, 120))
+    assert dirty.size == clean.size and 380 < clean.size[0] < 460
+    # another cut must never be answered from an old recording
+    assert "80, 1240, 120" in clean.key and ":" in clean.key
+    blank = Page(0, None, Shot(Image.new("RGB", (1240, 200), "white"), "k"), [], "", 200, 0, 0).row_shot((0, 80, 1240, 120))
+    assert blank.size[0] == 1320

@@ -57,13 +57,14 @@ class Page:
         """One row, cut to its text and padded. A long thin strip gets squeezed
         on its way into the model and comes back as invented text."""
         strip = self.zoom.image.crop(box)
-        inked = np.where(_writing(strip).sum(axis=0) > 0)[0]
-        if len(inked):
-            strip = strip.crop((max(0, int(inked[0]) - 25), 0, min(strip.width, int(inked[-1]) + 25), strip.height))
+        # nine columns together need some ink, or one speck would count as text
+        inked = np.where(np.convolve(_writing(strip).sum(axis=0), np.ones(9), "same") >= 12)[0]
+        left, right = (max(0, int(inked[0]) - 25), min(strip.width, int(inked[-1]) + 25)) if len(inked) else (0, strip.width)
+        strip = strip.crop((left, 0, right, strip.height))
         width = strip.width + 80
         out = Image.new("RGB", (width, max(strip.height + 80, width // 5)), "white")
         out.paste(strip, (40, (out.height - strip.height) // 2))
-        return Shot(out, f"{self.zoom.key}|row{tuple(int(v) for v in box)}")
+        return Shot(out, f"{self.zoom.key}|row{tuple(int(v) for v in box)}:{left}-{right}")
 
 
 def _render(page, width):
