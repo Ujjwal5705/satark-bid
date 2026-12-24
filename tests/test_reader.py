@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from satark.reader import Reader, parse_lines
+from satark.reader import Reader, parse_lines, unread
 
 
 def test_echoed_prompt_words_are_understood():
@@ -41,7 +41,9 @@ def replies(text, truncated=False):
 
 
 @pytest.mark.parametrize("text, changed", [
-    ("NO", False), ("No.", False), ("**NO**", False), ("YES | Rs. 5,000 | 6,000", True),
+    ("NO", False), ("No.", False), ("**NO**", False), ("NO | NO | NO", False),
+    ("No, none of the printed figures has been crossed out.", False), ("NO | 50,000 | 45,000", True),
+    ("No, but one is struck out", True), ("YES | Rs. 5,000 | 6,000", True),
     ("", True), ("Not readable", True), ("The figure 5,000 is crossed out", True)])
 def test_only_a_clear_no_means_no_pen_change(text, changed):
     reader, page = replies(text)
@@ -58,4 +60,13 @@ def test_rows_past_the_limit_count_as_unread():
     reader, page = replies("Rs. 50,000")
     page.rows = lambda: [(0, n, 9, n + 1) for n in range(30)]
     texts = [text for _, text in reader.rows(page, most=24)]
+    assert "UNCLEAR" not in [text for _, text in reader.rows(page)]
     assert len(texts) == 30 and texts[23] == "Rs. 50,000" and set(texts[24:]) == {"UNCLEAR"}
+
+
+@pytest.mark.parametrize("text, lost", [
+    ("", True), ("UNCLEAR", True), ("<unclear>", True), ("[Illegible]", True), ("The text is not legible", True),
+    ("I cannot read this text.", True), ("EMD submitted: Rs. UNCLEAR", True), ("Nil", False), ("Rs. 50,000", False),
+    ("Note: illegible or unsigned forms will be rejected.", False)])
+def test_what_counts_as_an_unread_row(text, lost):
+    assert unread(text) is lost

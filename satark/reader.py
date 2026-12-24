@@ -121,6 +121,15 @@ def parse_lines(text, truncated=False):
     return out
 
 
+def unread(text):
+    """True if Patram could not read a row. A bid condition may contain the word
+    unclear or illegible as well, but then the row is longer than an excuse."""
+    if not text.strip() or re.search(r"\bUNCLEAR\b|<\s*(?i:unclear|illegible)", text):
+        return True
+    return len(text.split()) < 6 and bool(re.search(
+        r"unclear|illegible|unreadable|not (be )?(legible|readable)|(cannot|can't|can not|unable to) read", text, re.I))
+
+
 class Reader:
     def __init__(self, client):
         self.client = client
@@ -164,20 +173,22 @@ class Reader:
         Patram tells them apart and gives the old and the new figure.
 
         Only a clear NO gives False. Anything else has to be looked at."""
-        text = self.client.ask(PEN, [page.zoom], 40).text.strip()
-        return False if re.match(r"\W*no\b", text, re.I) else text or "no clear answer about pen corrections"
+        r = self.client.ask(PEN, [page.zoom], 40)
+        text = r.text.strip()
+        if re.match(r"\W*no\b", text, re.I) and not r.truncated and not re.search(r"\d|\b(but|yes)\b", text, re.I):
+            return False
+        return text or "no clear answer"
 
     def changes(self, page):
         text = self.client.ask(CHANGES, [page.image], 80).text
         return None if is_missing(text) or text.strip().upper().startswith("NO") else text
 
-    def rows(self, page, most=24):
+    def rows(self, page, most=80):
         """Read a page row by row from enlarged strips. Nothing around a row is
         visible, so a value cannot be guessed from its neighbours."""
         out = []
         for box in page.rows()[:most]:
             r = self.client.ask(STRIP, [page.row_shot(box)], 120)
-            # a cut or tagged reply is no reading at all
-            out.append((box, "UNCLEAR" if r.truncated or "illegible" in r.text else r.text))
+            out.append((box, "UNCLEAR" if r.truncated or unread(r.text) else r.text))
         # rows past the limit were never looked at, so nothing is absent from them
         return out + [(box, "UNCLEAR") for box in page.rows()[most:]]
