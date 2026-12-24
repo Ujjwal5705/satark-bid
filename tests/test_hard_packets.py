@@ -107,3 +107,38 @@ def test_the_unit_of_the_turnover_is_not_the_unit_of_the_emd():
     assert (found["min_turnover"].value, found["emd_required"].value) == (2000000, 50000)
     check({"emd_required": REVIEW}, first={"notice": {"TURNOVER": "20.00", "EMD": "0.50"}},
           printed={"notice": ["(Rs. in Lakhs)", "Minimum average turnover 20.00", "EMD 0.50"]})
+
+
+# --- the bill of quantities
+
+def test_a_line_with_no_igst_does_not_excuse_a_total_without_gst():
+    tax = HALVES + [["IGST", "0%", "0.00"]]
+    check(dict.fromkeys(BILL, ACCEPT), first={"boq": {"TAX": tax}})
+    check({"grand_total": REVIEW, "form_price": REVIEW}, first={"boq": {"TAX": tax, "TOTAL": "2,00,000"}, "bid_form": NO_TAX})
+
+
+@pytest.mark.parametrize("tax", [
+    [["GST", "12%", "24,000"]] + HALVES,
+    [["CGST", "0%", "0"], ["SGST", "0%", "0"], ["IGST", "12%", "24,000"]]])
+def test_a_tax_that_is_printed_twice_or_partly_zero(tax):
+    check(dict.fromkeys(BILL, ACCEPT), first={"boq": {"TAX": tax}})
+
+
+def test_gst_and_its_halves_must_agree():
+    check({"gst_amount": REVIEW, "grand_total": REVIEW}, first={"boq": {"TAX": [["GST", "18%", "36,000"]] + HALVES}})
+
+
+@pytest.mark.parametrize("items, status", [
+    ([["100", "1,500", "NOT FOUND"], ["100", "2,500", "2,50,000"]], REVIEW),
+    ([["100", "1,800", "NOT FOUND"], ["100", "500", "50,000"]], REVIEW),
+    ([["100", "1,500", "1,50,000"], ["LS", "NOT FOUND"]], REVIEW),
+    ([["100", "1,500", "NOT FOUND"], ["100", "500", "50,000"]], ACCEPT)])
+def test_an_item_without_an_amount(items, status):
+    check({"subtotal": status, "grand_total": status, "form_price": status}, first={"boq": {"ITEM": items}})
+
+
+def test_the_rate_in_the_label_of_the_tax_line_is_used():
+    wrong = fields("SUBTOTAL | 2,00,000\nGST @ 12% | 36,000\nTOTAL | 2,36,000")
+    check({"gst_amount": REVIEW, "grand_total": REVIEW},
+          first={"boq": wrong, "bid_form": {"PRICE": "2,36,000", "WORDS": "Rupees Two Lakh Thirty Six Thousand Only"}})
+    check(dict.fromkeys(BILL, ACCEPT), first={"boq": fields("SUBTOTAL | 2,00,000\nGST @ 12% | 24,000\nTOTAL | 2,24,000")})

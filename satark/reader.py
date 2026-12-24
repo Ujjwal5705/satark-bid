@@ -112,7 +112,8 @@ def parse_lines(text, truncated=False):
             if any(any(c.isdigit() for c in cell) for cell in cells):
                 out["ITEM"].append(cells)
         elif name in TAXES:
-            out["TAX"].append([name] + parts[1:])
+            rate = re.search(r"\d+(?:\.\d+)?\s*%", parts[0]) if len(parts) == 2 else None
+            out["TAX"].append([name] + ([rate.group()] if rate else []) + parts[1:])
         elif name and name not in out:
             out[name] = parts[1]
         elif name is None and len(parts) >= 4 and not _TOTAL.search(parts[0]) \

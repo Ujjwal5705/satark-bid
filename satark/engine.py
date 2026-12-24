@@ -179,6 +179,9 @@ def add_up(reply):
                         if abs(q * r * s - a) <= max(1, 0.005 * scale)]
                 rows.append(bool(fits))
                 amount = fits[0] if fits else amount
+        elif len(cells) >= 3 and scale == 1:
+            q, r = _quantity(cells[-3]), _money(cells[-2])
+            amount = None if None in (q, r) else tidy(float(q) * float(r))
         amounts.append(amount)
     if rows:
         b.rows = all(rows)
@@ -189,6 +192,8 @@ def add_up(reply):
     for name, *cells in reply["TAX"]:
         rate = next((normalise(c, "percent") for c in cells[:-1] if normalise(c, "percent")), None)
         lines.append((name, rate, _tax(cells[-1], rate, sub, total, scale) if cells else None))
+    if any(v for _, _, v in lines):
+        lines = [x for x in lines if x[2] != 0]  # IGST 0 is printed next to CGST and SGST
     whole = [x for x in lines if x[0] in ("GST", "IGST")]
     split = [x for x in lines if x[0] in ("CGST", "SGST", "UTGST")]
     options = [(r, v) for _, r, v in whole]
@@ -202,6 +207,8 @@ def add_up(reply):
         rate, b.gst = (fits or options)[0]
         if None not in (sub, rate):
             b.tax = abs(sub * rate / 100 - b.gst) <= slack
+        if any(abs(v - b.gst) > slack for _, v in options):
+            b.tax = False  # GST and its CGST and SGST parts are both printed and differ
         if None not in (sub, total):
             b.total = bool(fits)
     return b
@@ -495,6 +502,10 @@ class Engine:
         undone = total.value is not None and result.total is None
         if undone:
             total.doubt("the bill could not be added up")
+        if reply["ITEM"] and sub.value is not None and result.items is None:
+            undone = True
+            for f in (sub, total):
+                f.doubt("an item amount could not be read, so the bill could not be added up")
         self.bill_broken = result.failed or undone
 
     def _rows_confirm(self, i, first, second, changed):
