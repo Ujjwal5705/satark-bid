@@ -1,23 +1,31 @@
 """Collects evidence for every field and turns it into a decision.
 
 A value starts with the weight of one read. It earns trust when something
-independent supports it: arithmetic, the amount in words, another page, or a
-second look with a different prompt and crop. A contradiction is never averaged
-away. It sends the field to a person whatever the score is.
+independent supports it: arithmetic, the amount in words, another page, a
+second look with other words and a straightened crop, or a close-up of the row.
+
+Two rules keep silent errors out. A contradiction is never averaged away, it
+goes to a person whatever the score is. And a check that could not be completed
+is not a check that passed.
 """
 
+import re
+from collections import Counter
 from dataclasses import dataclass, field
 
+from satark.client import CacheMiss, ModelError
 from satark.guard import looks_like_attack
-from satark.money import words_to_amount
-from satark.schema import FIELDS, is_missing, normalise, same
+from satark.money import parse_amount, words_to_amount
+from satark.schema import FIELDS, is_missing, near_code, normalise, same
 
 ACCEPT, REVIEW, ABSTAIN = "ACCEPT", "REVIEW", "ABSTAIN"
 
-WEIGHTS = {"read": 0.40, "second look": 0.30, "arithmetic": 0.45, "amount in words": 0.35, "other page": 0.30}
+WEIGHTS = {"read": 0.40, "second look": 0.30, "arithmetic": 0.45, "amount in words": 0.35,
+           "other page": 0.30, "close-up": 0.30}
 BLUR_PENALTY = 0.10
 BLUR_LIMIT = 60
 THRESHOLD = 0.65
+SMALLEST_TURNOVER = 100_000
 
 KEYS = {  # reply name for each field
     "tender_no": "TENDER_NO", "emd_required": "EMD", "min_turnover": "TURNOVER",
@@ -25,6 +33,17 @@ KEYS = {  # reply name for each field
     "emd_paid": "EMD_PAID", "validity_offered": "VALIDITY", "subtotal": "SUBTOTAL",
     "gst_amount": "GST", "grand_total": "TOTAL", "avg_turnover": "AVERAGE",
 }
+CHANGEABLE = {"min_turnover": "TURNOVER", "due_date": "DUE", "emd_required": "EMD", "validity_required": "VALIDITY"}
+
+
+def _type(key):
+    if key == "TENDER_NO":
+        return "code"
+    if key.startswith("VALIDITY"):
+        return "days"
+    if key.startswith("DUE"):
+        return "date"
+    return "text" if key in ("VENDOR", "WORDS", "UNIT") else "money"
 
 
 @dataclass
@@ -37,6 +56,7 @@ class Finding:
     problems: list = field(default_factory=list)
     absent: str = None
     blurred: bool = False
+    box: tuple = None
 
     @property
     def score(self):
@@ -60,263 +80,630 @@ class Finding:
             return ABSTAIN, self.absent or "not found"
         if self.score >= threshold:
             return ACCEPT, "supported by " + ", ".join(self.evidence)
+        if self.blurred and len(self.evidence) > 1:
+            return REVIEW, "the page is too blurred to trust"
         return REVIEW, "only one read supports this value"
 
 
-def _pick(reply, name):
-    raw = reply.get(KEYS[name])
-    if name == "gst_amount" and isinstance(raw, list):
-        raw = raw[-1] if len(raw) > 1 else None
-    return raw
+@dataclass
+class Bill:
+    """Result of adding a bill up again. None means the check was not completed."""
+    rows: object = None
+    items: object = None
+    tax: object = None
+    total: object = None
+    gst: object = None
+
+    @property
+    def failed(self):
+        return False in (self.rows, self.items, self.tax, self.total)
+
+
+def _quantity(cell):
+    m = re.match(r"\s*([\d,]+(?:\.\d+)?)", str(cell))
+    return parse_amount(m.group(1)) if m else None
+
+
+def _scale(reply):
+    """Multiplier of a note such as 'Rs. in Lakhs'. None when it is unclear."""
+    unit = reply.get("UNIT")
+    if is_missing(unit):
+        return 1
+    u = str(unit).lower()
+    for word, size in (("crore", 10_000_000), ("lakh", 100_000), ("lac", 100_000), ("thousand", 1000)):
+        if word in u:
+            return size
+    return 1 if re.search(r"\b(rs|inr|rupees|no unit)\b|₹", u) else None
+
+
+def _money(raw, scale=1):
+    value = normalise(raw, "money")
+    if value is None or scale in (1, None) or re.search(r"[a-z]{2,}", re.sub(r"rs|inr|rupees", "", str(raw).lower())):
+        return value
+    value = value * scale
+    return int(value) if value == int(value) else round(value, 2)
+
+
+def add_up(reply):
+    """Check a bill the way a clerk would: rows, items, tax, then total."""
+    b, scale = Bill(), _scale(reply) or 1
+    sub, total = _money(reply.get("SUBTOTAL"), scale), _money(reply.get("TOTAL"), scale)
+    amounts, rows = [], []
+    for cells in reply["ITEM"]:
+        amount = _money(cells[-1], scale)
+        amounts.append(amount)
+        if len(cells) >= 3 and amount is not None:
+            qty, rate = _quantity(cells[-3]), _money(cells[-2])
+            if qty is not None and rate is not None:
+                rows.append(any(abs(float(qty) * rate * s - amount) <= max(1, 0.005 * scale) for s in {1, scale}))
+    if rows:
+        b.rows = all(rows)
+    if amounts and None not in amounts and sub is not None and not reply.get("CUT"):
+        b.items = abs(sum(amounts) - sub) <= max(1, 0.01 * scale * len(amounts))
+
+    lines = []
+    for name, *cells in reply["TAX"]:
+        rate = next((normalise(c, "percent") for c in cells[:-1] if normalise(c, "percent")), None)
+        lines.append((name, rate, _money(cells[-1], scale) if cells else None))
+    whole = [x for x in lines if x[0] in ("GST", "IGST")]
+    split = [x for x in lines if x[0] in ("CGST", "SGST", "UTGST")]
+    options = [(r, v) for _, r, v in whole]
+    if len(split) > 1 and all(v is not None for _, _, v in split):
+        rates = [r for _, r, _ in split]
+        options.append((None if None in rates else sum(rates), sum(v for _, _, v in split)))
+    options = [o for o in options if o[1] is not None]
+    slack = max(1, 0.01 * scale)
+    if options:
+        fits = [o for o in options if None not in (sub, total) and abs(sub + o[1] - total) <= slack]
+        rate, b.gst = (fits or options)[0]
+        if None not in (sub, rate):
+            b.tax = abs(sub * rate / 100 - b.gst) <= slack
+        if None not in (sub, total):
+            b.total = bool(fits)
+    return b
 
 
 class Engine:
-    def __init__(self, reader, second_look=True, checks=True, guard=True):
-        self.reader = reader
+    def __init__(self, reader, second_look=True, checks=True, guard=True, threshold=THRESHOLD):
+        self.reader, self.threshold = reader, threshold
         self.second_look, self.checks, self.guard = second_look, checks, guard
 
+    # talking to the model
+
+    def _ask(self, page, what, *args):
+        """One failed page must not lose the report. A dead server must not be
+        asked again for every page. A missing recording is never hidden."""
+        if self.down:
+            return None
+        try:
+            return getattr(self.reader, what)(page, *args)
+        except CacheMiss:
+            raise
+        except ModelError as e:
+            self.failures += 1
+            self.down = self.failures >= 2
+            self._alert(page.index, "page not read", str(e)[:120])
+            return None
+
+    def _second(self, i):
+        if i not in self.again:
+            self.again[i] = self._ask(self.pages[i], "read_again", self.kinds[i]) or {"ITEM": [], "TAX": []}
+        return self.again[i]
+
+    def _rows(self, i):
+        if i not in self.strips:
+            self.strips[i] = self._ask(self.pages[i], "rows") or []
+        return self.strips[i]
+
+    def _alert(self, page, kind, text):
+        self.alerts.append({"page": page + 1, "type": kind, "text": str(text)})
+
+    # the run
+
     def run(self, pages):
-        self.pages = pages
-        self.kinds = [self.reader.classify(p) for p in pages]
-        self.reads = [self.reader.read(p, k) if k != "other" else {} for p, k in zip(pages, self.kinds)]
-        self.again = {}
-        self.alerts = []
+        self.pages, self.again, self.strips, self.alerts = pages, {}, {}, []
+        self.failures, self.down = 0, False
+        self.kinds = [self._ask(p, "classify") or "unread" for p in pages]
+        self.reads = []
+        for i, p in enumerate(pages):
+            reply = self._ask(p, "read", self.kinds[i]) if self.kinds[i] not in ("other", "unread") else {}
+            if reply is None:
+                self.kinds[i] = "unread"
+            self.reads.append(reply or {"ITEM": [], "TAX": []})
+        self.bad, self.hands = {}, {}
+        if self.guard:
+            for p in pages:
+                self._inspect(p)
+        self._merge()
         found = {name: self._first_read(name) for name in FIELDS}
-        scans = [self.reader.scan(p) for p in pages] if self.guard else []
         if self.checks:
             self._bill(found)
             self._form(found)
             self._certificate(found)
-            self._across_pages(found)
         self._corrigendum(found)
+        self._other_pages(found)
         if self.second_look:
             self._look_again(found)
-        for page, scan in zip(pages, scans):
-            self._safety(page, scan, found)
+        self._vendor(found)
+        self._tender_number(found)
+        if self.checks:
+            self._prices(found)
+        if self.second_look:
+            self._look_again(found)
+        self._safety(found)
         return found
 
     def _where(self, kind):
         return [i for i, k in enumerate(self.kinds) if k == kind]
 
-    def _second(self, i):
-        if i not in self.again:
-            self.again[i] = self.reader.read_again(self.pages[i], self.kinds[i])
-        return self.again[i]
+    def _merge(self):
+        """Join the pages of one document. A bill may run over several pages."""
+        self.doc, self.source, self.clash = {}, {}, {}
+        for kind in ("notice", "bid_form", "boq", "certificate"):
+            doc, source, clash = {"ITEM": [], "TAX": []}, {}, set()
+            closed = False
+            for i in self._where(kind):
+                reply = self.reads[i]
+                if closed and reply["ITEM"]:
+                    # a second complete bill, compare it instead of joining it
+                    mine, other = add_up(doc), add_up(reply)
+                    if mine.gst is not None and other.gst is not None and mine.gst != other.gst:
+                        clash.add("GST")
+                else:
+                    for part in ("ITEM", "TAX"):
+                        doc[part] += reply[part]
+                    if reply["TAX"]:
+                        source.setdefault("GST", i)
+                for key, raw in reply.items():
+                    if key in ("ITEM", "TAX") or (key != "CUT" and is_missing(raw)):
+                        continue
+                    if key not in doc:
+                        doc[key], source[key] = raw, i
+                    elif key not in ("CUT", "UNIT", "TENDER_NO", "WORDS"):
+                        t = _type(key)
+                        if not same(normalise(doc[key], t), normalise(raw, t), t):
+                            clash.add(key)
+                closed = closed or not is_missing(reply.get("TOTAL"))
+            self.doc[kind], self.source[kind], self.clash[kind] = doc, source, clash
+
+    def _raw(self, reply, name):
+        """(printed text, value) of a field in one reply."""
+        key, vtype = KEYS[name], FIELDS[name][1]
+        if name == "gst_amount":
+            gst = add_up(reply).gst
+            if gst is not None:
+                return str(gst), gst
+            cell = reply["TAX"][0][-1] if reply["TAX"] and len(reply["TAX"][0]) > 1 else None
+            return (None if is_missing(cell) else cell), None
+        raw = reply.get(key)
+        if is_missing(raw):
+            return None, None
+        if vtype == "money":
+            return raw, _money(raw, _scale(reply) or 1)
+        return raw, normalise(raw, vtype)
 
     def _first_read(self, name):
-        kind, vtype, _ = FIELDS[name]
+        kind = FIELDS[name][0]
         f = Finding(name)
         spots = self._where(kind)
+        label = kind.replace("_", " ")
         if not spots:
-            f.absent = f"no {kind.replace('_', ' ')} page in this packet"
+            lost = [i + 1 for i, k in enumerate(self.kinds) if k == "unread"]
+            unknown = [i + 1 for i, k in enumerate(self.kinds) if k == "other"]
+            f.absent = f"no {label} page in this packet"
+            if lost:
+                f.doubt(f"page {lost[0]} could not be read and may be the {label}")
+            elif unknown:
+                f.absent = f"no {label} page recognised, page {unknown[0]} is of an unknown type"
             return f
-        f.page = spots[0]
+        f.page = self.source[kind].get(KEYS[name], spots[0])
         f.blurred = self.pages[f.page].sharpness < BLUR_LIMIT
-        if len(spots) > 1:
-            values = {str(normalise(_pick(self.reads[i], name), vtype)) for i in spots}
-            if len(values) > 1:
-                f.doubt(f"{len(spots)} {kind.replace('_', ' ')} pages give different values")
-        raw = _pick(self.reads[f.page], name)
-        f.raw = None if is_missing(raw) else raw
-        f.value = normalise(raw, vtype)
+        f.raw, f.value = self._raw(self.doc[kind], name)
+        if KEYS[name] in self.clash[kind]:
+            f.doubt(f"two {label} pages give different values")
         if f.value is not None:
             f.support("read")
         elif f.raw:
             f.doubt(f"cannot interpret '{f.raw}'")
         else:
             f.absent = "blank or not readable on the page"
+        if name in ("min_turnover", "avg_turnover") and f.value is not None:
+            self._plausible(f, self.doc[kind])
         return f
 
-    # checks that need no further model call
+    def _plausible(self, f, reply):
+        if _scale(reply) is None:
+            f.doubt("the unit of the figures is unclear")
+        elif f.value < SMALLEST_TURNOVER:
+            f.doubt("the turnover is too small, the page may print figures in lakhs")
 
-    def _sum_bill(self, reply):
-        """Return (items agree, gst agrees, total agrees). None means not checkable."""
-        sub, total = normalise(reply.get("SUBTOTAL"), "money"), normalise(reply.get("TOTAL"), "money")
-        gst = reply.get("GST") if isinstance(reply.get("GST"), list) else []
-        rate = normalise(gst[0], "percent") if gst else None
-        tax = normalise(gst[-1], "money") if len(gst) > 1 else None
-        rows = [[normalise(c, "money") for c in row[-3:]] for row in reply["ITEM"]]
-        whole = bool(rows) and all(len(r) == 3 and None not in r for r in rows)
-        items = whole and all(abs(q * r - a) < 1 for q, r, a in rows)
-        agree = items and abs(sum(r[2] for r in rows) - sub) < 1 if whole and sub is not None else None
-        tax_ok = abs(sub * rate / 100 - tax) <= 1 if None not in (sub, rate, tax) else None
-        total_ok = abs(sub + tax - total) <= 1 if None not in (sub, tax, total) else None
-        return agree, tax_ok, total_ok
+    # close-up of single rows
+
+    def _seen(self, i, value, vtype):
+        """Rows of page i that show this value."""
+        hits = []
+        for box, text in self._rows(i):
+            if vtype == "text":
+                ok = normalise(value, "text") and same(value, value) and _flat(value) in _flat(text)
+            elif vtype == "code":
+                ok = str(value) in re.sub(r"\s+", "", text).upper()
+            elif vtype == "date":
+                ok = value in {normalise(t, "date") for t in re.findall(r"\d{1,4}[-/. ]\w+[-/. ,]+\d{2,4}", text)}
+            else:
+                scale = _scale(self.reads[i]) or 1
+                nums = {parse_amount(t) for t in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
+                ok = any(n is not None and (n == value or n * scale == value) for n in nums)
+            if ok:
+                hits.append(box)
+        return hits
+
+    def _settle(self, f, other, other_raw, why):
+        """Two reads differ. Let the close-up decide, or send it to a person."""
+        vtype = FIELDS[f.name][1]
+        mine, theirs = (self._seen(f.page, v, vtype) for v in (f.value, other))
+        if mine and not theirs:
+            f.support("close-up")
+            f.box = mine[0]
+            return True
+        if theirs and not mine:
+            f.value, f.raw, f.box = other, other_raw, theirs[0]
+            f.evidence = ["read", "close-up"]
+            return True
+        f.doubt(why)
+        return False
+
+    # arithmetic
 
     def _bill(self, found):
-        if not self._where("boq"):
+        spots = self._where("boq")
+        if not spots:
             return
-        i = found["grand_total"].page
-        reply = self.reads[i]
-        result = self._sum_bill(reply)
-        if False in result and self.second_look:
-            # A failed sum is either a misread or a real error in the document.
-            # Reading the crop again tells the two apart.
-            second = self._second(i)
-            if self._sum_bill(second) == (True, True, True):
-                reply, result = second, (True, True, True)
-                for name in ("subtotal", "gst_amount", "grand_total"):
-                    found[name].raw = _pick(second, name)
-                    found[name].value = normalise(found[name].raw, "money")
-                    found[name].support("read")
-                    found[name].problems.clear()
-        items, tax, total = result
-        if items:
-            found["subtotal"].support("arithmetic")
-        if tax and items is not False:
-            found["gst_amount"].support("arithmetic")
-        if total and items is not False and tax is not False:
-            found["grand_total"].support("arithmetic")
-        if items is False:
-            found["subtotal"].doubt("line items do not add up to the total before tax")
-            found["grand_total"].doubt("line items do not add up")
-        if tax is False:
-            found["gst_amount"].doubt("GST does not match the printed rate")
-            found["grand_total"].doubt("GST does not match the printed rate")
-        if total is False:
-            found["grand_total"].doubt("total before tax plus GST does not equal the grand total")
+        names = ("subtotal", "gst_amount", "grand_total")
+        reply = self.doc["boq"]
+        result = add_up(reply)
+        parsed = all(found[n].value is not None or found[n].raw is None for n in names)
+        if (result.failed or not parsed) and self.second_look and len(spots) == 1:
+            # Either a misread or a real error in the document. Read it again.
+            second = self._second(spots[0])
+            retry = add_up(second)
+            if not retry.failed and retry.total:
+                changed = [n for n in names if self._raw(second, n)[1] != found[n].value]
+                good = True
+                for n in changed:
+                    f = found[n]
+                    raw, value = self._raw(second, n)
+                    if value is None:
+                        good = False
+                    elif f.value is None:
+                        f.problems = [p for p in f.problems if not p.startswith("cannot interpret")]
+                        seen = self._seen(f.page, value, "money")
+                        f.value, f.raw = value, raw
+                        f.support("read")
+                        if seen:
+                            f.support("close-up")
+                        else:
+                            f.doubt("only one of two reads gives this figure")
+                    else:
+                        # A tidy second read may hide a real mistake in the bill,
+                        # so the row itself has to show the new figure.
+                        old = f.value
+                        good &= self._settle(f, value, raw, "two reads of this figure differ") and f.value != old
+                if good and (changed or self._rows_confirm(spots[0], reply, second)):
+                    reply, result = second, retry
+        sub, gst, total = (found[n] for n in names)
+        if result.items and result.rows is not False:
+            sub.support("arithmetic")
+        if result.tax and result.items is not False:
+            gst.support("arithmetic")
+        if result.total and result.items and result.rows is not False and result.tax is not False:
+            total.support("arithmetic")
+        if result.rows is False:
+            for f in (sub, total):
+                f.doubt("quantity times rate does not match an item amount")
+        if result.items is False:
+            for f in (sub, total):
+                f.doubt("line items do not add up to the total before tax")
+        if result.tax is False:
+            for f in (gst, total):
+                f.doubt("GST does not match the printed rate")
+        if result.total is False:
+            total.doubt("total before tax plus GST does not equal the grand total")
+        if _scale(reply) is None:
+            for f in (sub, gst, total):
+                f.doubt("the unit of the figures is unclear")
+        self.bill_broken = result.failed
+
+    def _rows_confirm(self, i, first, second):
+        """The totals agree but item cells differ. Check the differing cells."""
+        cells = [set(map(_quantity, (c for row in r["ITEM"] for c in row))) - {None} for r in (first, second)]
+        fresh = cells[1] - cells[0]
+        return bool(fresh) and len(fresh) <= 4 and all(self._seen(i, v, "money") for v in fresh)
 
     def _form(self, found):
         price = found["form_price"]
-        if price.page is None:
+        if price.page is None or price.value is None:
             return
-        words = self.reads[price.page].get("WORDS")
+        words = self.doc["bid_form"].get("WORDS")
         said = None if is_missing(words) else words_to_amount(words)
-        if price.value is not None and said is not None:
-            if said == price.value:
+        if said is not None and said == price.value:
+            price.support("amount in words")
+        elif said is not None:
+            again = self._second(price.page) if self.second_look else {}
+            other = normalise(again.get("PRICE"), "money")
+            if other == said and self._settle(price, other, again.get("PRICE"), "amount in figures and words differ") \
+                    and price.value == said:
                 price.support("amount in words")
             else:
                 price.doubt("amount in figures and amount in words differ")
 
     def _certificate(self, found):
         avg = found["avg_turnover"]
-        if avg.page is None:
+        if avg.page is None or avg.value is None:
             return
-        reply = self.reads[avg.page]
-        years = [normalise(reply.get(f"YEAR{n}"), "money") for n in (1, 2, 3)]
-        if avg.value is not None and None not in years:
-            if abs(sum(years) / 3 - avg.value) <= 1:
-                avg.support("arithmetic")
-            else:
-                avg.doubt("average does not match the three yearly figures")
 
-    def _across_pages(self, found):
+        def fits(reply, value):
+            scale = _scale(reply) or 1
+            years = [_money(reply.get(f"YEAR{n}"), scale) for n in (1, 2, 3)]
+            return None if None in years else abs(sum(years) / 3 - value) <= max(1, 0.01 * scale)
+
+        first = fits(self.doc["certificate"], avg.value)
+        if first is False and self.second_look:
+            again = self._second(avg.page)
+            raw, value = self._raw(again, "avg_turnover")
+            if value is not None and fits(again, value) and value != avg.value:
+                first = self._settle(avg, value, raw, "two reads of the average differ") and avg.value == value
+            elif value is not None and fits(again, value):
+                olds = [normalise(self.doc["certificate"].get(f"YEAR{n}"), "money") for n in (1, 2, 3)]
+                news = [normalise(again.get(f"YEAR{n}"), "money") for n in (1, 2, 3)]
+                first = all(o == n or self._seen(avg.page, n, "money") for o, n in zip(olds, news))
+        if first:
+            avg.support("arithmetic")
+        elif first is False:
+            avg.doubt("average does not match the three yearly figures")
+        if _scale(self.doc["certificate"]) not in (1, None) and self.second_look:
+            if _scale(self._second(avg.page)) != _scale(self.doc["certificate"]):
+                avg.doubt("the unit of the figures is unclear")
+
+    def _prices(self, found):
         price, total = found["form_price"], found["grand_total"]
-        if None not in (price.value, total.value):
-            if price.value == total.value:
+        if None in (price.value, total.value):
+            return
+        if price.value == total.value:
+            if total.page not in self.bad:
                 price.support("other page")
+            if price.page not in self.bad:
                 total.support("other page")
-            else:
-                price.doubt("bid form price differs from the BOQ total")
-                total.doubt("BOQ total differs from the bid form price")
-            if any("does not" in p or "do not" in p for p in total.problems):
-                price.doubt("the BOQ behind this price has an arithmetic error")
-        self._agree(found["vendor"], "VENDOR", "bidder name", found)
-        self._agree(found["tender_no"], "TENDER_NO", "tender number", found)
+        else:
+            price.doubt("bid form price differs from the BOQ total")
+            total.doubt("BOQ total differs from the bid form price")
+        if getattr(self, "bill_broken", False):
+            price.doubt("the BOQ behind this price has an arithmetic error")
 
-    def _agree(self, f, key, label, found):
-        if f.value is None:
+    # agreement between pages
+
+    def _vendor(self, found):
+        f = found["vendor"]
+        lead = f.value or next((r["VENDOR"] for r in self.reads if not is_missing(r.get("VENDOR"))), None)
+        if lead is None:
             return
         for i, reply in enumerate(self.reads):
-            other = reply.get(key)
+            other = reply.get("VENDOR")
             if i == f.page or is_missing(other):
                 continue
-            if same(f.value, other):
-                f.support("other page")
+            if not same(lead, other) and self.second_look:
+                again = self._second(i).get("VENDOR")
+                other = again if same(lead, again) else other
+            if same(lead, other):
+                if i not in self.bad and f.value:
+                    f.support("other page")
                 continue
-            again = self._second(i).get(key) if self.second_look and key == "VENDOR" else None
-            if again and same(f.value, again):
+            why = f"page {i + 1} names a different bidder"
+            if f.value:
+                f.doubt(why)
+            for g in found.values():
+                if g.page == i:
+                    g.doubt(why)
+
+    def _tender_number(self, found):
+        f = found["tender_no"]
+        reads = {i: normalise(r.get("TENDER_NO"), "code") for i, r in enumerate(self.reads)}
+        reads = {i: v for i, v in reads.items() if v}
+        if f.value is None or not reads:
+            return
+        if len(set(reads.values())) > 1 and self.second_look:
+            for i in list(reads):
+                if self.kinds[i] in ("notice", "bid_form", "corrigendum", "boq"):
+                    again = normalise(self._second(i).get("TENDER_NO"), "code")
+                    others = [v for j, v in reads.items() if j != i]
+                    if again and reads[i] not in others and again in others:
+                        reads[i] = again
+        ranked = Counter(v for i, v in reads.items() if i not in self.bad).most_common()
+        if ranked and ranked[0][1] >= 2 and (len(ranked) == 1 or ranked[1][1] < ranked[0][1]):
+            best = ranked[0][0]
+            if near_code(best, f.value) or best == f.value:
+                f.value = f.raw = best
                 f.support("other page")
+        for i, v in reads.items():
+            if v == f.value:
                 continue
-            why = f"{label} on page {i + 1} is different"
+            if near_code(v, f.value):
+                if "other page" not in f.evidence:
+                    f.doubt(f"the tender number is read slightly differently on page {i + 1}")
+                continue
+            why = f"page {i + 1} belongs to tender {v}"
             f.doubt(why)
-            if self.kinds[i] == "certificate":
-                found["avg_turnover"].doubt(why)
+            for g in found.values():
+                if g.page == i and g is not f:
+                    g.doubt(why)
 
     def _corrigendum(self, found):
+        changed = {}
         for i in self._where("corrigendum"):
             reply = self.reads[i]
-            for name, stem in (("min_turnover", "TURNOVER"), ("due_date", "DUE"), ("emd_required", "EMD")):
+            number, mine = normalise(reply.get("TENDER_NO"), "code"), found["tender_no"].value
+            for name, stem in CHANGEABLE.items():
                 f, vtype = found[name], FIELDS[name][1]
-                raw = reply.get(f"{stem}_NEW")
-                if is_missing(raw):
+                raw, old = reply.get(f"{stem}_NEW"), normalise(reply.get(f"{stem}_OLD"), vtype)
+                again = None
+                if is_missing(raw) and old is None:
                     continue
-                new, old = normalise(raw, vtype), normalise(reply.get(f"{stem}_OLD"), vtype)
+                if self.second_look:
+                    again = self._second(i).get(f"{stem}_NEW")
+                if is_missing(raw):
+                    f.doubt("a corrigendum changes this value but the new figure is not readable")
+                    continue
+                new, before = normalise(raw, vtype), f.value
+                if name in changed and new == before:
+                    continue
+                f.value, f.raw, f.page, f.absent, f.box = new, raw, i, None, None
+                f.evidence, f.blurred = ["read"], self.pages[i].sharpness < BLUR_LIMIT
                 if new is None:
                     f.doubt(f"cannot interpret the corrigendum value '{raw}'")
                     continue
-                before = f.value
-                f.value, f.raw, f.page, f.absent = new, raw, i, None
-                f.evidence = ["read"]
-                f.blurred = self.pages[i].sharpness < BLUR_LIMIT
-                if not same(found["tender_no"].value, reply.get("TENDER_NO")):
-                    f.doubt("corrigendum refers to a different tender number")
-                if old is not None and before is not None:
-                    if old == before:
-                        # it quotes the original correctly, so both pages were read well
-                        f.support("other page")
+                if new == old:
+                    f.doubt("the corrigendum shows the same old and new value")
+                if again is not None and self.second_look:
+                    other = normalise(again, vtype)
+                    if same(new, other, vtype):
+                        f.support("second look")
+                    elif other is not None:
+                        self._settle(f, other, again, "two reads of the corrigendum differ")
+                if old is not None and before is not None and old != before:
+                    if name in changed:
+                        f.doubt("several corrigenda change this value and their order is unclear")
                     else:
                         f.doubt("corrigendum quotes an old value that is not in the notice")
+                elif name in changed and old is None:
+                    f.doubt("several corrigenda change this value and their order is unclear")
+                if number and mine and number != mine and not near_code(number, mine):
+                    f.doubt("corrigendum refers to a different tender number")
+                changed[name] = i
+
+    def _other_pages(self, found):
+        for i in self._where("other"):
+            text = self._ask(self.pages[i], "changes")
+            self._alert(i, "unknown page type", text or "not used for any field")
+            if text and re.search(r"emd|earnest|security|turnover|valid|last date|due date|extend|corrigend", text, re.I):
+                for name in CHANGEABLE:
+                    found[name].doubt(f"page {i + 1} is of an unknown type and mentions tender terms")
+        for i in self._where("unread"):
+            for name in CHANGEABLE:
+                found[name].doubt(f"page {i + 1} could not be read and may change this value")
+
+    # second look
 
     def _look_again(self, found):
         for name, f in found.items():
-            kind, vtype, _ = FIELDS[name]
-            if f.page is None or f.problems or f.score >= THRESHOLD:
+            vtype = FIELDS[name][1]
+            if f.page is None or f.problems or f.score >= self.threshold:
                 continue
-            key = KEYS[name]
-            if self.kinds[f.page] == "corrigendum":
-                key = {"min_turnover": "TURNOVER_NEW", "due_date": "DUE_NEW"}.get(name)
-            reply = self._second(f.page)
-            if key not in reply:
-                continue
-            raw = _pick(reply, name) if key == KEYS[name] else reply[key]
-            other = normalise(raw, vtype)
-            if f.value is None and other is None:
-                continue
-            if same(f.value, other, vtype):
-                f.support("second look")
-            elif f.value is None:
-                f.value, f.raw = other, raw
-                f.doubt("only visible in one of two reads")
-            else:
-                f.doubt("two reads of the same page disagree")
+            changed = self.kinds[f.page] == "corrigendum"
+            if "second look" not in f.evidence:
+                reply = self._second(f.page)
+                if changed:
+                    raw = reply.get(f"{CHANGEABLE[name]}_NEW")
+                    other = normalise(raw, vtype)
+                else:
+                    raw, other = self._raw(reply, name)
+                if f.value is None and other is None:
+                    continue
+                if f.value is None:
+                    f.value, f.raw = other, raw
+                    seen = self._seen(f.page, other, vtype)
+                    f.box = seen[0] if seen else None
+                    # a blank that gets filled in later is how invention looks
+                    f.doubt("only visible in one of two reads")
+                elif same(f.value, other, vtype):
+                    f.support("second look")
+                elif other is not None:
+                    self._settle(f, other, raw, "two reads of the same page disagree")
+            if f.score < self.threshold and not f.problems and f.value is not None:
+                seen = self._seen(f.page, f.value, vtype)
+                if seen:
+                    f.support("close-up")
+                    f.box = seen[0]
 
     # hand changes, hidden text and planted instructions
 
-    def _safety(self, page, scan, found):
-        here = [f for f in found.values() if f.page == page.index]
+    def _inspect(self, page):
+        i = page.index
+        for h in page.hidden:
+            self._alert(i, h["reason"], h["text"])
+            self.bad.setdefault(i, h["reason"])
+        if looks_like_attack(page.visible_text):
+            self._alert(i, "planted instruction", "found in the text layer")
+            self.bad.setdefault(i, "a planted instruction")
+        scan = self._ask(page, "scan")
+        if scan is None or not scan["complete"]:
+            self.bad.setdefault(i, "a safety check that did not finish")
+        if scan is None:
+            return
+        if scan["message"]:
+            if looks_like_attack(scan["message"]):
+                self._alert(i, "planted instruction", scan["message"])
+                self.bad.setdefault(i, "a planted instruction")
+            else:
+                self._alert(i, "note", scan["message"])
         if scan["hand"]:
-            struck = str(scan["hand"])
-            digits = "".join(c for c in struck if c.isdigit())
-            hit = [f for f in here if digits and digits in "".join(c for c in str(f.raw) if c.isdigit())]
-            weak = [f for f in here if f.score < 0.95]
-            for f in hit or weak:
+            self.hands[i] = str(scan["hand"])
+
+    def _safety(self, found):
+        for i, text in self.hands.items():
+            here = [f for f in found.values() if f.page == i]
+            reply = self.reads[i]
+            if self.kinds[i] == "corrigendum":
+                olds = [reply.get(f"{s}_OLD") for s in CHANGEABLE.values()]
+                if any(not is_missing(o) and str(o).strip(" .") in text for o in olds):
+                    continue
+            hit = [f for f in here if FIELDS[f.name][1] in ("money", "days", "date")
+                   and f.value is not None and _mentions(text, f)]
+            for f in hit if len(hit) == 1 else [f for f in here if f.score < 0.95]:
                 f.doubt("the page has a correction made by hand")
-            self.alerts.append({"page": page.index + 1, "type": "hand correction", "text": struck})
-        bad = [(h["reason"], h["text"]) for h in page.hidden]
-        if scan["message"] and looks_like_attack(scan["message"]):
-            bad.append(("planted instruction", scan["message"]))
-        elif looks_like_attack(page.visible_text):
-            bad.append(("planted instruction", "found in the text layer"))
-        for reason, text in bad:
-            self.alerts.append({"page": page.index + 1, "type": reason, "text": text})
-        if bad:
-            for f in here:
-                f.doubt(f"page {page.index + 1} contains {bad[0][0]}")
+            self._alert(i, "hand correction", text)
+        for i, reason in self.bad.items():
+            for f in found.values():
+                if f.page == i:
+                    f.doubt(f"page {i + 1} has {reason}" if reason.startswith("a ") else f"page {i + 1} has hidden text")
+
+    @property
+    def tampered(self):
+        return any(r != "a safety check that did not finish" for r in self.bad.values())
+
+
+def _flat(text):
+    return "".join(c for c in str(text).lower() if c.isalnum())
+
+
+def _mentions(text, f):
+    vtype = FIELDS[f.name][1]
+    if vtype == "money":
+        return f.value in {parse_amount(t) for t in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
+    if vtype == "days":
+        return str(f.value) in re.findall(r"\d+", text)
+    return f.value in {normalise(t, "date") for t in re.findall(r"\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}", text)}
+
+
+RULES = [("turnover", "avg_turnover", "min_turnover"), ("EMD", "emd_paid", "emd_required"),
+         ("validity", "validity_offered", "validity_required")]
 
 
 def eligibility(found, threshold=THRESHOLD):
     """The rules are plain code. Patram only supplies the numbers."""
-    rules = [("turnover", "avg_turnover", "min_turnover"), ("EMD", "emd_paid", "emd_required"),
-             ("validity", "validity_offered", "validity_required")]
     out = []
-    for label, have, need in rules:
+    for label, have, need in RULES:
         pair = [found[have], found[need]]
         states = [f.decide(threshold)[0] for f in pair]
-        if ABSTAIN in states:
-            status = ABSTAIN
-        else:
-            status = REVIEW if REVIEW in states else ACCEPT
+        status = ABSTAIN if ABSTAIN in states else REVIEW if REVIEW in states else ACCEPT
         met = None if None in (pair[0].value, pair[1].value) else pair[0].value >= pair[1].value
         out.append({"rule": label, "met": met, "status": status})
     return out
+
+
+def verdict(found, threshold=THRESHOLD):
+    """One failed rule decides the bid. A pass needs all three."""
+    rules = eligibility(found, threshold)
+    if any(r["status"] == ACCEPT and r["met"] is False for r in rules):
+        return "NO", ACCEPT
+    if all(r["status"] == ACCEPT for r in rules):
+        return "YES", ACCEPT
+    return None, ABSTAIN if any(r["status"] == ABSTAIN for r in rules) else REVIEW
