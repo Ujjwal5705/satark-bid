@@ -30,7 +30,7 @@ STATUS = {ACCEPT: "Accepted", REVIEW: "Needs a person", ABSTAIN: "No value found
 PAGE = {"notice": "tender notice", "corrigendum": "corrigendum", "bid_form": "bid form", "boq": "bill of quantities",
         "certificate": "turnover certificate", "other": "page of an unknown type", "unread": "unread page"}
 # Alerts that do not come from tampering. Every other alert type does.
-CALM = ("page not read", "unknown page type", "note", "hand correction")
+CALM = ("page not read", "safety check not finished", "unknown page type", "note", "hand correction")
 # The stop in "Rs." or "No." does not end a sentence.
 SENTENCE_END = re.compile(r"(?<!\brs)(?<!\bno)[.!?\u0964]\W*$", re.I)
 IN_LAYER = "found in the text layer"    # what the engine writes instead of a quote
@@ -100,7 +100,8 @@ def explain(error):
 class Watched:
     """Hands every call to the real reader and says what is going on."""
     SAY = {"classify": "finding out what kind of page it is", "read": "reading the {kind}",
-           "scan": "looking for planted text and hand changes", "read_again": "second look at the {kind}",
+           "scan": "looking for planted text and hand changes",
+           "pen": "looking for figures changed with a pen", "read_again": "second look at the {kind}",
            "rows": "reading it again row by row", "changes": "checking if it changes any tender term"}
 
     def __init__(self, reader, count, notify):

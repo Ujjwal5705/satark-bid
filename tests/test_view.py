@@ -66,6 +66,10 @@ class FakeReader:
         return {"hand": None, "message": (self.message or {}).get(page.index),
                 "complete": page.index not in self.cut}
 
+    def pen(self, page):
+        self._go("pen", page)
+        return False
+
     def rows(self, page):
         self._go("rows", page)
         return []
