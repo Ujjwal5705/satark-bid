@@ -566,7 +566,9 @@ class Engine:
         votes = [(i, c) for i, both in codes.items() if i not in self.bad for c in both if near_code(c, f.value)]
         if votes:
             f.value = f.raw = Counter(c for _, c in votes).most_common(1)[0][0]
-            if all(same_code(c, f.value) for _, c in votes):
+            # a page with planted text cannot support the number, but it can speak against it
+            near = [c for both in codes.values() for c in both if near_code(c, f.value)]
+            if all(same_code(c, f.value) for c in near):
                 pages = [i for i, _ in votes]
                 if len(set(pages)) > 1:
                     f.support("other page")
