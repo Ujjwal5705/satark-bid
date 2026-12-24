@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from satark.client import CacheMiss, ModelError
 from satark.guard import looks_like_attack
 from satark.money import readings, words_to_amount
-from satark.schema import FIELDS, bare_code, is_missing, near_code, normalise, same, tidy
+from satark.schema import FIELDS, bare_code, is_missing, near_code, normalise, same, same_code, tidy
 
 ACCEPT, REVIEW, ABSTAIN = "ACCEPT", "REVIEW", "ABSTAIN"
 
@@ -216,6 +216,11 @@ class Engine:
             self.strips[i] = self._ask(self.pages[i], "rows") or []
         return self.strips[i]
 
+    def _unread(self, i):
+        """Reader.rows writes UNCLEAR for every row that could not be read."""
+        rows = self._rows(i)
+        return not rows or any(not t.strip() or t == "UNCLEAR" for _, t in rows)
+
     def _alert(self, page, kind, text):
         self.alerts.append({"page": page + 1, "type": kind, "text": str(text)})
 
@@ -353,7 +358,7 @@ class Engine:
             if vtype == "text":
                 ok = normalise(value, "text") and same(value, value) and _flat(value) in _flat(text)
             elif vtype == "code":
-                ok = bare_code(value) in bare_code(text)
+                ok = _shows_code(text, value)
             elif vtype == "date":
                 ok = value in {normalise(t, "date") for t in re.findall(r"\d{1,4}[-/. ]\w+[-/. ,]+\d{2,4}", text)}
             else:
@@ -368,7 +373,7 @@ class Engine:
         """Two reads differ. Let the close-up decide, or send it to a person."""
         vtype = FIELDS[f.name][1]
         mine, theirs = (self._seen(f.page, v, vtype) for v in (f.value, other))
-        if any(not t.strip() or "UNCLEAR" in t.upper() for _, t in self._rows(f.page)):
+        if self._unread(f.page):
             f.doubt(why)
             return False
         if mine and not theirs:
@@ -528,48 +533,64 @@ class Engine:
                 if g.page == i:
                     g.doubt(why)
 
+    def _codes(self, i):
+        """Tender number of page i in each read. Digits tell two tenders of one
+        office apart, so the close-up has to settle a difference there."""
+        a = normalise(self.reads[i].get("TENDER_NO"), "code")
+        b = None
+        if self.second_look and self.kinds[i] in AGAIN_HAS_CODE:
+            b = normalise(self._second(i).get("TENDER_NO"), "code")
+        if a and b and not near_code(a, b):
+            seen = [c for c in (a, b) if self._seen(i, c, "code")]
+            if len(seen) == 1 and not self._unread(i):
+                return seen
+        return [c for c in (a, b) if c]
+
     def _tender_number(self, found):
         """Patram can misread an office code the same way on several pages, so
-        a simple majority proves little. Nearly all reads have to agree."""
+        a majority proves little. Every page is read twice and one read with
+        other letters is enough to ask a person."""
         f = found["tender_no"]
-        reads = {i: normalise(r.get("TENDER_NO"), "code") for i, r in enumerate(self.reads)}
-        votes = [(i, v) for i, v in reads.items() if v]
-        if f.value is None or not votes:
+        if f.value is None:
             return
-        if self.second_look and (len(votes) < 2 or len({bare_code(v) for _, v in votes}) > 1):
-            for i in list(reads):
-                if self.kinds[i] in AGAIN_HAS_CODE:
-                    votes.append((i, normalise(self._second(i).get("TENDER_NO"), "code")))
-        votes = [(i, v) for i, v in votes if v and i not in self.bad]
-        near = [v for _, v in votes if near_code(v, f.value) or bare_code(v) == bare_code(f.value)]
-        if near:
-            (best, count), = Counter(map(bare_code, near)).most_common(1)
-            pages = {i for i, v in votes if bare_code(v) == best}
-            f.value = f.raw = Counter(v for v in near if bare_code(v) == best).most_common(1)[0][0]
-            if count == len(near) or (count >= 4 and count >= 0.8 * len(near)):
-                if len(pages) > 1:
+        codes = {i: self._codes(i) for i in range(len(self.pages))}
+        home = codes[f.page]
+        if len(home) == 1:
+            f.value = f.raw = home[0]
+            again = self.again.get(f.page, {}).get("TENDER_NO")
+            if not is_missing(again):
+                # both reads gave a number and the row itself chose this one
+                f.support("close-up")
+        elif len(home) == 2 and not near_code(*home):
+            f.doubt("two reads of the same page disagree")
+        votes = [(i, c) for i, both in codes.items() if i not in self.bad for c in both if near_code(c, f.value)]
+        if votes:
+            f.value = f.raw = Counter(c for _, c in votes).most_common(1)[0][0]
+            if all(same_code(c, f.value) for _, c in votes):
+                pages = [i for i, _ in votes]
+                if len(set(pages)) > 1:
                     f.support("other page")
-                elif count > 1:
+                if pages.count(f.page) > 1:
                     f.support("second look")
             else:
                 f.doubt("the letters of the tender number are read differently")
-            if f.score < self.threshold and not f.problems and self.second_look and self._seen(f.page, f.value, "code"):
-                f.support("close-up")
-        for i in reads:
-            mine = [v for j, v in votes if j == i]
-            if not mine or any(near_code(v, f.value) or bare_code(v) == bare_code(f.value) for v in mine):
-                continue
-            why = f"page {i + 1} belongs to tender {mine[0]}"
-            f.doubt(why)
-            for g in found.values():
-                if g.page == i and g is not f:
-                    g.doubt(why)
+        for i, both in codes.items():
+            other = [c for c in both if not near_code(c, f.value)]
+            why = f"page {i + 1} belongs to tender {other[0]}" if other else None
+            if not other and both and not any(same_code(c, f.value) for c in both):
+                # one odd read is a slip, but the same letters twice may be a sister tender
+                if self.kinds[i] == "corrigendum" or (len(both) == 2 and same_code(*both)):
+                    why = f"page {i + 1} shows the tender number as {both[0]}"
+            if why and i != f.page:
+                f.doubt(why)
+                for g in found.values():
+                    if g.page == i:
+                        g.doubt(why)
 
     def _corrigendum(self, found):
         changed = {}
         for i in self._where("corrigendum"):
             reply = self.reads[i]
-            number, mine = normalise(reply.get("TENDER_NO"), "code"), found["tender_no"].value
             for name, stem in CHANGEABLE.items():
                 f, vtype = found[name], FIELDS[name][1]
                 raw, old = reply.get(f"{stem}_NEW"), normalise(reply.get(f"{stem}_OLD"), vtype)
@@ -604,8 +625,6 @@ class Engine:
                         f.doubt("corrigendum quotes an old value that is not in the notice")
                 elif name in changed and old is None:
                     f.doubt("several corrigenda change this value and their order is unclear")
-                if number and mine and bare_code(number) != bare_code(mine) and not near_code(number, mine):
-                    f.doubt("corrigendum refers to a different tender number")
                 changed[name] = i
 
     def _other_pages(self, found):
@@ -624,7 +643,9 @@ class Engine:
     def _look_again(self, found):
         for name, f in found.items():
             vtype = FIELDS[name][1]
-            if f.page is None or f.problems or f.score >= self.threshold or name == "tender_no":
+            if f.page is None or f.problems or f.score >= self.threshold:
+                continue
+            if name == "tender_no" and f.value is not None:
                 continue
             changed = self.kinds[f.page] == "corrigendum"
             if "second look" not in f.evidence:
@@ -705,6 +726,16 @@ class Engine:
 
 def _flat(text):
     return "".join(c for c in str(text).lower() if c.isalnum())
+
+
+def _shows_code(text, code):
+    """True if a row shows this tender number and not a longer one."""
+    code = bare_code(code)
+    if not code:
+        return False
+    start, end = (r"(?<!\d)" if code[0].isdigit() else ""), (r"(?!\d)" if code[-1].isdigit() else "")
+    row = " ".join(map(bare_code, str(text).split()))
+    return bool(re.search(start + " ?".join(map(re.escape, code)) + end, row))
 
 
 def _mentions(text, f):

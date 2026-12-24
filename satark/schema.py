@@ -125,15 +125,31 @@ def distance(a, b):
     return row[-1]
 
 
+def _latin(code):
+    s = unicodedata.normalize("NFKC", str(code)).upper()
+    return "".join(str(unicodedata.decimal(c)) if unicodedata.category(c) == "Nd" else c for c in s)
+
+
 def bare_code(code):
-    """Letters and digits only. Scans turn the slash into almost anything."""
-    return re.sub(r"[^0-9A-Z]", "", str(code).upper())
+    """Letters and digits of any script. Scans turn the slash into almost anything."""
+    return "".join(c for c in _latin(code) if unicodedata.category(c)[0] in "LNM")
+
+
+def _digits_moved(a, b):
+    """1/12 and 11/2 hold the same digits. A slash that got lost is not enough."""
+    a, b = (re.findall(r"\d+", _latin(x)) for x in (a, b))
+    return len(a) == len(b) and a != b and "".join(a) == "".join(b)
+
+
+def same_code(a, b):
+    return bool(bare_code(a)) and bare_code(a) == bare_code(b) and not _digits_moved(a, b)
 
 
 def near_code(a, b):
-    """True if two tender numbers differ only by a slip in reading letters.
-
-    Digits must match exactly. Two tenders of one office differ in digits.
+    """True if two tender numbers are equal or differ only by a slip in reading
+    letters. Digits must match exactly, because two tenders of one office
+    differ in digits.
     """
-    digits = [re.sub(r"\D", "", x) for x in (a, b)]
-    return bool(digits[0]) and digits[0] == digits[1] and distance(bare_code(a), bare_code(b)) <= 2
+    digits = [re.sub(r"\D", "", _latin(x)) for x in (a, b)]
+    return same_code(a, b) or (bool(digits[0]) and digits[0] == digits[1] and not _digits_moved(a, b)
+                               and distance(bare_code(a), bare_code(b)) <= 2)

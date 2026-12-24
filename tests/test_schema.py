@@ -45,3 +45,18 @@ def test_paise_in_words():
     assert float(words_to_amount("Rupees Five Hundred and Fifty Paise Only")) == 500.5
     assert float(words_to_amount("Rupees Five Hundred and Paise Fifty Only")) == 500.5
     assert words_to_amount("Five Hundred Twenty Five Paise") is None
+
+
+def test_tender_numbers_in_any_script():
+    from satark.schema import near_code, same_code
+    ours = "नपा/भंडार/2026-27/101"
+    assert same_code(ours, "नपा/भंडार/२०२६-२७/१०१")
+    assert not near_code(ours, "नपा/भंडार/2026-27/102")
+    assert not near_code(ours, "जलनिगम/भंडार/2026-27/101")
+    assert not same_code("///", "---")
+
+
+def test_a_lost_slash_is_a_slip_but_a_moved_one_is_another_tender():
+    from satark.schema import near_code, same_code
+    assert same_code("NPPD/STORE/2026-27/203", "NPPD/STORE/2026-27203")
+    assert not near_code("PWD/1/12/2026-27", "PWD/11/2/2026-27")

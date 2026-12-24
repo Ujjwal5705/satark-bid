@@ -330,3 +330,40 @@ def test_dots_in_a_bill_are_settled_by_the_row():
     good = add_up(bill(("2.500 MT", "60,000", "1,50,000"), ("600", "1.055", "6.33.000"), ("180", "320", "57.600"), sub="8,40,600"))
     assert good.rows and good.items
     assert add_up(bill(("90", "1.500", "1,50,000"), sub="1,50,000")).rows is False
+
+
+TENDER = "NPPD/ELEC/2026-27/10"
+
+
+def test_a_cut_tender_number_is_not_supported_by_the_longer_one():
+    kinds = ("notice", "certificate")
+    first, second = {"notice": {"TENDER_NO": TENDER}}, {"notice": {"TENDER_NO": TENDER + "7"}}
+    found, status, _ = run(kinds, first=first, second=second, printed={"notice": [f"Tender No {TENDER}7 Date 1/2/2026"]})
+    assert found["tender_no"].value == TENDER + "7" and status["tender_no"] == ACCEPT
+    both = {"notice": [f"Tender No {TENDER}7", f"in place of {TENDER}"]}
+    assert run(kinds, first=first, second=second, printed=both)[1]["tender_no"] == REVIEW
+
+
+def test_one_wrong_digit_on_the_notice_does_not_condemn_the_packet():
+    good = {"notice": ["NPPD/ELEC/2026-27/101"]}
+    _, status, _ = run(first={"notice": {"TENDER_NO": "NPPD/ELEC/2026-27/107"}}, second={}, printed=good)
+    assert set(status.values()) == {ACCEPT}
+    _, status, _ = run(first={"notice": {"TENDER_NO": "NPPD/ELEC/2026-27/107"}}, second={}, printed={"notice": ["UNCLEAR"]})
+    assert status["tender_no"] == status["grand_total"] == REVIEW
+
+
+def test_one_read_with_other_letters_is_enough_to_ask():
+    wrong = {"TENDER_NO": "NPPPD/ELEC/2026-27/101"}
+    first = {"notice": wrong, "bid_form": wrong, "boq": {"TENDER_NO": "NPD/ELEC/2026-27/101"}}
+    second = {"notice": wrong, "bid_form": wrong, "boq": {"TENDER_NO": None}}
+    assert run(first=first, second=second)[1]["tender_no"] == REVIEW
+    # the first reads agree on the slip and only the second look differs
+    assert run(first={k: wrong for k in first}, second={})[1]["tender_no"] == REVIEW
+
+
+def test_papers_of_a_sister_tender_are_not_accepted():
+    _, status, _ = run(first={"boq": {"TENDER_NO": "NPPD/ELAC/2026-27/101"}})
+    assert status["tender_no"] == status["grand_total"] == REVIEW and status["emd_paid"] == ACCEPT
+    hindi = {k: {"TENDER_NO": f"नपा/भंडार/२०२६-२७/{n}"} for k, n in (("notice", "१०१"), ("bid_form", "१०२"), ("boq", "१०२"))}
+    _, status, _ = run(first=hindi)
+    assert status["tender_no"] == status["form_price"] == status["grand_total"] == REVIEW
