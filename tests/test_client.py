@@ -62,3 +62,19 @@ def test_a_cut_stream_is_retried_and_never_cached(tmp_path, monkeypatch):
     with pytest.raises(ModelError):
         client.ask("q")
     assert not list((tmp_path / "b").glob("*.json"))
+
+
+def test_a_timeout_is_never_sent_again(tmp_path):
+    seen = []
+
+    def slow(request):
+        seen.append(request)
+        raise httpx.ReadTimeout("too slow")
+
+    client = PatramClient("http://x/v1", "k", "m", cache_dir=tmp_path, transport=httpx.MockTransport(slow))
+    with pytest.raises(ModelError):
+        client.ask("q")
+    client, proxied = make(tmp_path, [(524, {})])
+    with pytest.raises(ModelError):
+        client.ask("q")
+    assert len(seen) == len(proxied) == 1

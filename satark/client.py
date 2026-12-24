@@ -116,8 +116,12 @@ class PatramClient:
                         return self._collect(r)
                     r.read()
                     problem = f"HTTP {r.status_code}: {r.text[:200]}"
-                    if r.status_code < 500 and r.status_code != 429:
+                    if r.status_code == 524 or (r.status_code < 500 and r.status_code != 429):
                         break
+            except httpx.TimeoutException as e:
+                # The server may still be working on it. Sending the same page
+                # again would only make its queue longer.
+                raise ModelError(f"No reply in time: {e!r}") from e
             except httpx.TransportError as e:
                 problem = repr(e)
         raise ModelError(problem)
