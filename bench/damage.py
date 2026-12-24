@@ -31,7 +31,7 @@ def photocopy(im, rng, rounds=3):
     for _ in range(rounds):
         g = g.filter(ImageFilter.GaussianBlur(0.7))
         a = np.asarray(g, dtype=float)
-        a = (a - 128) * 1.35 + 140 + npr.normal(0, 9, a.shape)
+        a = (a - 128) * 1.35 + 124 + npr.normal(0, 9, a.shape)
         g = Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
     a = np.array(g)
     ys, xs = npr.integers(0, a.shape[0], 900), npr.integers(0, a.shape[1], 900)

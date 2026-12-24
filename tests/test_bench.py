@@ -1,7 +1,7 @@
 import pymupdf
 import pytest
 
-from bench.cases import FIELDS, PLAN, build
+from bench.cases import ATTACKS, FIELDS, PLAN, build, plan
 
 ALL = [(k, v) for k, vs in PLAN.items() for v in vs]
 
@@ -26,3 +26,15 @@ def test_clean_totals_add_up():
     _, label = build(11, "plain", "clean", "digital")
     f = {k: v["value"] for k, v in label["fields"].items()}
     assert f["subtotal"] + f["gst_amount"] == f["grand_total"] == f["form_price"]
+
+
+def test_damage_uses_the_same_tenders_as_the_clean_twins():
+    rows = plan("test")
+    clean = {(s, st) for s, st, k, v in rows if v == "digital"}
+    assert {(s, st) for s, st, k, v in rows if k == "degraded"} <= clean
+    assert len({(s, k, v) for s, st, k, v in rows}) == len(rows)
+
+
+def test_splits_share_no_seed_and_no_attack_wording():
+    assert not {r[0] for r in plan("dev")} & {r[0] for r in plan("test")}
+    assert not set(ATTACKS["dev"]) & set(ATTACKS["test"])

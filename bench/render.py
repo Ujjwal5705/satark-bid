@@ -10,17 +10,17 @@ from satark.money import amount_to_words, format_indian
 
 A4 = pymupdf.paper_rect("a4")
 STYLES = {
-    "plain": dict(font="helv", bold="hebo", size=10.5, form="lines", labels=dict(
+    "plain": dict(font="helv", bold="hebo", size=10.5, form="lines", strong=True, labels=dict(
         emd="Earnest Money Deposit (EMD)", turnover="Minimum average annual turnover",
         validity="Bid validity required", due="Last date for bid submission",
         emd_paid="EMD submitted", offered="Validity of our offer", price="Total quoted price (with GST)",
         subtotal="Sub Total", gst="GST", total="Grand Total", avg="Average annual turnover")),
-    "serif": dict(font="tiro", bold="tibo", size=11.5, form="table", labels=dict(
+    "serif": dict(font="tiro", bold="tibo", size=11.5, form="table", strong=False, labels=dict(
         emd="Bid Security (EMD) Amount", turnover="Average turnover required (last 3 years)",
         validity="Offer validity period", due="Bid due date",
         emd_paid="Bid Security deposited", offered="Offer valid for", price="Quoted amount inclusive of GST",
         subtotal="Total before tax", gst="Add GST", total="Total Amount Payable", avg="Average of three years")),
-    "typed": dict(font="cour", bold="cobo", size=9.5, form="table", labels=dict(
+    "typed": dict(font="cour", bold="cobo", size=9.5, form="table", strong=False, labels=dict(
         emd="E.M.D. to be deposited", turnover="Turnover criteria (avg. of 3 FY)",
         validity="Tender to remain open for", due="Closing date of tender",
         emd_paid="E.M.D. enclosed", offered="Our tender remains open for", price="Bid value incl. taxes",
@@ -90,8 +90,8 @@ class Sheet:
             else:
                 self.text(60, f"{label}:")
                 x = 290
-            self.text(x, value, bold=True)
-            self.mark(name, x, value, True)
+            self.text(x, value, bold=self.st["strong"])
+            self.mark(name, x, value, self.st["strong"])
             self.y += 25
         self.y += 12
 
@@ -182,8 +182,8 @@ def boq(s, f, cfg):
         s.page.draw_rect(pymupdf.Rect(cols[0], s.y - 14, cols[5], s.y + 8), width=0.6)
         s.page.draw_rect(pymupdf.Rect(cols[5], s.y - 14, cols[6], s.y + 8), width=0.6)
         s.text(275, label, bold=True, size=size)
-        s.text(cols[5] + 4, format_indian(value), bold=True, size=size)
-        s.mark(name, cols[5] + 4, format_indian(value), True)
+        s.text(cols[5] + 4, format_indian(value), bold=s.st["strong"], size=size)
+        s.mark(name, cols[5] + 4, format_indian(value), s.st["strong"])
         s.y += 22
     s.y += 14
     s.para(cfg.get("boq_remark", "Remarks: Rates are firm for the full contract period."))
