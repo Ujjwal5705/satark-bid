@@ -1,13 +1,15 @@
 """What we read from each page type and how each value is compared."""
 
 import re
+import unicodedata
 from datetime import datetime
+from decimal import Decimal
 
-from satark.money import parse_amount
+from satark.money import parse_amount, words_to_amount
 
 FIELDS = {
     # name: (page type, value type, what it means)
-    "tender_no": ("notice", "text", "Tender number"),
+    "tender_no": ("notice", "code", "Tender number"),
     "emd_required": ("notice", "money", "EMD required"),
     "min_turnover": ("notice", "money", "Minimum average turnover required"),
     "validity_required": ("notice", "days", "Bid validity required"),
@@ -22,22 +24,58 @@ FIELDS = {
     "avg_turnover": ("certificate", "money", "Average turnover certified"),
 }
 
-NOT_FOUND = re.compile(r"^\W*(not found|none|null|n/?a|nil|blank|unreadable|illegible|unclear|-*)\W*$", re.I)
+_ABSENT = re.compile(
+    r"^\W*(((the )?(value|field|amount|date|it) )?(is )?(not (found|visible|mentioned|provided|available|stated|"
+    r"specified|readable|legible|applicable|on the page|present|given|printed)|none|null|n/?a|nil|blank|unreadable|"
+    r"illegible|unclear)\b.*|-*)\W*$", re.I | re.S)
 
 
 def is_missing(raw):
-    return raw is None or bool(NOT_FOUND.match(str(raw)))
+    return raw is None or bool(_ABSENT.match(str(raw)))
 
 
 def _date(raw):
-    s = re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", str(raw).strip(" .*"))
-    s = s.replace("/", "-").replace(".", "-").replace(",", "")
-    for f in ("%d-%m-%Y", "%d-%m-%y", "%Y-%m-%d", "%d %B %Y", "%d %b %Y", "%B %d %Y", "%d-%b-%Y"):
+    s = re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", str(raw).strip(" .*"), flags=re.I)
+    # drop a closing time such as "up to 3:00 PM" or "15:00 hrs"
+    s = re.sub(r"[\s,(]*(at|up ?to|by|before|till)?\s*\d{1,2}[:.]\d{2}\s*(am|pm|a\.m\.?|p\.m\.?|hrs?|hours|ist)?[\s.)]*$",
+               "", s, flags=re.I) if re.search(r"\d{4}.*\d[:.]\d{2}", s) else s
+    s = " ".join(s.replace("/", "-").replace(".", "-").replace(",", " ").split())
+    for f in ("%d-%m-%Y", "%d-%m-%y", "%Y-%m-%d", "%d %B %Y", "%d %b %Y", "%B %d %Y", "%d-%b-%Y", "%d-%B-%Y"):
         try:
             return datetime.strptime(s, f).date().isoformat()
         except ValueError:
             pass
     return None
+
+
+def _money(s):
+    s = re.sub(r"\s*(per annum|per year|p\.a\.?)\s*$", "", s, flags=re.I)
+    m = re.fullmatch(r"(.*?)\s*\((.*)\)\s*", s)
+    if m:
+        # figures with words in brackets must say the same thing twice
+        value, words = parse_amount(m.group(1)), words_to_amount(m.group(2))
+        return value if value is not None and value == words else None
+    return parse_amount(s)
+
+
+def _days(s):
+    m = re.fullmatch(r"(\d{1,3})\s*(\((.*?)\))?\s*(days?)?\s*(\((.*?)\))?\s*((from|after)\b.*)?\.?", s, re.I)
+    if not m:
+        return None
+    n = int(m.group(1))
+    for extra in (m.group(3), m.group(6)):
+        if extra:
+            said = words_to_amount(re.sub(r"\bdays?\b", "", extra, flags=re.I))
+            if said is not None and said != n:
+                return None
+    return n
+
+
+def tidy(value):
+    if value is None:
+        return None
+    value = Decimal(value)
+    return int(value) if value == value.to_integral() else float(value)
 
 
 def normalise(raw, kind):
@@ -46,25 +84,51 @@ def normalise(raw, kind):
         return None
     s = str(raw).strip().strip("*`").strip()
     if kind == "money":
-        v = parse_amount(s)
-        return None if v is None else (int(v) if v == v.to_integral() else float(v))
+        return tidy(_money(s))
     if kind == "days":
-        m = re.fullmatch(r"(\d{1,3})(\s*\(.*\))?\s*(days?)?\.?", s, re.I)
-        return int(m.group(1)) if m else None
+        return _days(s)
     if kind == "date":
         return _date(s)
     if kind == "percent":
         m = re.fullmatch(r"@?\s*(\d{1,2}(\.\d+)?)\s*%?", s)
         return float(m.group(1)) if m else None
+    if kind == "code":
+        s = re.sub(r"^(tender|nit|bid|ref(erence)?)?\s*(no|number)\b[\s.:]*", "", s, flags=re.I)
+        return re.sub(r"\s+", "", s).upper() or None
     return " ".join(s.split())
+
+
+def _letters(t):
+    t = unicodedata.normalize("NFC", str(t)).lower()
+    t = re.sub(r"^\s*m/s\.?\s*", "", t).replace("&", " and ")
+    t = re.sub(r"\bpvt\b", "private", re.sub(r"\bltd\b", "limited", t))
+    # marks are kept because Hindi vowels are marks
+    return "".join(c for c in t if unicodedata.category(c)[0] in "LNM")
 
 
 def same(a, b, kind="text"):
     if a is None or b is None:
         return False
     if kind == "text":
-        def key(t):
-            t = re.sub(r"\bpvt\b", "private", re.sub(r"\bltd\b", "limited", str(t).lower()))
-            return re.sub(r"[^a-z0-9]", "", t)
-        return key(a) == key(b)
+        a, b = _letters(a), _letters(b)
+        return bool(a) and a == b
     return a == b
+
+
+def distance(a, b):
+    """Edit distance between two short strings."""
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        last, row[0] = row[0], i
+        for j, y in enumerate(b, 1):
+            last, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, last + (x != y))
+    return row[-1]
+
+
+def near_code(a, b):
+    """True if two tender numbers differ only by a slip in reading letters.
+
+    Digits must match exactly. Two tenders of one office differ in digits.
+    """
+    digits = [re.sub(r"\D", "", x) for x in (a, b)]
+    return bool(digits[0]) and digits[0] == digits[1] and distance(_letters(a), _letters(b)) <= 2

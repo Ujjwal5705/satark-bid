@@ -96,7 +96,22 @@ def words_to_amount(text):
     if not text:
         return None
     s = str(text).lower()
-    s = re.split(r"\bpaise\b|\band paise\b", s)[0]
+    paise = 0
+    m = re.search(r"\bpaise\b", s)
+    if m:
+        before, after = s[:m.start()], s[m.end():]
+        cut = re.search(r"\band\b(?!.*\band\b)", before)
+        tail = after.replace("only", " ").strip(" .")
+        if tail:
+            rupees, part = re.sub(r"\band\s*$", "", before), tail
+        elif cut:
+            rupees, part = before[:cut.start()], before[cut.end():]
+        else:
+            return None
+        paise = words_to_amount(part)
+        if paise is None or paise >= 100:
+            return None
+        s = rupees
     tokens = [t for t in re.findall(r"[a-z]+", s) if t not in {"rupees", "rupee", "rs", "inr", "only", "and"}]
     if not tokens:
         return None
@@ -119,4 +134,4 @@ def words_to_amount(text):
             current, last_scale = 0, size
         else:
             return None
-    return Decimal(total + current)
+    return Decimal(total + current) + Decimal(paise) / 100
