@@ -59,3 +59,22 @@ def test_the_replay_says_when_the_numbers_changed(tmp_path, monkeypatch, capsys,
 def test_replies_on_funsd_are_never_saved():
     with pytest.raises(SystemExit):
         replay.main(["--save", "funsd-test"])
+
+
+def test_a_change_in_any_printed_table_or_answer_is_noticed():
+    old = {**report(), "steps": {"one read": 1}, "calls_fresh": 5}
+    assert replay.headline(old) == replay.headline({**old, "calls_fresh": 0})
+    assert replay.headline(old) != replay.headline({**old, "steps": {"one read": 2}})
+    assert replay.headline(old) != replay.headline({**old, "rows": ["another answer"]})
+
+
+def test_a_run_asked_for_by_name_may_not_be_skipped(tmp_path, monkeypatch):
+    (tmp_path / "cord-test.jsonl").write_text("{}")
+    monkeypatch.setattr(replay, "FOLDER", tmp_path)
+
+    def missing(name):
+        raise SystemExit("data is missing")
+    monkeypatch.setattr(replay, "replay", missing)
+    replay.main([])
+    with pytest.raises(SystemExit):
+        replay.main(["cord-test"])

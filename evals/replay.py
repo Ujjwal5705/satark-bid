@@ -10,6 +10,7 @@ says whether the numbers are the same.
 """
 
 import argparse
+import hashlib
 import json
 import tempfile
 from pathlib import Path
@@ -30,8 +31,11 @@ def evaluate(name, client):
 
 
 def headline(report):
-    keys = ("plain", "satark", "verdict", "attacks", "packets_run", "pages_run")
-    return json.loads(json.dumps({k: report[k] for k in keys if k in report}))
+    """Everything that is printed, and one hash over the single answers."""
+    single = ("rows", "plain_rows", "packets", "silent_errors", "marks_differ")
+    numbers = {k: v for k, v in report.items() if k not in (*single, "calls_fresh", "calls_replayed")}
+    answers = json.dumps({k: report[k] for k in single if k in report}, sort_keys=True)
+    return json.loads(json.dumps({**numbers, "single answers": hashlib.sha256(answers.encode()).hexdigest()}))
 
 
 def save(name, client, report, folder=FOLDER):
@@ -107,7 +111,7 @@ def main(argv=None):
     print("\nSummary")
     for name, outcome in results.items():
         print(f"  {name:14} {outcome}")
-    if any(o.startswith("DIFFERENT") for o in results.values()):
+    if any(o.startswith("DIFFERENT") or (args.run and o != "same") for o in results.values()):
         raise SystemExit(1)
 
 
