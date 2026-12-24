@@ -68,7 +68,7 @@ def figures(text):
     """
     s = "".join(unicodedata.normalize("NFKC", str(text)).translate(_MARKS).split())
     s = re.sub(r"(?<=\d),(?=(?:\d{3}|(?:19|20)\d\d)(?!\d))", "", s)
-    marks = re.findall(r"\d|(?<=\d)[.,/](?=\d)|(?:^|(?<=[-$\u00a3\u20ac(]))\.(?=\d)", s)
+    marks = re.findall(r"\d|(?<=\d)[.,/](?=\d)|(?:^|(?<=[-$\u00a3\u20ac(]))\.(?=\d)|[<>](?=\d)|(?<=[\d+])[+%]", s)
     return ("-" if re.match(r"\W*-\W*\d", s) else "") + "".join(marks)
 
 
@@ -177,7 +177,8 @@ def _shows(text, value):
         if re.search(r"\d[.,/]$", before) or re.match(r"[.,/]\d", after):
             continue
         sign = re.search(r"(?<!\S)[^\w\s]+$", before)
-        if figures((sign.group() if sign else "") + text[first.start():w.end()]) == figures(value):
+        if figures((sign.group() if sign else "") + text[first.start():w.end()]
+                   + re.match(r"[+%]*", after).group()) == figures(value):
             return True
     return False
 
@@ -214,6 +215,11 @@ class General:
         found = [self._compare(*x) for x in zip(fields, one, two)]
         if check:
             check(found)
+        amounts = [f for f, (_, kind) in zip(found, fields) if kind == "amount" and f.value is not None]
+        for f in amounts:
+            if "arithmetic" not in f.evidence and any(g is not f and g.value == f.value for g in amounts):
+                # a page without a subtotal gets its total twice, in both reads
+                f.doubt("the same figure is the answer to two questions")
         for f, (_, kind) in zip(found, fields):
             if f.value is not None and not f.problems and f.score < self.threshold and "close-up" not in f.evidence:
                 boxes = self._seen(f.value, kind)

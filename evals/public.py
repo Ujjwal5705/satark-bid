@@ -61,6 +61,10 @@ def cord_gold(parse):
         raw = part.get(name) if isinstance(part, dict) else None
         value = amount(raw) if isinstance(raw, str) else None
         out.append(None if value is None else {"kind": "answer", "value": value, "printed": raw, "name": path})
+    # 33 validation receipts have a total but no subtotal annotation, and none of them prints a subtotal
+    sub = parse.get("sub_total", {})
+    if out[0] and isinstance(sub, dict) and "subtotal_price" not in sub:
+        out[1] = {"kind": "missing", "value": None, "name": "sub_total.subtotal_price"}
     return out
 
 
@@ -75,7 +79,9 @@ def receipt_sums(found):
         paid = abs(cash.value - change.value - total.value) < 0.01
         for f in (total, cash, change):
             if paid:
-                f.support("arithmetic")
+                # x - 0 = x says nothing about cash, a card payment prints the same
+                if f is not cash or change.value:
+                    f.support("arithmetic")
             else:
                 f.doubt("cash minus change does not equal the total")
     if None not in (total.value, sub.value, tax.value) and abs(sub.value + tax.value - total.value) < 0.01:
@@ -159,6 +165,8 @@ def choose(form, name):
               for e, text in rng.sample(answerable, min(MOST_ANSWERS, len(answerable)))]
     picked += [(e, {"kind": "missing", "value": None, "name": "blank"})
                for e in rng.sample(blank, min(MOST_BLANKS, len(blank)))]
+    # an annotated N/A reads as no answer. It is still asked, so recorded prompts stay valid.
+    picked = [(e, None if g["kind"] == "answer" and no_answer(g["value"]) else g) for e, g in picked]
     return sorted(picked, key=lambda x: (x[0]["box"][1], x[0]["box"][0]))
 
 
@@ -202,6 +210,11 @@ def marks_differ(gold, value):
     return right(gold, value) and isinstance(gold["value"], str) and figures(gold["value"]) != figures(value)
 
 
+def letters_differ(gold, value):
+    """Graded right only because a small slip in the letters is forgiven."""
+    return right(gold, value) and isinstance(gold["value"], str) and squash(gold["value"]) != squash(value)
+
+
 def plain_value(raw, kind):
     """The plain answer, read with more patience than our own.
 
@@ -213,9 +226,12 @@ def plain_value(raw, kind):
     if value is not None or no_answer(raw):
         return value
     if kind == "amount":
+        # a tax rate or the name PB1 is not a second amount
+        raw_, raw = raw, re.sub(r"\d+(?:[.,]\d+)?\s*%|\bPB\s*1\b", " ", raw, flags=re.I)
         found = set(amounts_in(re.sub(r"(?<=\d)\s*([.,])\s*(?=\d{3}(?!\d))", r"\1", raw)))
         if len(found) == 1:
             return found.pop()
+        raw = raw_
     return raw
 
 
@@ -283,6 +299,9 @@ def report(result, client, name, split):
     def odd_marks(rows):
         return [r for r in rows if r["status"] == "ACCEPT" and r["marks_differ"]]
 
+    def odd_letters(rows):
+        return [r for r in rows if r["status"] == "ACCEPT" and r["gold"] and letters_differ(r["gold"], r["value"])]
+
     return {
         "model": client.model, "set": name, "split": split, "threshold": THRESHOLD,
         "pages_run": len(result["done"]), "pages_expected": result["expected"], "pages_lost": result["lost"],
@@ -295,8 +314,10 @@ def report(result, client, name, split):
         "satark_pages": metrics.packets_with_errors(ours), "plain_pages": metrics.packets_with_errors(plain),
         "by_field": {"plain": groups(result["plain"]), "satark": groups(result["ours"])},
         "accepted_without_annotation": sum(r["status"] == "ACCEPT" for r in result["ours"] if not r["gold"]),
+        "plain_accepted_without_annotation": sum(r["status"] == "ACCEPT" for r in result["plain"] if not r["gold"]),
         "plain_unparsed_replies": sum(r["unparsed"] for r in result["plain"] if r["gold"]),
         "marks_differ": {"plain": odd_marks(result["plain"]), "satark": odd_marks(result["ours"])},
+        "letters_differ": {"plain": odd_letters(result["plain"]), "satark": odd_letters(result["ours"])},
         "trade_off": metrics.trade_off(ours),
         "silent_errors": [r for r in result["ours"] if r["gold"] and r["status"] == "ACCEPT" and not r["right"]],
         "rows": result["ours"], "plain_rows": result["plain"],
@@ -324,13 +345,19 @@ def show(r):
     print("\nTrade off (threshold, coverage, silent error rate)")
     for t in r["trade_off"]:
         print(f"  {t['threshold']:.2f} {pct(t['coverage']):>6} {pct(t['silent_error_rate']):>6}")
-    if r["accepted_without_annotation"]:
-        print(f"\nAccepted but not graded, no annotation: {r['accepted_without_annotation']}")
+    if r["accepted_without_annotation"] or r["plain_accepted_without_annotation"]:
+        print(f"\nAccepted but not graded, no annotation: plain {r['plain_accepted_without_annotation']}, "
+              f"satark {r['accepted_without_annotation']}")
     if r["plain_unparsed_replies"]:
         print(f"\nPlain replies that are not one clear amount, counted as errors: {r['plain_unparsed_replies']}")
     for who, rows in r["marks_differ"].items():
         if rows:
             print(f"\n{who}: {len(rows)} accepted and graded right, but a point, slash or sign differs from the annotation")
+        for x in rows:
+            print(f"  {x['packet']} {x['field']}: said {x['value']}, truth {x['gold']['value']}")
+    for who, rows in r["letters_differ"].items():
+        if rows:
+            print(f"\n{who}: {len(rows)} accepted and graded right, but a letter differs from the annotation")
         for x in rows:
             print(f"  {x['packet']} {x['field']}: said {x['value']}, truth {x['gold']['value']}")
     print("\nEvery silent error of Satark:")

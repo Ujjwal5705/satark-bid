@@ -221,7 +221,7 @@ def test_receipts_are_read_from_parquet(tmp_path):
     pq.write_table(pa.table({"image": [{"bytes": png(), "path": None}] * 2, "ground_truth": truth}), path)
     got = public.read_cord(path, "dev")
     assert [s["gold"][0]["value"] for s in got] == [45500, 9000]
-    assert got[1]["image"]() == png() and got[1]["gold"][1:] == [None] * 4
+    assert got[1]["image"]() == png() and got[1]["gold"][1]["kind"] == "missing" and got[1]["gold"][2:] == [None] * 3
 
 
 @pytest.mark.parametrize("name, place", [("cord", "naver-clova-ix/cord-v2"), ("funsd", "guillaumejaume.github.io/FUNSD")])
@@ -241,3 +241,30 @@ def test_a_partial_run_gets_its_own_file(limit, name, tmp_path, monkeypatch):
     public.main(["--set", "funsd", "--split", "dev", "--limit", str(limit)])
     assert [p.name for p in (tmp_path / "out/results").iterdir()] == [name]
     assert metrics.summarise(public.scored(json.loads((tmp_path / "out/results" / name).read_text())["rows"]))["answers"] == 3 * limit
+
+
+def test_a_card_payment_proves_nothing_about_cash():
+    def evidence(cash, change):
+        found = [Finding(n, value=v) for n, v in zip("total sub tax cash change".split(), (45500, None, None, cash, change))]
+        public.receipt_sums(found)
+        return ["arithmetic" in f.evidence for f in found]
+    assert evidence(50000, 4500) == [True, False, False, True, True]
+    assert evidence(45500, 0) == [True, False, False, False, True]
+
+
+def test_a_receipt_without_a_subtotal_counts_as_blank():
+    gold = public.cord_gold({"total": {"total_price": "9,000"}, "sub_total": {"tax_price": "900"}})
+    assert gold[1]["kind"] == "missing" and gold[2]["value"] == 900
+    unclear = public.cord_gold({"total": {"total_price": "9,000"}, "sub_total": {"subtotal_price": ["1", "2"]}})
+    assert unclear[1] is None
+
+
+def test_plain_patram_may_name_the_tax_rate():
+    assert public.plain_value("PB1 10% 4,136", "amount") == 4136
+    assert public.plain_value("4,136 or 45,500", "amount") == "4,136 or 45,500"
+
+
+def test_a_slip_in_the_letters_is_shown():
+    gold = {"kind": "answer", "value": "Marlborough", "name": "answer"}
+    assert public.right(gold, "Marlborovgh") and public.letters_differ(gold, "Marlborovgh")
+    assert not public.letters_differ(gold, "MARLBOROUGH")

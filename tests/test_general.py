@@ -210,7 +210,8 @@ def test_a_value_that_wraps_over_two_rows_is_not_absent():
     ("$1250", "$12.50", REVIEW), ("35", "3.5", REVIEW), ("12", "1/2", REVIEW), ("150", "-150", REVIEW),
     ("150", "\u2212 150", REVIEW), ("$.50", "$50", REVIEW), ("1,500", "1.500", REVIEW),
     ("1,500", "1500", ACCEPT), ("$ 12 . 50", "$12.50", ACCEPT), ("April 5, 1998", "April 5 1998", ACCEPT),
-    ("R. Miller", "R Miller", ACCEPT), ("555-1234", "555 1234", ACCEPT)])
+    ("R. Miller", "R Miller", ACCEPT), ("555-1234", "555 1234", ACCEPT),
+    ("5%", "5", REVIEW), ("< 10", "10", REVIEW), ("> 10", "< 10", REVIEW), ("50+", "50", REVIEW), ("5 %", "5%", ACCEPT)])
 def test_marks_that_change_a_number_are_a_difference(one, two, status):
     assert run([one], [two], ["COST " + one], fields=[("Cost", "text")])[1] == [status]
 
@@ -249,3 +250,11 @@ def test_two_versions_of_a_text_always_go_to_a_person():
     found, status, reader = run(["Target date OK P&A 28 Mar 84"], ["Target Life OK"], ["Target Life OK"],
                                 fields=[("Comments", "text")])
     assert status == [REVIEW] and reader.closeups == 0
+
+
+def test_one_figure_does_not_answer_two_questions():
+    questions = [("Total", "amount"), ("Subtotal", "amount"), ("Table", "text")]
+    _, status, _ = run(["45,500", "45,500", "45500"], fields=questions)
+    assert status == [REVIEW, REVIEW, ACCEPT]
+    _, status, _ = run(["45,500", "45,500", "7A"], fields=questions, check=lambda found: found[0].support("arithmetic"))
+    assert status == [ACCEPT, REVIEW, ACCEPT]
