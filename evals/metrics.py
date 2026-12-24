@@ -5,9 +5,11 @@ through: a wrong value, a value for something that is not in the packet, or a
 value the packet itself contradicts.
 """
 
+import math
 import random
 from collections import defaultdict
 
+from satark.engine import RULES
 from satark.schema import FIELDS, same
 
 
@@ -63,8 +65,45 @@ def interval(rows, name, rounds=1000, seed=0):
     return [values[int(0.025 * len(values))], values[int(0.975 * len(values)) - 1]] if values else None
 
 
+def packets_with_errors(rows):
+    """Count packets with a silent error and give an exact 95% upper bound.
+
+    The bootstrap says [0, 0] when nothing went wrong, which would claim a
+    certainty that a small test set cannot give.
+    """
+    packs = defaultdict(bool)
+    for r in rows:
+        packs[r["packet"]] |= r["status"] == "ACCEPT" and is_silent_error(r["gold"], r["value"])
+    n, k = len(packs), sum(packs.values())
+    low, high = k / n, 1.0
+    for _ in range(50):
+        p = (low + high) / 2
+        chance = sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1))
+        low, high = (p, high) if chance > 0.025 else (low, p)
+    return {"packets": n, "with_silent_error": k, "upper_bound_95": round(high, 4)}
+
+
+def true_verdict(fields):
+    """YES, NO, or None when the packet itself cannot settle it."""
+    results = []
+    for _, have, need in RULES:
+        a, b = fields[have], fields[need]
+        usable = all(x["kind"] in ("answer", "obscured") for x in (a, b))
+        results.append(a["value"] >= b["value"] if usable else None)
+    if False in results:
+        return "NO"
+    return None if None in results else "YES"
+
+
+def verdict_scores(pairs):
+    """pairs: (truth, said). A verdict on an undecidable packet is an error."""
+    given = [(t, s) for t, s in pairs if s]
+    wrong = [1 for t, s in given if s != t]
+    return {"packets": len(pairs), "given": len(given), "wrong": len(wrong), "wrong_rate": _ratio(len(wrong), len(given))}
+
+
 def trade_off(rows):
-    """Accept every unproblematic field above each score and see what slips by."""
+    """Accept every undisputed field above each score and see what slips by."""
     out = []
     for t in sorted({r["score"] for r in rows if r["score"] > 0}):
         cut = [{**r, "status": "ACCEPT" if r["clear"] and r["score"] >= t else "REVIEW"} for r in rows]

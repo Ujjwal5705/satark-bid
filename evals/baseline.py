@@ -7,7 +7,7 @@ baseline gets a fair chance to abstain by itself.
 import json
 import re
 
-from satark.schema import FIELDS, normalise
+from satark.schema import FIELDS, is_missing, normalise
 
 PROMPT = """These images are the pages of one tender packet. Extract these fields as JSON.
 tender_no: tender number
@@ -27,17 +27,29 @@ eligible: YES if turnover, EMD and validity of the bidder all meet the requireme
 Copy values exactly as printed. Use null if a value is missing or unreadable. Output JSON only."""
 
 
-def ask_baseline(client, pages):
-    text = client.ask(PROMPT, [p.image for p in pages], 500).text
+def _read_json(text):
+    """Be generous to the baseline. Broken JSON is still mined for answers."""
     m = re.search(r"\{.*\}", text, re.S)
     try:
-        data = json.loads(m.group(0)) if m else {}
-    except json.JSONDecodeError:
-        data = dict(re.findall(r'"(\w+)"\s*:\s*"([^"]*)"', text))
+        data = json.loads(m.group(0))
+    except (AttributeError, json.JSONDecodeError):
+        pairs = re.findall(r'"(\w+)"\s*:\s*(?:"([^"]*)"|([\d.,]+)|(null))', text)
+        data = {k: a or b or None for k, a, b, _ in pairs}
+    flat = {}
+    for k, v in data.items() if isinstance(data, dict) else ():
+        flat.update(v if isinstance(v, dict) else {k: v})
+    return flat
+
+
+def ask_baseline(client, pages):
+    """Return (values, eligible answer, raw reply, reply was usable)."""
+    reply = client.ask(PROMPT, [p.image for p in pages], 500)
+    data = _read_json(reply.text)
     out = {}
     for name, (_, vtype, _) in FIELDS.items():
         raw = data.get(name)
         value = normalise(raw, vtype)
         # an answer we cannot parse is still an answer the user would have seen
-        out[name] = value if value is not None or normalise(raw, "text") is None else str(raw)
-    return out, str(data.get("eligible", "")).strip().upper()
+        out[name] = str(raw) if value is None and not is_missing(raw) else value
+    said = str(data.get("eligible", "")).strip().upper()
+    return out, said if said in ("YES", "NO") else None, reply.text, bool(data) and not reply.truncated

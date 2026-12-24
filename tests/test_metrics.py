@@ -1,4 +1,6 @@
-from evals.metrics import interval, summarise, trade_off
+from evals.baseline import _read_json
+from evals.metrics import interval, packets_with_errors, summarise, trade_off, true_verdict, verdict_scores
+from satark.engine import RULES
 
 
 def row(kind, value, status, truth=100, score=0.7, packet="a"):
@@ -26,3 +28,26 @@ def test_interval_contains_the_estimate():
     rows = [row("answer", 100 if i % 4 else 1, "ACCEPT", packet=str(i)) for i in range(40)]
     low, high = interval(rows, "silent_error_rate")
     assert low <= summarise(rows)["silent_error_rate"] <= high
+
+
+def test_no_errors_still_leaves_an_honest_upper_bound():
+    rows = [row("answer", 100, "ACCEPT", packet=str(i)) for i in range(30)]
+    got = packets_with_errors(rows)
+    assert got["with_silent_error"] == 0 and 0.10 < got["upper_bound_95"] < 0.13
+
+
+def test_verdicts():
+    good = {"kind": "answer", "value": 10}
+    fields = {n: dict(good) for rule in RULES for n in rule[1:]}
+    assert true_verdict(fields) == "YES"
+    fields["avg_turnover"]["value"] = 5
+    assert true_verdict(fields) == "NO"
+    fields["avg_turnover"] = {"kind": "missing", "value": None}
+    assert true_verdict(fields) is None
+    assert verdict_scores([("YES", "YES"), ("NO", "YES"), (None, "YES"), ("NO", None)])["wrong"] == 2
+
+
+def test_baseline_replies_are_read_generously():
+    assert _read_json('{"bid": {"vendor": "A"}, "emd_paid": 500}') == {"vendor": "A", "emd_paid": 500}
+    assert _read_json('```json\n{"vendor": "A B", "emd_paid": 500, "due_date": null, "sub')["vendor"] == "A B"
+    assert _read_json("sorry") == {}
