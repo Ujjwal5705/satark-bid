@@ -18,7 +18,7 @@ from satark.client import CacheMiss, ModelError
 from satark.guard import looks_like_attack
 from satark.money import readings, words_to_amount
 from satark.reader import CUT
-from satark.schema import FIELDS, _letters, bare_code, is_missing, near_code, normalise, same, same_code, tidy
+from satark.schema import FIELDS, _letters, bare_code, distance, is_missing, near_code, normalise, same, same_code, tidy
 
 ACCEPT, REVIEW, ABSTAIN = "ACCEPT", "REVIEW", "ABSTAIN"
 
@@ -319,7 +319,7 @@ class Engine:
             closed = False
             for i in self._where(kind):
                 reply = self.reads[i]
-                if closed:
+                if closed and (reply["ITEM"] or add_up(doc).gst is not None):
                     # a second bill or a summary, compare it instead of joining it
                     mine, other = add_up(doc), add_up(reply)
                     if mine.gst is not None and other.gst is not None and mine.gst != other.gst:
@@ -437,17 +437,22 @@ class Engine:
 
     def _seen(self, i, value, vtype):
         """Rows of page i that show this value."""
-        hits = []
-        for box, text in self._rows(i):
+        hits, rows = [], self._rows(i)
+        for n, (box, text) in enumerate(rows):
             if vtype == "text":
-                ok = bool(_letters(value)) and _letters(value) in _letters(text)
+                name, both = _letters(value), " ".join(t for _, t in rows[n:n + 2])
+                # a long name may run on in the next row
+                ok = bool(name) and (name in _letters(text) or name in _letters(both) and name not in _letters(rows[n + 1][1]))
             elif vtype == "code":
                 ok = _shows_code(text, value)
             elif vtype == "date":
                 ok = value in _dates(text)
             else:
                 scale = _scale(self.doc.get(self.kinds[i], {}))
-                nums = {(v, 1 if t[-1].isalpha() else scale) for t in AMOUNT.findall(text) for v in readings(t)}
+                shown = AMOUNT.findall(text)
+                # Cr behind a figure such as 50,000 stands for credit
+                shown += [t[:-2] for t in shown if re.search(r"\d\d,\d{3}\s*cr$", t, re.I)]
+                nums = {(v, 1 if t[-1].isalpha() else scale) for t in shown for v in readings(t)}
                 ok = any(value in (tidy(n), tidy(n * s)) for n, s in nums)
             if ok:
                 hits.append(box)
@@ -533,7 +538,9 @@ class Engine:
         undone = total.value is not None and result.total is None
         if undone:
             total.doubt("the bill could not be added up")
-        if reply["ITEM"] and sub.value is not None and result.items is None:
+        # a list that was too long to read is no error if the totals agree with each other
+        long = reply.get("CUT") and result.tax and result.total and add_up({**reply, "CUT": None}).items is not None
+        if reply["ITEM"] and sub.value is not None and result.items is None and not long:
             undone = True
             for f in (sub, total):
                 f.doubt("an item amount could not be read, so the bill could not be added up")
@@ -644,7 +651,7 @@ class Engine:
             if lead is None or i == f.page or is_missing(other):
                 continue
             if not same(lead, other) and self.second_look and same(lead, self._second(i).get("VENDOR")) \
-                    and self._seen(i, lead, "text") and not self._seen(i, other, "text") and not self._unread(i):
+                    and self._misread_name(i, lead, other):
                 other = lead
             if same(lead, other):
                 if i not in self.bad and f.value:
@@ -657,6 +664,16 @@ class Engine:
         if "certificate" not in named:
             for i in self._where("certificate"):
                 self._doubt_page(found, i, "nothing shows that this certificate belongs to the bidder")
+
+    def _misread_name(self, i, lead, other):
+        """True if page i prints the lead name and the other one was a slip."""
+        shown, against = self._seen(i, lead, "text"), self._seen(i, other, "text")
+        a, b = _letters(lead), _letters(other)
+        if b in a:
+            # the short form always stands inside the full name
+            against = [box for box in against if box not in shown]
+        slip = b in a or distance(a, b) <= 2
+        return bool(shown) and not against and (slip or not self._unread(i))
 
     @staticmethod
     def _doubt_page(found, i, why):

@@ -324,3 +324,36 @@ def test_a_second_line_counts_only_if_it_names_another_value(kind, name, one, tw
 def test_a_yearly_figure_on_a_second_page(year, status):
     check({"avg_turnover": status}, kinds=("notice", "bid_form", "boq", "certificate", "certificate"),
           by_page={3: GOOD["certificate"], 4: {"VENDOR": "Tapti Traders LLP", "YEAR1": year}})
+
+
+@pytest.mark.parametrize("tax", [[], [["GST", "NOT FOUND", "NOT FOUND"]]])
+def test_the_tax_may_stand_on_the_page_after_the_total(tax):
+    pages = {2: {**GOOD["boq"], "TAX": tax}, 3: {"TENDER_NO": GOOD["boq"]["TENDER_NO"], "TAX": HALVES}}
+    found = check(dict.fromkeys(BILL, ACCEPT), kinds=("notice", "bid_form", "boq", "boq", "certificate"), by_page=pages)
+    assert found["gst_amount"].value == 24000
+
+
+@pytest.mark.parametrize("first, rows, status", [
+    ("Tapti Traders", ["This is to certify that M/s Tapti Traders LLP"], ACCEPT),
+    ("Tapti Traders", ["This is to certify that M/s Tapti Traders", "LLP, Nagpur had"], ACCEPT),
+    ("Tapti Tradors LLP", ["certify that the turnover of M/s Tapti", "Traders LLP, Nagpur is"], ACCEPT),
+    ("Tapti Tradors LLP", ["certify that Tapti Traders LLP", "UNCLEAR"], ACCEPT),
+    ("Tapti Traders", ["To Tapti Traders LLP", "certify that M/s Tapti Traders, Pune"], REVIEW),
+    ("Tapti Trading LLP", ["certify that the turnover of M/s Tapti", "Trading LLP, Nagpur is", "Copy to Tapti Traders LLP"], REVIEW),
+    ("Tapti Trading LLP", ["To Tapti Traders LLP", "UNCLEAR"], REVIEW)])
+def test_a_slip_in_the_name_on_the_certificate(first, rows, status):
+    check({"vendor": status, "avg_turnover": status}, first={"certificate": {"VENDOR": first}}, second={},
+          printed={"certificate": rows + ["33,00,000"]})
+
+
+@pytest.mark.parametrize("item, total, status", [
+    ("100 | 500 | 50,000", "2,24,000", ACCEPT), ("1 | LS | NOT FOUND", "2,24,000", REVIEW), ("100 | 500 | 50,000", "2,42,000", REVIEW)])
+def test_a_long_bill_whose_first_page_was_cut(item, total, status):
+    first = parse_lines(f"ITEM | 100 | 1,500 | 1,50,000\nITEM | {item}\nITEM | 100 | 5", truncated=True)
+    last = parse_lines(f"SUBTOTAL | 2,00,000\nGST | 12% | 24,000\nTOTAL | {total}")
+    check({"grand_total": status, "form_price": status}, kinds=("notice", "bid_form", "boq", "boq", "certificate"), by_page={2: first, 3: last})
+
+
+def test_cr_behind_a_full_figure_is_credit():
+    check({"emd_paid": ACCEPT}, second={"bid_form": {"EMD_PAID": "Rs. 5,000"}}, printed={"bid_form": ["EMD Rs. 50,000 Cr. to A/c"]})
+    check({"emd_paid": REVIEW}, second={"bid_form": {"EMD_PAID": "Rs. 5,000"}}, printed={"bid_form": ["Net worth Rs. 5.00 Cr."]})
