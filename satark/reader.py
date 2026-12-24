@@ -13,7 +13,6 @@ CLASSIFY = (
 
 _TAIL = ("\nWrite one line per item as NAME | value. Copy each value exactly as it appears. "
          "If a value is blank, covered, or not on the page, write NOT FOUND. No other text.")
-_UNIT = "UNIT any note such as Rs. in Lakhs that applies to all figures"
 
 READ = {
     "notice": "Read this tender notice. Items:\nTENDER_NO tender number\nEMD earnest money or bid security amount\n"
@@ -26,10 +25,8 @@ READ = {
                 "WORDS quoted price in words\nEMD_PAID earnest money or bid security submitted\n"
                 "VALIDITY number of days the offer is valid" + _TAIL,
     "certificate": "Read this turnover certificate. Items:\nVENDOR company named in the certificate\nYEAR1 turnover of first year\n"
-                   "YEAR2 turnover of second year\nYEAR3 turnover of third year\nAVERAGE average turnover as printed\n"
-                   + _UNIT + _TAIL,
-    "boq": "Read this bill of quantities. First write TENDER_NO | tender number, then VENDOR | bidder name, "
-           "then UNIT | any note such as Rs. in Lakhs that applies to all figures. "
+                   "YEAR2 turnover of second year\nYEAR3 turnover of third year\nAVERAGE average turnover as printed" + _TAIL,
+    "boq": "Read this bill of quantities. First write TENDER_NO | tender number, then VENDOR | bidder name. "
            "Then for each item row write ITEM | qty | rate | amount. Then write SUBTOTAL | value, "
            "GST | percent | value, TOTAL | value. If CGST and SGST are printed, write one line for each. "
            "Copy the digits exactly as printed. If a value is blank or covered write NOT FOUND. No other text.",
@@ -48,7 +45,7 @@ AGAIN = {
                    "What is the new turnover figure? Line TURNOVER_NEW\nWhat was the earlier turnover figure? Line TURNOVER_OLD\n"
                    "What is the new EMD? Line EMD_NEW\nWhat is the new bid validity? Line VALIDITY_NEW\n"
                    "Which tender number does it refer to? Line TENDER_NO" + _TAIL,
-    "certificate": "What does this certificate state?\nLine UNIT any note such as Rs. in Lakhs\nLine AVERAGE average turnover\n"
+    "certificate": "What does this certificate state?\nLine AVERAGE average turnover\n"
                    "Line YEAR3 turnover of the last year listed\nLine YEAR2 turnover of the middle year\n"
                    "Line YEAR1 turnover of the first year\nLine VENDOR company name" + _TAIL,
 }
@@ -70,8 +67,10 @@ CHANGES = (
 
 NAMES = {"TENDER_NO", "EMD", "TURNOVER", "VALIDITY", "DUE", "TURNOVER_OLD", "TURNOVER_NEW", "EMD_OLD", "EMD_NEW",
          "VALIDITY_OLD", "VALIDITY_NEW", "DUE_OLD", "DUE_NEW", "VENDOR", "PRICE", "WORDS", "EMD_PAID", "YEAR1",
-         "YEAR2", "YEAR3", "AVERAGE", "UNIT", "ITEM", "SUBTOTAL", "TOTAL", "HAND", "MESSAGE"}
+         "YEAR2", "YEAR3", "AVERAGE", "ITEM", "SUBTOTAL", "TOTAL", "HAND", "MESSAGE"}
 TAXES = {"GST", "CGST", "SGST", "IGST", "UTGST"}
+
+_TOTAL = re.compile(r"total|gst|tax|discount|round", re.I)
 
 
 def _name(label):
@@ -111,6 +110,10 @@ def parse_lines(text, truncated=False):
             out["TAX"].append([name] + parts[1:])
         elif name and name not in out:
             out[name] = parts[1]
+        elif name is None and len(parts) >= 4 and not _TOTAL.search(parts[0]) \
+                and all(re.search(r"\d", c) for c in parts[-3:]):
+            # Patram sometimes writes the item name where we asked for ITEM
+            out["ITEM"].append(parts[1:])
     return out
 
 

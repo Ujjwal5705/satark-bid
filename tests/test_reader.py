@@ -22,3 +22,9 @@ def test_bill_rows_and_taxes_keep_their_columns():
 def test_a_cut_reply_loses_its_last_line():
     got = parse_lines("SUBTOTAL | 71,15,100\nTOTAL | 79,68", truncated=True)
     assert got["SUBTOTAL"] and "TOTAL" not in got and got["CUT"]
+
+
+def test_rows_that_start_with_the_item_name():
+    got = parse_lines("ITEM | qty | rate | amount\nRoad restoration | 220 | 1,050 | 2,31,000\n"
+                      "Notice board 4x6 ft | 180 | 2,515 | 4,52,700\nTotal | 2 | 3 | 4")
+    assert got["ITEM"] == [["220", "1,050", "2,31,000"], ["180", "2,515", "4,52,700"]]
