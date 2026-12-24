@@ -699,21 +699,27 @@ class Engine:
             self.bad.setdefault(i, "a safety check that did not finish")
         if scan["hand"] or self.kinds[i] == "bid_form":
             pen = self._ask(page, "pen")
-            if pen:
-                self.hands[i] = pen
-            elif pen is None:
-                # no reply is not the same as no correction
+            if pen and re.search(r"\d", pen):
+                self.hands[i] = scan["hand"] or "", pen
+            elif pen is not False:
+                # no usable reply is not the same as no correction
                 self._alert(i, "safety check not finished", "look for pen corrections on this page yourself")
                 self.bad.setdefault(i, "a safety check that did not finish")
 
     def _safety(self, found):
-        for i, text in self.hands.items():
-            here = [f for f in found.values() if f.page == i]
-            hit = [f for f in here if FIELDS[f.name][1] in ("money", "days", "date")
-                   and f.value is not None and _mentions(text, f)]
-            for f in hit or [f for f in here if f.score < 0.95]:
+        for i, (scan, pen) in self.hands.items():
+            # a corrigendum may change a term that the first read did not list
+            here = [f for name, f in found.items() if FIELDS[name][1] in ("money", "days", "date") and f.value is not None
+                    and (f.page == i or (self.kinds[i] == "corrigendum" and name in CHANGEABLE))]
+            cells = pen.split("|")
+            struck = cells[1] if len(cells) > 1 else pen
+            hit = [f for f in here if _mentions(f"{scan} | {pen}", f)]
+            if not any(_mentions(struck, f) for f in here):
+                # the figure may be copied wrongly, so it can be any on this page
+                hit = here
+            for f in hit:
                 f.doubt("the page has a correction made by hand")
-            self._alert(i, "hand correction", text)
+            self._alert(i, "hand correction", pen if scan in pen else f"{pen}, also {scan}")
         for i, reason in self.bad.items():
             for f in found.values():
                 if f.page == i:

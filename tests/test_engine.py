@@ -132,9 +132,9 @@ def test_corrigendum_replaces_the_old_value():
 def test_hand_correction_is_sent_to_a_person():
     _, status, engine = run(first={"bid_form": {"EMD_PAID": "Rs. 50,000"}},
                             scans={"bid_form": {"pen": "YES | Rs. 45,000 | 50,000 AK"}})
-    assert status["emd_paid"] == REVIEW
-    assert status["form_price"] == ACCEPT
-    assert engine.alerts
+    # the struck figure is on no field, so any figure of the page may be the corrected one
+    assert status["emd_paid"] == status["form_price"] == REVIEW
+    assert status["vendor"] == ACCEPT and engine.alerts
 
 
 def test_hidden_text_and_planted_lines_taint_only_their_page():
@@ -367,3 +367,22 @@ def test_papers_of_a_sister_tender_are_not_accepted():
     hindi = {k: {"TENDER_NO": f"नपा/भंडार/२०२६-२७/{n}"} for k, n in (("notice", "१०१"), ("bid_form", "१०२"), ("boq", "१०२"))}
     _, status, _ = run(first=hindi)
     assert status["tender_no"] == status["form_price"] == status["grand_total"] == REVIEW
+
+
+@pytest.mark.parametrize("scan", [
+    {"pen": "no clear answer"}, {"pen": "YES"}, {"pen": "YES | 2,24,00 | 50,000"}, {"pen": "YES | 5,00 | 1,90,000"}])
+def test_a_pen_change_that_fits_no_field_doubts_the_whole_page(scan):
+    _, status, engine = run(scans={"bid_form": scan})
+    assert status["form_price"] == status["emd_paid"] == status["validity_offered"] == REVIEW
+    assert status["grand_total"] == ACCEPT and engine.alerts
+
+
+def test_every_figure_named_by_either_question_is_doubted():
+    _, status, _ = run(scans={"bid_form": {"hand": "90 days", "pen": "YES | 50,000 | 45,000"}})
+    assert status["emd_paid"] == status["validity_offered"] == REVIEW and status["form_price"] == ACCEPT
+
+
+def test_a_pen_change_on_a_corrigendum_reaches_terms_it_did_not_list():
+    kinds = ("notice", "corrigendum", "bid_form", "boq", "certificate")
+    _, status, _ = run(kinds, scans={"corrigendum": {"hand": "90 days", "pen": "YES | 90 | 120"}})
+    assert status["validity_required"] == REVIEW and status["validity_offered"] == ACCEPT
