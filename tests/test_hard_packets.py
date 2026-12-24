@@ -74,3 +74,36 @@ def test_a_certificate_must_belong_to_the_bidder(first, second, rows):
 def test_a_misread_or_missed_name_on_the_certificate_is_repaired(first, rows):
     check({"vendor": ACCEPT, "avg_turnover": ACCEPT}, first={"certificate": {"VENDOR": first}}, second={},
           printed={"certificate": rows} if rows else None)
+
+
+# --- lakhs, crores and thousands
+
+def test_a_page_with_two_units():
+    rows = ["Net worth (Rs. in Crore) 1.20", "Turnover (Rs. in Lakhs)", "2023-24 10.00", "Average 11.00"]
+    check({"avg_turnover": REVIEW}, first=certificate("10.00", "11.00", "12.00", "11.00"), printed={"certificate": rows})
+    rows = ["Estimated cost (Rs. in Crore) 1.50", "Minimum average turnover (Rs. in Lakhs) 45.00", "EMD 50,000"]
+    found = check({"min_turnover": ACCEPT}, first={"notice": {"TURNOVER": "45.00"}}, printed={"notice": rows})
+    assert found["min_turnover"].value == 4500000
+
+
+@pytest.mark.parametrize("unit", ["(Rs. in Thousands)", "(Rs. in '000)", "(Amount in Rs. '000)"])
+def test_a_turnover_in_thousands_does_not_reject_a_bidder(unit):
+    found = check({"avg_turnover": REVIEW}, first=certificate("3,00,000", "3,30,000", "3,60,000", "3,30,000"),
+                  printed={"certificate": ["Turnover " + unit, "2023-24 3,00,000", "Average 3,30,000"]})
+    assert verdict(found) == (None, REVIEW)
+
+
+@pytest.mark.parametrize("figures, status", [
+    (("Rs. 30.00 Lakh", "Rs. 33.00 Lakh", "Rs. 37.00 Lakh", "Rs. 33.33 Lakh"), ACCEPT),
+    (("1.25 Crore", "1.40 Crore", "1.30 Crore", "1.32 Crore"), ACCEPT),
+    (("Rs. 30.00 Lakh", "Rs. 33.00 Lakh", "Rs. 37.00 Lakh", "Rs. 33.83 Lakh"), REVIEW)])
+def test_a_rounded_average_is_no_arithmetic_error(figures, status):
+    check({"avg_turnover": status}, first=certificate(*figures))
+
+
+def test_the_unit_of_the_turnover_is_not_the_unit_of_the_emd():
+    rows = ["Minimum average turnover (Rs. in Lakhs) 20.00", "EMD Rs. 50,000"]
+    found = check({"min_turnover": ACCEPT, "emd_required": ACCEPT}, first={"notice": {"TURNOVER": "20.00"}}, printed={"notice": rows})
+    assert (found["min_turnover"].value, found["emd_required"].value) == (2000000, 50000)
+    check({"emd_required": REVIEW}, first={"notice": {"TURNOVER": "20.00", "EMD": "0.50"}},
+          printed={"notice": ["(Rs. in Lakhs)", "Minimum average turnover 20.00", "EMD 0.50"]})

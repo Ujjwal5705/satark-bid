@@ -133,10 +133,10 @@ def unit_note(texts):
     a plain rupee bill, which scales every figure and still adds up.
     """
     for text in texts:
-        m = re.search(r"\b(?:in|figures?|amounts?)\b[^a-z0-9]*(?:in\s+)?(?:rs\.?|inr|rupees)?[^a-z0-9]*(crore|lakh|lac|thousand)s?\b",
+        m = re.search(r"\b(?:in|figures?|amounts?)\b[^a-z0-9]*(?:in\s+)?(?:rs\.?|inr|rupees)?[^a-z0-9]*(crore|lakh|lac|thousand|000)s?\b",
                       str(text), re.I)
         if m:
-            return {"crore": 10_000_000, "lakh": 100_000, "lac": 100_000, "thousand": 1000}[m.group(1).lower()]
+            return {"crore": 10_000_000, "lakh": 100_000, "lac": 100_000, "thousand": 1000, "000": 1000}[m.group(1).lower()]
     return None
 
 
@@ -271,6 +271,7 @@ class Engine:
             self._form(found)
             self._certificate(found)
         self._corrigendum(found)
+        self._thousands(found)
         self._other_pages(found)
         if self.second_look:
             self._look_again(found)
@@ -333,7 +334,8 @@ class Engine:
         if is_missing(raw):
             return None, None
         if vtype == "money":
-            return raw, _money(raw, _scale(reply))
+            # the unit note of a notice was looked up for the turnover only
+            return raw, _money(raw, 1 if name == "emd_required" else _scale(reply))
         return raw, normalise(raw, vtype)
 
     def _first_read(self, name):
@@ -372,12 +374,29 @@ class Engine:
         if f.value >= SMALLEST_TURNOVER:
             return
         texts = [t for i in self._where(kind) for _, t in self._rows(i)] if self.second_look else []
-        scale = unit_note(texts)
+        notes = {unit_note([t]) for t in texts} - {None}
+        if len(notes) > 1:
+            # the page uses several units, so only the row of the figure can say which one is meant
+            notes = {unit_note([t]) for t in texts if str(f.raw).strip() in FIGURE.findall(t)} - {None}
+        scale = notes.pop() if len(notes) == 1 else None
         if scale is None:
             f.doubt("the turnover is too small, the page may print figures in lakhs")
             return
         self.doc[kind]["SCALE"] = scale
         f.raw, f.value = self._raw(self.doc[kind], f.name)
+
+    def _thousands(self, found):
+        """A turnover in thousands looks like a small one in rupees."""
+        need = found["min_turnover"].value
+        for name in ("avg_turnover", "min_turnover"):
+            f = found[name]
+            if f.page is None or f.value is None or _scale(self.doc.get(self.kinds[f.page], {})) != 1:
+                continue
+            lines = (self.pages[f.page].visible_text or "").splitlines() + [t for _, t in self.strips.get(f.page, [])]
+            if name == "avg_turnover" and need is not None and f.value < need and not lines and self.second_look:
+                lines = [t for _, t in self._rows(f.page)]  # this figure would reject the bidder
+            if f.value < 10_000_000 and unit_note(lines):
+                f.doubt("the page names a unit such as thousands, but the figure looks like rupees")
 
     # close-up of single rows
 
@@ -529,7 +548,11 @@ class Engine:
         def fits(reply, value):
             scale = _scale(reply)
             years = [_money(reply.get(f"YEAR{n}"), scale) for n in (1, 2, 3)]
-            return None if None in years else abs(sum(years) / 3 - value) <= max(1, 0.01 * scale)
+            unit = re.search(r"\d(?:\.(\d+))?\s*(lakh|lac|crore|cr)s?\b", str(reply.get("AVERAGE")), re.I)
+            # 33.33 Lakh is exact to the last printed digit
+            step = (10_000_000 if unit[2].lower() in ("crore", "cr") else 100_000) / 10 ** len(unit[1] or "") if unit else 0
+            off = abs(sum(years) / 3 - value) if None not in years else None
+            return None if off is None else off <= max(1, 0.01 * scale) or off < step
 
         first = fits(self.doc["certificate"], avg.value)
         printed = [self.doc["certificate"].get(f"YEAR{n}") for n in (1, 2, 3)]
