@@ -18,7 +18,7 @@ from satark.client import CacheMiss, ModelError
 from satark.guard import looks_like_attack
 from satark.money import readings, words_to_amount
 from satark.reader import CUT
-from satark.schema import FIELDS, bare_code, is_missing, near_code, normalise, same, same_code, tidy
+from satark.schema import FIELDS, _letters, bare_code, is_missing, near_code, normalise, same, same_code, tidy
 
 ACCEPT, REVIEW, ABSTAIN = "ACCEPT", "REVIEW", "ABSTAIN"
 
@@ -39,6 +39,9 @@ KEYS = {  # reply name for each field
     "gst_amount": "GST", "grand_total": "TOTAL", "avg_turnover": "AVERAGE",
 }
 FIGURE = re.compile(r"\d(?:[\d,.]*\d)?")  # a photocopy may turn 6,33,000 into 6.33.000
+AMOUNT = re.compile(FIGURE.pattern + r"(?:\s*(?:lakhs?|lacs?|crores?|cr|thousand)\b)?", re.I)
+DATES = (r"\d{1,4}[-/. ]\w+[-/. ,]+\d{2,4}", r"\d{1,2}(?:st|nd|rd|th)[-/. ]*[A-Za-z]{3,9}[-/. ,]+\d{4}",
+         r"[A-Za-z]{3,9}\.? \d{1,2}(?:st|nd|rd|th)?[, ]+\d{4}")
 AGAIN_HAS_CODE = ("notice", "corrigendum", "bid_form", "boq")
 CHANGEABLE = {"min_turnover": "TURNOVER", "due_date": "DUE", "emd_required": "EMD", "validity_required": "VALIDITY"}
 
@@ -383,15 +386,15 @@ class Engine:
         hits = []
         for box, text in self._rows(i):
             if vtype == "text":
-                ok = normalise(value, "text") and same(value, value) and _flat(value) in _flat(text)
+                ok = bool(_letters(value)) and _letters(value) in _letters(text)
             elif vtype == "code":
                 ok = _shows_code(text, value)
             elif vtype == "date":
-                ok = value in {normalise(t, "date") for t in re.findall(r"\d{1,4}[-/. ]\w+[-/. ,]+\d{2,4}", text)}
+                ok = value in {normalise(t, "date") for p in DATES for t in re.findall(p, text)}
             else:
                 scale = _scale(self.doc.get(self.kinds[i], {}))
-                nums = {v for t in FIGURE.findall(text) for v in readings(t)}
-                ok = any(value in (tidy(n), tidy(n * scale)) for n in nums)
+                nums = {(v, 1 if t[-1].isalpha() else scale) for t in AMOUNT.findall(text) for v in readings(t)}
+                ok = any(value in (tidy(n), tidy(n * s)) for n, s in nums)
             if ok:
                 hits.append(box)
         return hits
@@ -567,15 +570,18 @@ class Engine:
     def _vendor(self, found):
         f = found["vendor"]
         lead = f.value or next((r["VENDOR"] for r in self.reads if not is_missing(r.get("VENDOR"))), None)
-        if lead is None:
-            return
+        named = set()
         for i, reply in enumerate(self.reads):
             other = reply.get("VENDOR")
-            if i == f.page or is_missing(other):
+            if is_missing(other) and self.kinds[i] == "certificate" and self.second_look:
+                other = self._second(i).get("VENDOR")
+            if not is_missing(other):
+                named.add(self.kinds[i])
+            if lead is None or i == f.page or is_missing(other):
                 continue
-            if not same(lead, other) and self.second_look:
-                again = self._second(i).get("VENDOR")
-                other = again if same(lead, again) else other
+            if not same(lead, other) and self.second_look and same(lead, self._second(i).get("VENDOR")) \
+                    and self._seen(i, lead, "text") and not self._seen(i, other, "text") and not self._unread(i):
+                other = lead
             if same(lead, other):
                 if i not in self.bad and f.value:
                     f.support("other page")
@@ -584,6 +590,9 @@ class Engine:
             if f.value:
                 f.doubt(why)
             self._doubt_page(found, i, why)
+        if "certificate" not in named:
+            for i in self._where("certificate"):
+                self._doubt_page(found, i, "nothing shows that this certificate belongs to the bidder")
 
     @staticmethod
     def _doubt_page(found, i, why):
@@ -758,6 +767,9 @@ class Engine:
                     f.support("second look")
                 elif other is not None:
                     self._settle(f, other, raw, "two reads of the same page disagree")
+                elif vtype != "money" or f.value not in [tidy(v) for v in readings(raw)]:
+                    # the close-up only shows that the figure is on the page, not that it is this field
+                    f.doubt("only visible in one of two reads")
             if f.score < self.threshold and not f.problems and f.value is not None:
                 seen = self._seen(f.page, f.value, vtype)
                 if seen:
