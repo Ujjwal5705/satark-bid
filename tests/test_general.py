@@ -242,3 +242,10 @@ def test_amounts(text, value):
 def test_a_reply_without_letters_or_digits_is_no_answer():
     assert no_answer("\u2610") and no_answer("____") and no_answer("NOT FOUND") and no_answer(None)
     assert not no_answer("X") and not no_answer("0")
+
+
+def test_two_versions_of_a_text_always_go_to_a_person():
+    # seen on a FUNSD training form, the page says 'Target date OK' and more
+    found, status, reader = run(["Target date OK P&A 28 Mar 84"], ["Target Life OK"], ["Target Life OK"],
+                                fields=[("Comments", "text")])
+    assert status == [REVIEW] and reader.closeups == 0

@@ -281,6 +281,11 @@ class General:
         """
         why = "two reads of the same page disagree"
         a, b = _flat(f.value), _flat(other)
+        if kind == "text":
+            # Two versions of a handwritten note are both guesses. The close-up
+            # is a third guess by the same model and would favour the simpler one.
+            f.doubt(why)
+            return
         if a in b or b in a:
             # One may be a cut off copy of the other, and a long value may wrap
             # over two rows, so the close-up would favour the shorter one. The
