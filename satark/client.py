@@ -70,6 +70,7 @@ class PatramClient:
         self.http = httpx.Client(timeout=timeout, transport=transport,
                                  headers={"Authorization": f"Bearer {key}"})
         self.calls = self.replayed = 0
+        self.used = set()
 
     def _model_name(self):
         if not self.model:
@@ -98,6 +99,7 @@ class PatramClient:
         path = self.cache_dir / f"{digest.hexdigest()}.json"
         if path.exists():
             self.replayed += 1
+            self.used.add(path.stem)
             saved = json.loads(path.read_text())
             return Reply(saved["text"], saved["seconds"], True, saved["truncated"])
         if self.offline:
@@ -117,6 +119,7 @@ class PatramClient:
         tmp.write_text(json.dumps({"text": reply.text, "seconds": reply.seconds, "truncated": reply.truncated,
                                    "prompt": prompt, "model": name}, ensure_ascii=False, indent=1))
         tmp.replace(path)
+        self.used.add(path.stem)
         return reply
 
     def _stream(self, body):
