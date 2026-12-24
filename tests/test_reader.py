@@ -52,3 +52,10 @@ def test_a_cut_or_tagged_row_counts_as_unread():
     for text, cut in (("Rs. 50,0", True), ("<illegible_partial>Rs. 50,000</illegible_partial>", False)):
         reader, page = replies(text, cut)
         assert reader.rows(page) == [((0, 0, 9, 9), "UNCLEAR")]
+
+
+def test_rows_past_the_limit_count_as_unread():
+    reader, page = replies("Rs. 50,000")
+    page.rows = lambda: [(0, n, 9, n + 1) for n in range(30)]
+    texts = [text for _, text in reader.rows(page, most=24)]
+    assert len(texts) == 30 and texts[23] == "Rs. 50,000" and set(texts[24:]) == {"UNCLEAR"}

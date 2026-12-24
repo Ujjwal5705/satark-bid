@@ -179,4 +179,5 @@ class Reader:
             r = self.client.ask(STRIP, [page.row_shot(box)], 120)
             # a cut or tagged reply is no reading at all
             out.append((box, "UNCLEAR" if r.truncated or "illegible" in r.text else r.text))
-        return out
+        # rows past the limit were never looked at, so nothing is absent from them
+        return out + [(box, "UNCLEAR") for box in page.rows()[most:]]
