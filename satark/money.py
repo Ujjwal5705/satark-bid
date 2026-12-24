@@ -32,18 +32,34 @@ _WESTERN = re.compile(r"\d{1,3}(,\d{3})+")
 _PLAIN = re.compile(r"\d+")
 
 
-def parse_amount(text):
-    """Return a Decimal for one rupee amount, or None if it is unclear."""
+def readings(text):
+    """Every value that one printed amount can mean. Empty if it is no amount.
+
+    A photocopy turns commas into dots. 6.33.000 can only be 6,33,000, but
+    12.345 is either twelve thousand or a figure in crores with three decimals.
+    """
     if text is None:
-        return None
+        return []
     s = str(text).strip().lower()
     s = re.sub(r"(rs\.?|inr|₹|rupees)", " ", s)
     s = s.replace("/-", " ").replace("only", " ").strip()
-    if re.fullmatch(r"\d{1,3}([.,]\d{2,3})*[.,]\d{3}(\.\d{2})?", s) and "." in s:
-        # A photocopy turns commas into dots. Paise have two digits, so a dot
-        # before three digits is a comma: 6.33.000 is 6,33,000.
-        whole, paise = (s[:-3], s[-3:]) if re.search(r"\d{3}\.\d{2}$", s) else (s, "")
-        s = whole.replace(".", ",") + paise
+    values = [_value(s)]
+    m = re.fullmatch(r"(\d{1,3}(?:[.,]\d{2,3})*[.,]\d{3})(\.\d{2})?", s)
+    if m and "." in m.group(1) and not s.startswith("0."):
+        whole, paise = m.group(1), m.group(2) or ""
+        # one dot, and that before the last three digits, may be a decimal point
+        point = whole.count(".") == 1 and whole[-4] == "." and not paise
+        values = [_value(s) if point else None, _value(whole.replace(".", ",") + paise)]
+    return [v for v in values if v is not None]
+
+
+def parse_amount(text):
+    """Return a Decimal for one rupee amount, or None if it is unclear."""
+    values = readings(text)
+    return values[0] if len(values) == 1 else None
+
+
+def _value(s):
     m = re.fullmatch(r"([\d,]+)(\.\d+)?\s*([a-z]+)?\.?", s)
     if not m:
         return None

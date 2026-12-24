@@ -3,7 +3,7 @@ import copy
 import pytest
 from PIL import Image
 
-from satark.engine import ABSTAIN, ACCEPT, REVIEW, Engine, eligibility, unit_note, verdict
+from satark.engine import ABSTAIN, ACCEPT, REVIEW, Engine, add_up, eligibility, unit_note, verdict
 from satark.client import CacheMiss, ModelError
 from satark.pdf import Page, Shot
 
@@ -309,3 +309,24 @@ def test_a_close_up_with_dots_for_commas_still_shows_the_amount():
     rows = ["EMD submitted Rs. 50.000"]
     _, status, _ = run(first={"bid_form": {"EMD_PAID": "Rs. 60,000"}}, second={}, printed={"bid_form": rows})
     assert status["emd_paid"] == ACCEPT
+
+
+def certificate(*figures):
+    return {"certificate": dict(zip(("YEAR1", "YEAR2", "YEAR3", "AVERAGE"), figures))}
+
+
+def test_three_decimals_under_a_unit_note_are_never_thousands():
+    rows = {"certificate": ["(Rs. in Crore)", "12.345"]}
+    found, status, _ = run(first=certificate("11.250", "12.345", "13.440", "12.345"), printed=rows)
+    assert status["avg_turnover"] == REVIEW and found["avg_turnover"].value is None
+
+
+def bill(*items, sub):
+    return {"ITEM": [list(i) for i in items], "TAX": [["GST", "18%", "1"]], "SUBTOTAL": sub, "TOTAL": "1"}
+
+
+def test_dots_in_a_bill_are_settled_by_the_row():
+    # tonnes with three decimals, then a photocopy with dots for commas
+    good = add_up(bill(("2.500 MT", "60,000", "1,50,000"), ("600", "1.055", "6.33.000"), ("180", "320", "57.600"), sub="8,40,600"))
+    assert good.rows and good.items
+    assert add_up(bill(("90", "1.500", "1,50,000"), sub="1,50,000")).rows is False

@@ -15,8 +15,8 @@ from dataclasses import dataclass, field
 
 from satark.client import CacheMiss, ModelError
 from satark.guard import looks_like_attack
-from satark.money import parse_amount, words_to_amount
-from satark.schema import FIELDS, bare_code, is_missing, near_code, normalise, same
+from satark.money import readings, words_to_amount
+from satark.schema import FIELDS, bare_code, is_missing, near_code, normalise, same, tidy
 
 ACCEPT, REVIEW, ABSTAIN = "ACCEPT", "REVIEW", "ABSTAIN"
 
@@ -103,7 +103,14 @@ class Bill:
 
 def _quantity(cell):
     m = re.match(r"\s*([\d,]+(?:\.\d+)?)", str(cell))
-    return parse_amount(m.group(1)) if m else None
+    # three decimals are normal for tonnes and cubic metres
+    return next(iter(readings(m.group(1))), None) if m else None
+
+
+def _either(cell, scale=1):
+    """All values a cell of the bill can have. The row decides between them."""
+    value = _money(cell, scale)
+    return [value] if value is not None else [tidy(v * scale) for v in readings(cell)]
 
 
 def unit_note(texts):
@@ -138,12 +145,17 @@ def add_up(reply):
     sub, total = _money(reply.get("SUBTOTAL"), scale), _money(reply.get("TOTAL"), scale)
     amounts, rows = [], []
     for cells in reply["ITEM"]:
-        amount = _money(cells[-1], scale)
+        options = _either(cells[-1], scale)
+        amount = options[-1] if options else None
+        if len(cells) >= 3 and options:
+            m = re.match(r"\s*([\d,.]*\d)", str(cells[-3]))
+            pairs = [(float(q), r) for q in readings(m and m.group(1)) for r in _either(cells[-2])]
+            if pairs:
+                fits = [a for a in options for q, r in pairs for s in {1, scale}
+                        if abs(q * r * s - a) <= max(1, 0.005 * scale)]
+                rows.append(bool(fits))
+                amount = fits[0] if fits else amount
         amounts.append(amount)
-        if len(cells) >= 3 and amount is not None:
-            qty, rate = _quantity(cells[-3]), _money(cells[-2])
-            if qty is not None and rate is not None:
-                rows.append(any(abs(float(qty) * rate * s - amount) <= max(1, 0.005 * scale) for s in {1, scale}))
     if rows:
         b.rows = all(rows)
     if amounts and None not in amounts and sub is not None and not reply.get("CUT"):
@@ -346,8 +358,8 @@ class Engine:
                 ok = value in {normalise(t, "date") for t in re.findall(r"\d{1,4}[-/. ]\w+[-/. ,]+\d{2,4}", text)}
             else:
                 scale = _scale(self.doc.get(self.kinds[i], {}))
-                nums = {parse_amount(t) for t in FIGURE.findall(text)}
-                ok = any(n is not None and (n == value or n * scale == value) for n in nums)
+                nums = {v for t in FIGURE.findall(text) for v in readings(t)}
+                ok = any(value in (n, n * scale) for n in nums)
             if ok:
                 hits.append(box)
         return hits
@@ -698,9 +710,9 @@ def _flat(text):
 def _mentions(text, f):
     vtype = FIELDS[f.name][1]
     if vtype == "money":
-        return f.value in {parse_amount(t) for t in FIGURE.findall(text)}
+        return any(f.value in readings(t) for t in FIGURE.findall(text))
     if vtype == "days":
-        return str(f.value) in re.findall(r"\d+", text)
+        return str(f.value) in FIGURE.findall(text)
     return f.value in {normalise(t, "date") for t in re.findall(r"\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}", text)}
 
 
