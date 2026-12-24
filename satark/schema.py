@@ -35,7 +35,7 @@ def is_missing(raw):
 
 
 def _date(raw):
-    s = re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", str(raw).strip(" .*"), flags=re.I)
+    s = re.sub(r"(\d) ?(st|nd|rd|th)\b", r"\1", str(raw).strip(" .*"), flags=re.I)
     # drop a closing time such as "up to 3:00 PM" or "15:00 hrs"
     s = re.sub(r"[\s,(]*(at|up ?to|by|before|till)?\s*\d{1,2}[:.]\d{2}\s*(am|pm|a\.m\.?|p\.m\.?|hrs?|hours|ist)?[\s.)]*$",
                "", s, flags=re.I) if re.search(r"\d{4}.*\d[:.]\d{2}", s) else s

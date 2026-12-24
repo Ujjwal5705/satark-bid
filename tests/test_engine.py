@@ -73,9 +73,9 @@ class FakeReader:
         return reply
 
 
-def run(kinds=("notice", "bid_form", "boq", "certificate"), hidden=None, sharp=200, **kw):
+def run(kinds=("notice", "bid_form", "boq", "certificate"), hidden=None, sharp=200, text=None, **kw):
     blank = Image.new("RGB", (10, 10), "white")
-    pages = [Page(i, Shot(blank, "a"), Shot(blank, "b"), (hidden or {}).get(k, []), "", sharp) for i, k in enumerate(kinds)]
+    pages = [Page(i, Shot(blank, "a"), Shot(blank, "b"), (hidden or {}).get(k, []), (text or {}).get(k, ""), sharp) for i, k in enumerate(kinds)]
     engine = Engine(FakeReader(kinds, **kw))
     found = engine.run(pages)
     return found, {n: f.decide()[0] for n, f in found.items()}, engine

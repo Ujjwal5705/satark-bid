@@ -191,3 +191,73 @@ def test_a_second_page_with_other_figures_is_not_ignored():
     ("notice", "due_date", "DUE | 06-07-2026\nDUE | 06-07-2026", ACCEPT)])
 def test_two_lines_for_one_item(kind, name, text, status):
     check({name: status}, first={kind: fields(text)})
+
+
+@pytest.mark.parametrize("figures, need", [
+    (("1.05 Crore", "1.10 Crore", "1.12 Crore", "2 Crore"), "Rs. 20,00,000"),
+    (("Rs. 18.10 Lakh", "Rs. 19.00 Lakh", "Rs. 20.05 Lakh", "Rs. 20 Lakh"), "Rs. 20,00,000"),
+    (("1.20 Crore", "1.21 Crore", "1.22 Crore", "1.3 Crore"), "Rs. 1.25 Crore"),
+    (("1.60 Crore", "1.60 Crore", "1.60 Crore", "2 Crore"), "Rs. 1.70 Crore"),
+    (("1.31 Crore", "1.31 Crore", "1.32 Crore", "1.32 Crore"), "Rs. 1.32 Crore")])
+def test_an_average_that_is_more_than_rounded_goes_to_a_person(figures, need):
+    found = check({"avg_turnover": REVIEW}, first={**certificate(*figures), "notice": {"TURNOVER": need}})
+    assert verdict(found) == (None, REVIEW)
+
+
+@pytest.mark.parametrize("figure, rows", [
+    ("5", ["Eligibility (Rs. in Crore)", "Minimum average turnover 5", "Similar works of value (Rs. in Lakhs) 80 in last 5 years"]),
+    ("5", ["Eligibility (Rs. in Crore)", "UNCLEAR", "Similar works of value (Rs. in Lakhs) 80 in last 5 years"]),
+    ("50", ["Eligibility (Rs. in Lakhs)", "Minimum average turnover 50", "Machinery owned (Rs. in Crore) 50"])])
+def test_another_row_with_the_same_digits_does_not_choose_the_unit(figure, rows):
+    found = check({"min_turnover": REVIEW}, printed={"notice": rows + ["EMD Rs. 50,000"]},
+                  first={"notice": {"TURNOVER": figure}, **certificate("1.00 Crore", "1.10 Crore", "1.20 Crore", "1.10 Crore")})
+    assert verdict(found) == (None, REVIEW)
+
+
+@pytest.mark.parametrize("unit", ["(Rs. in Thousands)", "(Rs. in '000)"])
+@pytest.mark.parametrize("emd, status", [("1,250", REVIEW), ("Rs. 1,250", REVIEW), ("Rs. 0.50 Lakh", ACCEPT)])
+def test_the_emd_of_a_notice_in_thousands(unit, emd, status):
+    rows = ["All amounts " + unit, "Minimum average turnover 90,000", "EMD " + emd]
+    found = check({"min_turnover": ACCEPT, "emd_required": status}, printed={"notice": rows},
+                  first={"notice": {"TURNOVER": "90,000", "EMD": emd}, **certificate("9.00 Crore", "9.50 Crore", "10.00 Crore", "9.50 Crore")})
+    assert verdict(found)[0] == ("YES" if status == ACCEPT else None)
+
+
+@pytest.mark.parametrize("due, issued, rows", [
+    ("6TH JULY 2026", "JUNE 1, 2026", ["DATED: JUNE 1, 2026", "LAST DATE: 6TH JULY 2026"]),
+    ("6th July 2026", "1st June 2026", ["Dated 1st June 2026", "Last date 6 th July 2026"]),
+    ("6th July 2026", "1st June 2026", ["Dated 1st June 2026, last date 6th of July 2026"]),
+    ("6th July 2026", "1st June 2026", ["Dated 1st June 2026, last date 6thJuly 2026"])])
+def test_the_date_of_issue_does_not_win_because_the_due_date_is_printed_oddly(due, issued, rows):
+    for one, two in ((due, issued), (issued, due)):
+        check({"due_date": REVIEW}, first={"notice": {"DUE": one}}, second={"notice": {"DUE": two}}, printed={"notice": rows})
+
+
+def test_a_month_without_a_day_does_not_stop_the_close_up():
+    rows = ["Work starts in August 2026", "Bidders may ask 2 days before", "Last date 6TH JULY 2026"]
+    check({"due_date": ACCEPT}, first={"notice": {"DUE": "6TH JULY 2026"}}, second={"notice": {"DUE": "8TH JULY 2026"}}, printed={"notice": rows})
+
+
+LAKHS = certificate("Rs. 30.00 Lakh", "Rs. 33.00 Lakh", "Rs. 36.00 Lakh", "Rs. 33.00 Lakh")
+COST = "Estimated cost (Rs. in Lakhs) 45.00\n"
+
+
+@pytest.mark.parametrize("first, text, kinds", [
+    (LAKHS, {"certificate": "Annual turnover (Rs. in Lakhs)\n2023-24 Rs. 30.00 Lakh"}, FIVE[:1] + FIVE[2:]),
+    ({}, {"notice": COST + "Minimum average turnover Rs. 20,00,000"}, FIVE[:1] + FIVE[2:]),
+    ({"notice": {"TURNOVER": "Rs. 20 Lakh"}}, {"notice": COST + "Minimum average turnover Rs. 20 Lakh"}, FIVE[:1] + FIVE[2:]),
+    ({}, {"corrigendum": COST + "Turnover Rs. 25,00,000"}, FIVE)])
+def test_a_note_in_lakhs_does_not_touch_a_figure_that_is_clear(first, text, kinds):
+    found = check({"min_turnover": ACCEPT, "avg_turnover": ACCEPT}, first=first, text=text, kinds=kinds)
+    assert verdict(found) == ("YES", ACCEPT)
+
+
+def test_a_turnover_with_its_own_unit_can_reject_a_bidder():
+    found = check({"avg_turnover": ACCEPT}, first=certificate("Rs. 10.00 Lakh", "Rs. 11.00 Lakh", "Rs. 12.00 Lakh", "Rs. 11.00 Lakh"),
+                  printed={"certificate": ["Turnover (Rs. in Lakhs)", "Average Rs. 11.00 Lakh"]})
+    assert verdict(found) == ("NO", ACCEPT)
+
+
+def test_a_note_in_thousands_counts_behind_a_note_in_lakhs():
+    check({"avg_turnover": REVIEW}, first=certificate("3,00,000", "3,30,000", "3,60,000", "3,30,000"),
+          text={"certificate": "Paid up capital (Rs. in Lakhs) 5.00\nTurnover (Rs. in Thousands)"})

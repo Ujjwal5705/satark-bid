@@ -39,9 +39,12 @@ KEYS = {  # reply name for each field
     "gst_amount": "GST", "grand_total": "TOTAL", "avg_turnover": "AVERAGE",
 }
 FIGURE = re.compile(r"\d(?:[\d,.]*\d)?")  # a photocopy may turn 6,33,000 into 6.33.000
+UNIT = re.compile(r"lakh|lac|crore|cr\b|thousand", re.I)
 AMOUNT = re.compile(FIGURE.pattern + r"(?:\s*(?:lakhs?|lacs?|crores?|cr|thousand)\b)?", re.I)
-DATES = (r"\d{1,4}[-/. ]\w+[-/. ,]+\d{2,4}", r"\d{1,2}(?:st|nd|rd|th)[-/. ]*[A-Za-z]{3,9}[-/. ,]+\d{4}",
-         r"[A-Za-z]{3,9}\.? \d{1,2}(?:st|nd|rd|th)?[, ]+\d{4}")
+DATES = (r"\d{1,4}[-/. ]\w+[-/. ,]+\d{2,4}", r"\d{1,2} ?(?:st|nd|rd|th)[-/. ]*[a-z]{3,9}[-/. ,]+\d{4}",
+         r"[a-z]{3,9}\.? \d{1,2} ?(?:st|nd|rd|th)?[, ]+\d{4}")
+_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
+DAY_AND_MONTH = re.compile(rf"\d ?(?:st|nd|rd|th)?\W*(?:day )?(?:of )?{_MONTH}\W+\d{{2}}|\b{_MONTH}\W*\d{{1,2}}(?:st|nd|rd|th)?\W+\d{{4}}", re.I)
 AGAIN_HAS_CODE = ("notice", "corrigendum", "bid_form", "boq")
 CHANGEABLE = {"min_turnover": "TURNOVER", "due_date": "DUE", "emd_required": "EMD", "validity_required": "VALIDITY"}
 
@@ -388,8 +391,10 @@ class Engine:
         texts = [t for i in self._where(kind) for _, t in self._rows(i)] if self.second_look else []
         notes = {unit_note([t]) for t in texts} - {None}
         if len(notes) > 1:
-            # the page uses several units, so only the row of the figure can say which one is meant
-            notes = {unit_note([t]) for t in texts if str(f.raw).strip() in FIGURE.findall(t)} - {None}
+            # the page uses several units, so only the row of the figure can say which one is meant,
+            # and the 5 of "last 5 years" in another row must not say it
+            rows = [t for t in texts if str(f.raw).strip() in FIGURE.findall(t)]
+            notes = {unit_note([t]) for t in rows} if re.search("turnover|average", " ".join(rows), re.I) else set()
         scale = notes.pop() if len(notes) == 1 else None
         if scale is None:
             f.doubt("the turnover is too small, the page may print figures in lakhs")
@@ -399,15 +404,20 @@ class Engine:
 
     def _thousands(self, found):
         """A turnover in thousands looks like a small one in rupees."""
+        emd = found["emd_required"]
+        if emd.value is not None and _scale(self.doc["notice"]) == 1000 and not UNIT.search(str(emd.raw)):
+            # 1,250 in thousands is a likely EMD and so is 1,250 in rupees
+            emd.doubt("the notice prints figures in thousands, so the unit of the EMD is unclear")
         need = found["min_turnover"].value
         for name in ("avg_turnover", "min_turnover"):
             f = found[name]
-            if f.page is None or f.value is None or _scale(self.doc.get(self.kinds[f.page], {})) != 1:
+            if f.page is None or f.value is None or _scale(self.doc.get(self.kinds[f.page], {})) != 1 or UNIT.search(str(f.raw)):
                 continue
             lines = (self.pages[f.page].visible_text or "").splitlines() + [t for _, t in self.strips.get(f.page, [])]
             if name == "avg_turnover" and need is not None and f.value < need and not lines and self.second_look:
                 lines = [t for _, t in self._rows(f.page)]  # this figure would reject the bidder
-            if f.value < 10_000_000 and unit_note(lines):
+            # a figure of this size is never in lakhs or crores, so such a note belongs to another line
+            if f.value < 10_000_000 and 1000 in {unit_note([t]) for t in lines}:
                 f.doubt("the page names a unit such as thousands, but the figure looks like rupees")
 
     # close-up of single rows
@@ -421,7 +431,7 @@ class Engine:
             elif vtype == "code":
                 ok = _shows_code(text, value)
             elif vtype == "date":
-                ok = value in {normalise(t, "date") for p in DATES for t in re.findall(p, text)}
+                ok = value in _dates(text)
             else:
                 scale = _scale(self.doc.get(self.kinds[i], {}))
                 nums = {(v, 1 if t[-1].isalpha() else scale) for t in AMOUNT.findall(text) for v in readings(t)}
@@ -434,7 +444,9 @@ class Engine:
         """Two reads differ. Let the close-up decide, or send it to a person."""
         vtype = FIELDS[f.name][1]
         mine, theirs = (self._seen(f.page, v, vtype) for v in (f.value, other))
-        if self._unread(f.page):
+        # a date that is printed in a way we cannot read may be the right one
+        odd = vtype == "date" and any(_odd_date(t) for _, t in self._rows(f.page))
+        if self._unread(f.page) or odd:
             f.doubt(why)
             return False
         if mine and not theirs:
@@ -564,11 +576,10 @@ class Engine:
         def fits(reply, value):
             scale = _scale(reply)
             years = [_money(reply.get(f"YEAR{n}"), scale) for n in (1, 2, 3)]
-            unit = re.search(r"\d(?:\.(\d+))?\s*(lakh|lac|crore|cr)s?\b", str(reply.get("AVERAGE")), re.I)
-            # 33.33 Lakh is exact to the last printed digit
-            step = (10_000_000 if unit[2].lower() in ("crore", "cr") else 100_000) / 10 ** len(unit[1] or "") if unit else 0
-            off = abs(sum(years) / 3 - value) if None not in years else None
-            return None if off is None else off <= max(1, 0.01 * scale) or off < step
+            unit = re.search(r"\d\.(\d\d+)\s*(lakh|lac|crore|cr)s?\b", str(reply.get("AVERAGE")), re.I)
+            # 33.33 Lakh is rounded in its last digit, but 2 Crore for 1.09 is no rounding a check may pass
+            step = (10_000_000 if unit[2].lower() in ("crore", "cr") else 100_000) / 10 ** len(unit[1]) if unit else 0
+            return None if None in years else abs(sum(years) / 3 - value) <= max(1, 0.01 * scale, step / 2)
 
         first = fits(self.doc["certificate"], avg.value)
         printed = [self.doc["certificate"].get(f"YEAR{n}") for n in (1, 2, 3)]
@@ -900,6 +911,17 @@ class Engine:
     @property
     def tampered(self):
         return any(r != "a safety check that did not finish" for r in self.bad.values())
+
+
+def _dates(text):
+    return {normalise(t, "date") for p in DATES for t in re.findall(p, text, re.I)} - {None}
+
+
+def _odd_date(text):
+    """True if a row holds a day and a month that none of our patterns can read."""
+    for p in DATES:
+        text = re.sub(p, lambda m: " " if normalise(m[0], "date") else m[0], text, flags=re.I)
+    return bool(DAY_AND_MONTH.search(text))
 
 
 def _flat(text):
