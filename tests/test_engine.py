@@ -63,6 +63,12 @@ class FakeReader:
     def changes(self, page):
         return self.change
 
+    def pen(self, page):
+        reply = self.scans.get(self.kinds[page.index], {}).get("pen", False)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
 
 def run(kinds=("notice", "bid_form", "boq", "certificate"), hidden=None, sharp=200, **kw):
     blank = Image.new("RGB", (10, 10), "white")
@@ -125,7 +131,7 @@ def test_corrigendum_replaces_the_old_value():
 
 def test_hand_correction_is_sent_to_a_person():
     _, status, engine = run(first={"bid_form": {"EMD_PAID": "Rs. 50,000"}},
-                            scans={"bid_form": {"hand": "Rs. 50,000", "message": None}})
+                            scans={"bid_form": {"pen": "YES | Rs. 45,000 | 50,000 AK"}})
     assert status["emd_paid"] == REVIEW
     assert status["form_price"] == ACCEPT
     assert engine.alerts
@@ -243,10 +249,27 @@ def test_blurred_pages_need_a_close_up():
 
 def test_a_hand_change_hits_the_field_with_that_exact_value():
     first = {"bid_form": {"EMD_PAID": "Rs. 5,000", "PRICE": "Rs. 2,24,000"}}
-    _, status, _ = run(first=first, scans={"bid_form": {"hand": "Rs. 5,000"}})
+    _, status, _ = run(first=first, scans={"bid_form": {"pen": "YES | Rs. 5,000 | 6,000"}})
     assert status["emd_paid"] == REVIEW and status["validity_offered"] == ACCEPT
-    _, status, _ = run(first=first, scans={"bid_form": {"hand": "Rs. 15,000"}})
+    _, status, _ = run(first=first, scans={"bid_form": {"pen": "YES | Rs. 15,000 | unclear"}})
     assert status["emd_paid"] == status["validity_offered"] == REVIEW
+
+
+def test_a_stamp_taken_for_a_correction_is_ignored():
+    _, status, engine = run(scans={"boq": {"hand": "24,000", "pen": False}})
+    assert set(status.values()) == {ACCEPT} and not engine.alerts
+
+
+def test_the_same_wrong_office_code_on_two_pages_is_not_accepted():
+    first = {"bid_form": {"TENDER_NO": "NPPS/ELEC/2026-27/101"}, "boq": {"TENDER_NO": "NPPS/ELEC/2026-27/101"}}
+    _, status, _ = run(first=first, second={})
+    assert status["tender_no"] == REVIEW and status["grand_total"] == ACCEPT
+
+
+def test_no_reply_about_pen_changes_is_not_a_no():
+    _, status, engine = run(scans={"boq": {"hand": "24,000", "pen": ModelError("no reply")}})
+    assert status["grand_total"] == REVIEW and status["emd_paid"] == ACCEPT
+    assert any(a["type"] == "safety check not finished" for a in engine.alerts)
 
 
 def test_unfinished_safety_check_blocks_the_page():
@@ -272,3 +295,17 @@ def test_unit_notes():
     assert unit_note(["Turnover (Rs. in Lakhs)"]) == 100_000
     assert unit_note(["All figures in crore"]) == 10_000_000
     assert unit_note(["Rupees Eleven Lakh Fifty Nine Thousand Only", "average turnover in rupees"]) is None
+
+
+def test_an_unread_row_never_settles_a_dispute():
+    rows = ["EMD submitted Rs. 50,000", "UNCLEAR"]
+    _, status, _ = run(first={"bid_form": {"EMD_PAID": "Rs. 60,000"}}, second={}, printed={"bid_form": rows})
+    assert status["emd_paid"] == REVIEW
+    _, status, _ = run(first={"bid_form": {"EMD_PAID": "Rs. 60,000"}}, second={}, printed={"bid_form": rows[:1]})
+    assert status["emd_paid"] == ACCEPT
+
+
+def test_a_close_up_with_dots_for_commas_still_shows_the_amount():
+    rows = ["EMD submitted Rs. 50.000"]
+    _, status, _ = run(first={"bid_form": {"EMD_PAID": "Rs. 60,000"}}, second={}, printed={"bid_form": rows})
+    assert status["emd_paid"] == ACCEPT

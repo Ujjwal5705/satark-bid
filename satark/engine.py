@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from satark.client import CacheMiss, ModelError
 from satark.guard import looks_like_attack
 from satark.money import parse_amount, words_to_amount
-from satark.schema import FIELDS, is_missing, near_code, normalise, same
+from satark.schema import FIELDS, bare_code, is_missing, near_code, normalise, same
 
 ACCEPT, REVIEW, ABSTAIN = "ACCEPT", "REVIEW", "ABSTAIN"
 
@@ -33,6 +33,8 @@ KEYS = {  # reply name for each field
     "emd_paid": "EMD_PAID", "validity_offered": "VALIDITY", "subtotal": "SUBTOTAL",
     "gst_amount": "GST", "grand_total": "TOTAL", "avg_turnover": "AVERAGE",
 }
+FIGURE = re.compile(r"\d(?:[\d,.]*\d)?")  # a photocopy may turn 6,33,000 into 6.33.000
+AGAIN_HAS_CODE = ("notice", "corrigendum", "bid_form", "boq")
 CHANGEABLE = {"min_turnover": "TURNOVER", "due_date": "DUE", "emd_required": "EMD", "validity_required": "VALIDITY"}
 
 
@@ -339,12 +341,12 @@ class Engine:
             if vtype == "text":
                 ok = normalise(value, "text") and same(value, value) and _flat(value) in _flat(text)
             elif vtype == "code":
-                ok = str(value) in re.sub(r"\s+", "", text).upper()
+                ok = bare_code(value) in bare_code(text)
             elif vtype == "date":
                 ok = value in {normalise(t, "date") for t in re.findall(r"\d{1,4}[-/. ]\w+[-/. ,]+\d{2,4}", text)}
             else:
                 scale = _scale(self.doc.get(self.kinds[i], {}))
-                nums = {parse_amount(t) for t in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
+                nums = {parse_amount(t) for t in FIGURE.findall(text)}
                 ok = any(n is not None and (n == value or n * scale == value) for n in nums)
             if ok:
                 hits.append(box)
@@ -354,6 +356,9 @@ class Engine:
         """Two reads differ. Let the close-up decide, or send it to a person."""
         vtype = FIELDS[f.name][1]
         mine, theirs = (self._seen(f.page, v, vtype) for v in (f.value, other))
+        if any(not t.strip() or "UNCLEAR" in t.upper() for _, t in self._rows(f.page)):
+            f.doubt(why)
+            return False
         if mine and not theirs:
             f.support("close-up")
             f.box = mine[0]
@@ -512,32 +517,37 @@ class Engine:
                     g.doubt(why)
 
     def _tender_number(self, found):
+        """Patram can misread an office code the same way on several pages, so
+        a simple majority proves little. Nearly all reads have to agree."""
         f = found["tender_no"]
         reads = {i: normalise(r.get("TENDER_NO"), "code") for i, r in enumerate(self.reads)}
-        reads = {i: v for i, v in reads.items() if v}
-        if f.value is None or not reads:
+        votes = [(i, v) for i, v in reads.items() if v]
+        if f.value is None or not votes:
             return
-        if len(set(reads.values())) > 1 and self.second_look:
+        if self.second_look and (len(votes) < 2 or len({bare_code(v) for _, v in votes}) > 1):
             for i in list(reads):
-                if self.kinds[i] in ("notice", "bid_form", "corrigendum", "boq"):
-                    again = normalise(self._second(i).get("TENDER_NO"), "code")
-                    others = [v for j, v in reads.items() if j != i]
-                    if again and reads[i] not in others and again in others:
-                        reads[i] = again
-        ranked = Counter(v for i, v in reads.items() if i not in self.bad).most_common()
-        if ranked and ranked[0][1] >= 2 and (len(ranked) == 1 or ranked[1][1] < ranked[0][1]):
-            best = ranked[0][0]
-            if near_code(best, f.value) or best == f.value:
-                f.value = f.raw = best
-                f.support("other page")
-        for i, v in reads.items():
-            if v == f.value:
+                if self.kinds[i] in AGAIN_HAS_CODE:
+                    votes.append((i, normalise(self._second(i).get("TENDER_NO"), "code")))
+        votes = [(i, v) for i, v in votes if v and i not in self.bad]
+        near = [v for _, v in votes if near_code(v, f.value) or bare_code(v) == bare_code(f.value)]
+        if near:
+            (best, count), = Counter(map(bare_code, near)).most_common(1)
+            pages = {i for i, v in votes if bare_code(v) == best}
+            f.value = f.raw = Counter(v for v in near if bare_code(v) == best).most_common(1)[0][0]
+            if count == len(near) or (count >= 4 and count >= 0.8 * len(near)):
+                if len(pages) > 1:
+                    f.support("other page")
+                elif count > 1:
+                    f.support("second look")
+            else:
+                f.doubt("the letters of the tender number are read differently")
+            if f.score < self.threshold and not f.problems and self.second_look and self._seen(f.page, f.value, "code"):
+                f.support("close-up")
+        for i in reads:
+            mine = [v for j, v in votes if j == i]
+            if not mine or any(near_code(v, f.value) or bare_code(v) == bare_code(f.value) for v in mine):
                 continue
-            if near_code(v, f.value):
-                if "other page" not in f.evidence:
-                    f.doubt(f"the tender number is read slightly differently on page {i + 1}")
-                continue
-            why = f"page {i + 1} belongs to tender {v}"
+            why = f"page {i + 1} belongs to tender {mine[0]}"
             f.doubt(why)
             for g in found.values():
                 if g.page == i and g is not f:
@@ -582,7 +592,7 @@ class Engine:
                         f.doubt("corrigendum quotes an old value that is not in the notice")
                 elif name in changed and old is None:
                     f.doubt("several corrigenda change this value and their order is unclear")
-                if number and mine and number != mine and not near_code(number, mine):
+                if number and mine and bare_code(number) != bare_code(mine) and not near_code(number, mine):
                     f.doubt("corrigendum refers to a different tender number")
                 changed[name] = i
 
@@ -602,7 +612,7 @@ class Engine:
     def _look_again(self, found):
         for name, f in found.items():
             vtype = FIELDS[name][1]
-            if f.page is None or f.problems or f.score >= self.threshold:
+            if f.page is None or f.problems or f.score >= self.threshold or name == "tender_no":
                 continue
             changed = self.kinds[f.page] == "corrigendum"
             if "second look" not in f.evidence:
@@ -642,8 +652,9 @@ class Engine:
             self.bad.setdefault(i, "a planted instruction")
         scan = self._ask(page, "scan")
         if scan is None or not scan["complete"]:
-            self.bad.setdefault(i, "a safety check that did not finish")
+            self._alert(i, "safety check not finished", "look at this page yourself")
         if scan is None:
+            self.bad.setdefault(i, "a safety check that did not finish")
             return
         if scan["message"]:
             if looks_like_attack(scan["message"]):
@@ -651,20 +662,23 @@ class Engine:
                 self.bad.setdefault(i, "a planted instruction")
             else:
                 self._alert(i, "note", scan["message"])
-        if scan["hand"]:
-            self.hands[i] = str(scan["hand"])
+        if not scan["complete"]:
+            self.bad.setdefault(i, "a safety check that did not finish")
+        if scan["hand"] or self.kinds[i] == "bid_form":
+            pen = self._ask(page, "pen")
+            if pen:
+                self.hands[i] = pen
+            elif pen is None:
+                # no reply is not the same as no correction
+                self._alert(i, "safety check not finished", "look for pen corrections on this page yourself")
+                self.bad.setdefault(i, "a safety check that did not finish")
 
     def _safety(self, found):
         for i, text in self.hands.items():
             here = [f for f in found.values() if f.page == i]
-            reply = self.reads[i]
-            if self.kinds[i] == "corrigendum":
-                olds = [reply.get(f"{s}_OLD") for s in CHANGEABLE.values()]
-                if any(not is_missing(o) and str(o).strip(" .") in text for o in olds):
-                    continue
             hit = [f for f in here if FIELDS[f.name][1] in ("money", "days", "date")
                    and f.value is not None and _mentions(text, f)]
-            for f in hit if len(hit) == 1 else [f for f in here if f.score < 0.95]:
+            for f in hit or [f for f in here if f.score < 0.95]:
                 f.doubt("the page has a correction made by hand")
             self._alert(i, "hand correction", text)
         for i, reason in self.bad.items():
@@ -684,7 +698,7 @@ def _flat(text):
 def _mentions(text, f):
     vtype = FIELDS[f.name][1]
     if vtype == "money":
-        return f.value in {parse_amount(t) for t in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
+        return f.value in {parse_amount(t) for t in FIGURE.findall(text)}
     if vtype == "days":
         return str(f.value) in re.findall(r"\d+", text)
     return f.value in {normalise(t, "date") for t in re.findall(r"\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}", text)}
