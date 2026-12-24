@@ -300,7 +300,7 @@ class Engine:
         if self.checks:
             self._prices(found)
         if self.second_look:
-            self._look_again(found)
+            self._look_again(found, last=True)
         if self.checks:
             for name, least in SMALLEST.items():
                 if found[name].value is not None and found[name].value < least:
@@ -329,7 +329,7 @@ class Engine:
                         doc[part] += reply[part]
                     if reply["TAX"]:
                         source.setdefault("GST", i)
-                for key, raw in [*reply.items(), *reply.get("MORE", [])]:
+                for n, (key, raw) in enumerate([*reply.items(), *reply.get("MORE", [])]):
                     if key in ("ITEM", "TAX", "MORE") or (key != "CUT" and is_missing(raw)):
                         continue
                     if key not in doc:
@@ -340,7 +340,10 @@ class Engine:
                             clash.add("PRICE")
                     elif key not in ("CUT", "TENDER_NO"):
                         t = _type(key)
-                        if not same(normalise(doc[key], t), normalise(raw, t), t):
+                        if n >= len(reply) or key.startswith("YEAR"):
+                            if _other_value(doc[key], raw, t):
+                                clash.add(key)
+                        elif not same(normalise(doc[key], t), normalise(raw, t), t):
                             clash.add(key)
                 closed = closed or not is_missing(reply.get("TOTAL"))
             self.doc[kind], self.source[kind], self.clash[kind] = doc, source, clash
@@ -764,7 +767,7 @@ class Engine:
                     f.doubt("a corrigendum changes this value but the new figure is not readable")
                     continue
                 new, before = normalise(raw, vtype), f.value
-                if any(k == f"{stem}_NEW" and normalise(v, vtype) != new for k, v in reply.get("MORE", [])):
+                if any(k == f"{stem}_NEW" and _other_value(raw, v, vtype) for k, v in reply.get("MORE", [])):
                     f.doubt("the corrigendum shows two new values")
                 if name in changed and new == before:
                     continue
@@ -807,7 +810,7 @@ class Engine:
 
     # second look
 
-    def _look_again(self, found):
+    def _look_again(self, found, last=False):
         for name, f in found.items():
             vtype = FIELDS[name][1]
             if name in ("emd_required", "emd_paid"):
@@ -836,9 +839,12 @@ class Engine:
                     f.support("second look")
                 elif other is not None:
                     self._settle(f, other, raw, "two reads of the same page disagree")
-                elif vtype != "money" or f.value not in [tidy(v) for v in readings(raw)]:
-                    # the close-up only shows that the figure is on the page, not that it is this field
-                    f.doubt("only visible in one of two reads")
+                elif f.value not in [tidy(v) for v in readings(raw)] and _values(raw, vtype) != {f.value}:
+                    # the close-up only shows that the figure is on the page, not that it is this field,
+                    # but another page may still prove a value that the second read did not find
+                    if last or not is_missing(raw):
+                        f.doubt("only visible in one of two reads")
+                    continue
             if f.score < self.threshold and not f.problems and f.value is not None:
                 seen = self._seen(f.page, f.value, vtype)
                 if seen:
@@ -933,6 +939,34 @@ def _odd_date(text):
     for p in DATES:
         text = re.sub(p, lambda m: " " if normalise(m[0], "date") else m[0], text, flags=re.I)
     return bool(DAY_AND_MONTH.search(text))
+
+
+def _values(raw, vtype):
+    """All values that a longer text such as 'Rs. 50,000 vide DD No. 412233' gives for one field."""
+    if is_missing(raw):
+        return set()
+    raw = str(raw)
+    out = {normalise(raw, vtype)}
+    if vtype == "money":
+        out |= {tidy(v) for v in [*readings(raw), words_to_amount(raw)]}
+        # a number without Rs., comma or unit may be a cheque number
+        for rupee, t in re.findall(rf"(rs\.?|inr|\u20b9)?\s*({AMOUNT.pattern})", raw, re.I):
+            if rupee or "," in t or t[-1].isalpha():
+                out |= {tidy(v) for v in readings(t)}
+    elif vtype == "date":
+        out |= _dates(raw)
+    elif vtype == "days":
+        out |= {int(n) for n in re.findall(r"\b(\d{1,3})\s*(?:\([^)]*\)\s*)?(?:[a-z]+\s+)?days?\b", raw, re.I)}
+    return out - {None}
+
+
+def _other_value(first, second, vtype):
+    """True if a second line for the same item names another value. A closing
+    time, an amount in words or an address below the name is no other value."""
+    if vtype == "text":
+        return not re.search(r"\b\d+\b", str(second)) and not same(first, second)
+    new = _values(second, vtype)
+    return bool(new) and not new & _values(first, vtype)
 
 
 def _flat(text):

@@ -281,3 +281,46 @@ def test_a_row_without_an_amount_by_design(row):
     check(dict.fromkeys(BILL, ACCEPT), first={"boq": {"ITEM": items + [row]}})
     # the other rows still have to add up
     check({"subtotal": REVIEW, "grand_total": REVIEW}, first={"boq": {"ITEM": items[:1] + [row]}})
+
+
+@pytest.mark.parametrize("kind, key, name, text, status", [
+    ("bid_form", "EMD_PAID", "emd_paid", "Rs. 50,000 vide DD No. 412233", ACCEPT),
+    ("bid_form", "EMD_PAID", "emd_paid", "DD No. 412233 for Rs. 50,000", ACCEPT),
+    ("bid_form", "EMD_PAID", "emd_paid", "Rs. 5,000 of Rs. 50,000", REVIEW),
+    ("bid_form", "VALIDITY", "validity_offered", "90 calendar days", ACCEPT),
+    ("bid_form", "VALIDITY", "validity_offered", "120 calendar days", REVIEW),
+    ("notice", "DUE", "due_date", "06-07-2026 3 PM", ACCEPT),
+    ("notice", "DUE", "due_date", "up to 3:00 PM on 06-07-2026", ACCEPT),
+    ("notice", "DUE", "due_date", "from 01-06-2026 to 06-07-2026", REVIEW)])
+def test_a_second_read_that_adds_words(kind, key, name, text, status):
+    rows = {"notice": ["Last date 06-07-2026 3 PM"], "bid_form": ["EMD Rs. 50,000 vide DD No. 412233", "Validity 90 calendar days"]}
+    check({name: status}, second={kind: {key: text}}, printed=rows)
+
+
+def test_another_page_can_prove_what_the_second_read_missed():
+    blank = {"VENDOR": "NOT FOUND", "PRICE": "NOT FOUND", "WORDS": "NOT FOUND"}
+    check({"vendor": ACCEPT, "form_price": ACCEPT}, first={"bid_form": {"WORDS": "NOT FOUND"}}, second={"bid_form": blank})
+    check({"vendor": REVIEW, "form_price": REVIEW}, kinds=("notice", "bid_form"),
+          first={"bid_form": {"WORDS": "NOT FOUND"}}, second={"bid_form": blank})
+
+
+WORDS = "Rupees Two Lakh Twenty Four Thousand Only"
+
+
+@pytest.mark.parametrize("kind, name, one, two, other", [
+    ("notice", "due_date", "DUE | 06-07-2026", "DUE | 3:00 PM", "DUE | 13-07-2026 up to 3 PM"),
+    ("boq", "grand_total", "TOTAL | 2,24,000", "TOTAL in words | " + WORDS, "TOTAL in words | Rupees Two Lakh Forty Two Thousand Only"),
+    ("bid_form", "form_price", "PRICE | 2,24,000", "PRICE | " + WORDS, "PRICE | Rs. 2,42,000 all inclusive"),
+    ("bid_form", "validity_offered", "VALIDITY | 90 days", "VALIDITY | from the date of opening", "VALIDITY | 60 calendar days"),
+    ("bid_form", "vendor", "VENDOR | Tapti Traders LLP", "VENDOR | Plot 4, MIDC, Nagpur", "VENDOR | Kaveri Infra LLP"),
+    ("corrigendum", "due_date", "DUE_OLD | 06-07-2026\nDUE_NEW | 13-07-2026", "DUE_NEW | 3:00 PM", "DUE_NEW | 20-07-2026")])
+def test_a_second_line_counts_only_if_it_names_another_value(kind, name, one, two, other):
+    kinds = FIVE if kind == "corrigendum" else FIVE[:1] + FIVE[2:]
+    check({name: ACCEPT}, kinds=kinds, first={kind: fields(one + "\n" + two)})
+    check({name: REVIEW}, kinds=kinds, first={kind: fields(one + "\n" + other)})
+
+
+@pytest.mark.parametrize("year, status", [("Rs. 30.00 Lakh (audited)", ACCEPT), ("2021-22", ACCEPT), ("Rs. 3.00 Lakh (audited)", REVIEW)])
+def test_a_yearly_figure_on_a_second_page(year, status):
+    check({"avg_turnover": status}, kinds=("notice", "bid_form", "boq", "certificate", "certificate"),
+          by_page={3: GOOD["certificate"], 4: {"VENDOR": "Tapti Traders LLP", "YEAR1": year}})
