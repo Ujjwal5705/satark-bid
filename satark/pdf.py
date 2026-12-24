@@ -221,10 +221,12 @@ def _inspect_text(page, image):
 def load(source):
     """Accept a path or raw bytes of a PDF or image."""
     data = Path(source).read_bytes() if isinstance(source, (str, Path)) else bytes(source)
+    damaged = False
     try:
         doc = pymupdf.open(stream=data)
         if doc.is_reflowable or "text" in (doc.metadata or {}).get("format", "").lower():
             raise BadFile("This file is not a PDF or image")
+        damaged = doc.is_pdf and doc.is_repaired
         if not doc.is_pdf:
             doc = pymupdf.open("pdf", doc.convert_to_pdf())
     except Exception as first:
@@ -236,6 +238,9 @@ def load(source):
             raise BadFile("This file is not a readable PDF or image") from first
     if doc.needs_pass:
         raise BadFile("This PDF is protected by a password")
+    if damaged and b"%%EOF" not in data[-2048:]:
+        # MuPDF repairs a file that was cut off and draws the lost pages blank
+        raise BadFile("This PDF is incomplete, please send it again")
     if doc.page_count == 0:
         raise BadFile("This file has no pages")
     name = hashlib.sha256(data).hexdigest()[:24]

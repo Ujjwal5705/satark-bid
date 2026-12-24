@@ -210,6 +210,9 @@ def plan(name):
 
 def write_split(name, folder):
     out = Path(folder) / name
+    if (out / "labels.json").exists():
+        # A rebuilt PDF has other bytes, so no recorded reply would fit it any more
+        return json.loads((out / "labels.json").read_text())
     out.mkdir(parents=True, exist_ok=True)
     labels = []
     for seed, style, kind, variant in plan(name):

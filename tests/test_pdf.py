@@ -109,3 +109,18 @@ def test_a_row_is_cut_to_its_text_and_not_to_specks():
     assert "80, 1240, 120" in clean.key and ":" in clean.key
     blank = Page(0, None, Shot(Image.new("RGB", (1240, 200), "white"), "k"), [], "", 200, 0, 0).row_shot((0, 80, 1240, 120))
     assert blank.size[0] == 1320
+
+
+def test_a_file_that_was_cut_off_is_refused():
+    doc, _ = sheet()
+    for _ in range(4):
+        page = doc.new_page()
+        for i in range(20):
+            page.insert_text((60, 80 + 30 * i), f"Line {i}, amount Rs. {i},000", fontsize=11)
+    data = doc.tobytes(garbage=3, deflate=True)
+    assert len(load(data)) == 5
+    for part in (0.97, 0.9, 0.7):
+        with pytest.raises(BadFile):
+            load(data[:int(len(data) * part)])
+    # a wrong offset alone loses nothing
+    assert len(load(data.replace(b"startxref\n", b"startxref\n9"))) == 5

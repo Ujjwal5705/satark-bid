@@ -38,3 +38,12 @@ def test_damage_uses_the_same_tenders_as_the_clean_twins():
 def test_splits_share_no_seed_and_no_attack_wording():
     assert not {r[0] for r in plan("dev")} & {r[0] for r in plan("test")}
     assert not set(ATTACKS["dev"]) & set(ATTACKS["test"])
+
+
+def test_existing_packets_are_never_replaced(tmp_path, monkeypatch):
+    from bench import cases
+    monkeypatch.setattr(cases, "plan", lambda name: [(42, "plain", "clean", "digital")])
+    first = cases.write_split("dev", tmp_path)
+    pdf = tmp_path / "dev" / first[0]["file"]
+    before = pdf.read_bytes()
+    assert len(cases.write_split("dev", tmp_path)) == 1 and pdf.read_bytes() == before
