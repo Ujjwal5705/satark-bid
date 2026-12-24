@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 
 from satark.client import ModelError, PatramClient, load_env
-from satark.engine import THRESHOLD, Engine, eligibility
-from satark.pdf import load
+from satark.engine import THRESHOLD, Engine, eligibility, verdict
+from satark.pdf import BadFile, load
 from satark.reader import Reader
 from satark.schema import FIELDS
 
@@ -20,9 +20,10 @@ def scrutinise(source, client, threshold=THRESHOLD):
         status, reason = f.decide(threshold)
         fields.append({"field": name, "label": FIELDS[name][2], "value": f.value, "printed": f.raw,
                        "status": status, "reason": reason, "score": f.score,
-                       "page": None if f.page is None else f.page + 1})
-    return {"pages": engine.kinds, "fields": fields, "eligibility": eligibility(found, threshold),
-            "alerts": engine.alerts}
+                       "page": None if f.page is None else f.page + 1, "box": f.box})
+    answer, state = verdict(found, threshold)
+    return {"pages": engine.kinds, "tampered": engine.tampered, "fields": fields, "alerts": engine.alerts,
+            "eligibility": eligibility(found, threshold), "verdict": {"eligible": answer, "status": state}}
 
 
 def main(argv=None):
@@ -36,6 +37,8 @@ def main(argv=None):
         report = scrutinise(args.packet, PatramClient(offline=args.offline))
     except ModelError as e:
         sys.exit(f"Patram could not be reached: {e}")
+    except (BadFile, OSError) as e:
+        sys.exit(f"Cannot open {args.packet}: {e}")
     if args.json:
         Path(args.json).write_text(json.dumps(report, indent=2, ensure_ascii=False))
     for a in report["alerts"]:
@@ -46,6 +49,10 @@ def main(argv=None):
     for r in report["eligibility"]:
         met = {True: "met", False: "NOT met", None: "unknown"}[r["met"]]
         print(f"{r['status']:8} rule: {r['rule']:28} {met}")
+    v = report["verdict"]
+    print(f"{v['status']:8} eligible: {v['eligible'] or 'a person must decide'}")
+    if report["tampered"]:
+        print("REVIEW   the packet shows signs of tampering")
 
 
 if __name__ == "__main__":
