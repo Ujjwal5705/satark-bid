@@ -1,7 +1,8 @@
 """Small client for any OpenAI compatible server that runs Patram 1.5.
 
-Every reply is cached on disk under a hash of the model, prompt and image
-bytes, so an evaluation can be repeated without paying for the calls twice.
+Every reply is recorded on disk under a hash of the model, prompt and image
+name, so an evaluation can be repeated without a server. Use one folder per
+deployment (PATRAM_CACHE), otherwise a new server would reuse old replies.
 """
 
 import base64
@@ -44,63 +45,78 @@ def load_env(path=".env"):
 
 
 def png_bytes(image):
+    image = getattr(image, "image", image)
     buf = io.BytesIO()
     image.convert("RGB").save(buf, format="PNG")
     return buf.getvalue()
 
 
+def _name_of(image):
+    """Shots carry a stable name. A bare image is named by its pixels."""
+    if hasattr(image, "key"):
+        return image.key.encode()
+    return repr(image.size).encode() + hashlib.sha256(image.convert("RGB").tobytes()).digest()
+
+
 class PatramClient:
-    def __init__(self, base_url=None, api_key=None, model=None, cache_dir="out/cache",
+    def __init__(self, base_url=None, api_key=None, model=None, cache_dir=None,
                  offline=False, timeout=300, retries=3, transport=None):
         self.base_url = (base_url or os.environ.get("PATRAM_BASE_URL", "")).rstrip("/")
         self.model = model or os.environ.get("PATRAM_MODEL") or None
         self.offline = offline
         self.retries = retries
-        self.cache_dir = Path(cache_dir) if cache_dir else None
+        self.cache_dir = Path(cache_dir or os.environ.get("PATRAM_CACHE") or "out/cache")
         key = api_key or os.environ.get("PATRAM_API_KEY", "")
         self.http = httpx.Client(timeout=timeout, transport=transport,
                                  headers={"Authorization": f"Bearer {key}"})
-        self.calls = 0
+        self.calls = self.replayed = 0
 
     def _model_name(self):
         if not self.model:
             if self.offline:
                 raise ModelError("Set PATRAM_MODEL when running offline")
-            r = self.http.get(f"{self.base_url}/models")
-            r.raise_for_status()
-            self.model = r.json()["data"][0]["id"]
+            try:
+                r = self.http.get(f"{self.base_url}/models")
+                r.raise_for_status()
+                names = [m["id"] for m in r.json()["data"]]
+            except (httpx.HTTPError, ValueError, KeyError) as e:
+                raise ModelError(f"Cannot list models: {e!r}") from e
+            # never fall back to some other model that shares the server
+            names = [n for n in names if "patram" in n.lower()]
+            if not names:
+                raise ModelError("The server does not offer a Patram model")
+            self.model = names[0]
         return self.model
 
     def ask(self, prompt, images=(), max_tokens=512):
-        blobs = [png_bytes(im) for im in images]
         name = self._model_name()
         digest = hashlib.sha256()
-        for part in (name.encode(), prompt.encode(), str(max_tokens).encode(), *blobs):
+        for part in (name.encode(), prompt.encode(), str(max_tokens).encode(),
+                     *map(_name_of, images)):
             digest.update(len(part).to_bytes(8, "big"))
             digest.update(part)
-        path = self.cache_dir / f"{digest.hexdigest()}.json" if self.cache_dir else None
-        if path and path.exists():
+        path = self.cache_dir / f"{digest.hexdigest()}.json"
+        if path.exists():
+            self.replayed += 1
             saved = json.loads(path.read_text())
             return Reply(saved["text"], saved["seconds"], True, saved["truncated"])
         if self.offline:
             raise CacheMiss(f"No recorded reply for prompt: {prompt[:80]}")
 
         content = [{"type": "image_url",
-                    "image_url": {"url": "data:image/png;base64," + base64.b64encode(b).decode()}}
-                   for b in blobs]
+                    "image_url": {"url": "data:image/png;base64," + base64.b64encode(png_bytes(im)).decode()}}
+                   for im in images]
         content.append({"type": "text", "text": prompt})
         body = {"model": name, "temperature": 0, "max_tokens": max_tokens,
                 "stream": True, "messages": [{"role": "user", "content": content}]}
         start = time.time()
         text, finish = self._stream(body)
         reply = Reply(text.strip(), round(time.time() - start, 2), False, finish == "length")
-        if path:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            tmp = path.with_suffix(".tmp")
-            tmp.write_text(json.dumps({"text": reply.text, "seconds": reply.seconds,
-                                       "truncated": reply.truncated, "prompt": prompt,
-                                       "model": name}, ensure_ascii=False, indent=1))
-            tmp.replace(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"text": reply.text, "seconds": reply.seconds, "truncated": reply.truncated,
+                                   "prompt": prompt, "model": name}, ensure_ascii=False, indent=1))
+        tmp.replace(path)
         return reply
 
     def _stream(self, body):
@@ -135,7 +151,10 @@ class PatramClient:
             data = line[5:].strip()
             if data == "[DONE]":
                 break
-            chunk = json.loads(data)
+            try:
+                chunk = json.loads(data)
+            except ValueError as e:
+                raise ModelError(f"Broken reply from server: {data[:80]}") from e
             if "error" in chunk:
                 raise ModelError(str(chunk["error"])[:200])
             for choice in chunk.get("choices", []):
