@@ -1,0 +1,24 @@
+from satark.reader import parse_lines
+
+
+def test_echoed_prompt_words_are_understood():
+    got = parse_lines("Line DUE | 14-08-2026\nAVERAGE average turnover as printed | Rs. 34,57,000\n"
+                      "YEAR1 turnover of first year | Rs. 35,64,000\n**VENDOR** | Tapti Engineering LLP\nEMD: Rs. 500")
+    assert got["DUE"] == "14-08-2026" and got["AVERAGE"] == "Rs. 34,57,000"
+    assert got["YEAR1"] == "Rs. 35,64,000" and got["VENDOR"] == "Tapti Engineering LLP" and got["EMD"] == "Rs. 500"
+
+
+def test_printed_labels_are_not_mistaken_for_our_names():
+    assert "TOTAL" not in parse_lines("Total before tax | 71,15,100")
+    assert parse_lines("TOTAL | 79,68,912\nTOTAL | 5")["TOTAL"] == "79,68,912"
+
+
+def test_bill_rows_and_taxes_keep_their_columns():
+    got = parse_lines("ITEM | qty | rate | amount\nITEM | 320 | 9,865 | 31,56,800\nITEM | 5 | 2 | 10\n"
+                      "CGST | 6% | 100\nSGST | 6% | 100\nnoise")
+    assert len(got["ITEM"]) == 2 and got["TAX"] == [["CGST", "6%", "100"], ["SGST", "6%", "100"]]
+
+
+def test_a_cut_reply_loses_its_last_line():
+    got = parse_lines("SUBTOTAL | 71,15,100\nTOTAL | 79,68", truncated=True)
+    assert got["SUBTOTAL"] and "TOTAL" not in got and got["CUT"]
