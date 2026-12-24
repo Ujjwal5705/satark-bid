@@ -1,6 +1,7 @@
 import pytest
 from PIL import Image
 
+from evals import public
 from satark.client import ModelError, Reply
 from satark.engine import ABSTAIN, ACCEPT, BLUR_LIMIT, REVIEW, THRESHOLD, WEIGHTS
 from satark.general import MOST_ROWS, READ, General, amount, amounts_in, no_answer, parse_numbered
@@ -218,7 +219,10 @@ def test_marks_that_change_a_number_are_a_difference(one, two, status):
 
 @pytest.mark.parametrize("value, row, status", [
     ("$12.50", "COST $12.50", ACCEPT), ("$12.50", "COST $1250", REVIEW), ("500", "COST 1,500", REVIEW),
-    ("500", "No. 500", ACCEPT), ("150", "COST -150", REVIEW)])
+    ("500", "No. 500", ACCEPT), ("150", "COST -150", REVIEW),
+    ("100 %", "Purity 100 %", ACCEPT), ("100%", "Purity 100 %", ACCEPT), ("100", "Purity 100 %", REVIEW),
+    ("< 100", "Coliform < 100", ACCEPT), ("<100", "Coliform<100", ACCEPT), ("100", "Coliform < 100", REVIEW),
+    ("150 +", "Seats 150 +", ACCEPT), ("100", "COST 100 + 5", ACCEPT), ("100", "COST -> 100", ACCEPT)])
 def test_a_close_up_with_other_marks_is_no_support(value, row, status):
     assert run([value], printed=[row], sharp=0, fields=[("Cost", "text")])[1] == [status]
 
@@ -252,9 +256,17 @@ def test_two_versions_of_a_text_always_go_to_a_person():
     assert status == [REVIEW] and reader.closeups == 0
 
 
-def test_one_figure_does_not_answer_two_questions():
-    questions = [("Total", "amount"), ("Subtotal", "amount"), ("Table", "text")]
-    _, status, _ = run(["45,500", "45,500", "45500"], fields=questions)
-    assert status == [REVIEW, REVIEW, ACCEPT]
-    _, status, _ = run(["45,500", "45,500", "7A"], fields=questions, check=lambda found: found[0].support("arithmetic"))
-    assert status == [ACCEPT, REVIEW, ACCEPT]
+def test_one_figure_does_not_answer_two_questions_on_a_receipt():
+    fields = [(label, "amount") for label in public.CORD_FIELDS.values()]
+
+    def status(*values):
+        return run([v or "NOT FOUND" for v in values], fields=fields, check=public.receipt_sums)[1]
+
+    # total, subtotal, tax, cash, change. Only the answer that may be a copy is doubted.
+    assert status("28,000", "28,000", None, None, None) == [ACCEPT, REVIEW, ABSTAIN, ABSTAIN, ABSTAIN]
+    assert status("28,000", "28,000", None, "30,000", "2,000") == [ACCEPT, REVIEW, ABSTAIN, ACCEPT, ACCEPT]
+    assert status("23,000", None, "50,000", "50,000", "27,000") == [ACCEPT, ABSTAIN, REVIEW, ACCEPT, ACCEPT]
+    # without a change line it may as well be a card payment
+    assert status("28,000", None, None, "28,000", None) == [ACCEPT, ABSTAIN, ABSTAIN, REVIEW, ABSTAIN]
+    assert status("28,000", None, "0", "28,000", "0") == [ACCEPT, ABSTAIN, ACCEPT, ACCEPT, ACCEPT]
+    assert status("28,000", "28,000", "0", "28,000", "0") == [ACCEPT] * 5

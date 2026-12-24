@@ -59,8 +59,9 @@ def sums(*values):
 def test_receipt_arithmetic():
     no = [False] * 5
     assert sums(45, 41, 4, 50, 5) == ([True] * 5, no)
-    # tax is often inside the prices, so this is no contradiction
-    assert sums(45, 45, 4, None, None) == (no, no)
+    # tax is often inside the prices, so this is no contradiction. The subtotal may still be a copy of the total.
+    assert sums(45, 41, 5, None, None) == (no, no)
+    assert sums(45, 45, 4, None, None) == (no, [False, True, False, False, False])
     assert sums(45, None, None, 50, 6) == (no, [True, False, False, True, True])
 
 

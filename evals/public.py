@@ -87,6 +87,12 @@ def receipt_sums(found):
     if None not in (total.value, sub.value, tax.value) and abs(sub.value + tax.value - total.value) < 0.01:
         for f in (total, sub, tax):
             f.support("arithmetic")
+    # A receipt without a subtotal gets its total twice, in both reads. The total itself is no copy, 0 is
+    # often printed twice, and a printed change line says that cash equal to the total was paid exactly.
+    for f in (sub, tax, cash, change):
+        if f.value and "arithmetic" not in f.evidence and not (f is cash and change.value is not None) \
+                and any(g is not f and g.value == f.value for g in found):
+            f.doubt("the same figure is the answer to two questions")
 
 
 def read_cord(path, split):

@@ -176,9 +176,10 @@ def _shows(text, value):
         before, after = text[:first.start()], text[w.end():]
         if re.search(r"\d[.,/]$", before) or re.match(r"[.,/]\d", after):
             continue
-        sign = re.search(r"(?<!\S)[^\w\s]+$", before)
+        # '< 100' and '100 %' may be printed with a space. An arrow is no sign, and in '100 + 5' the plus is not a mark.
+        sign = re.search(r"(?<!\S)[^\w\s]+$|(?<![-=<>])[<>]\s*$", before)
         if figures((sign.group() if sign else "") + text[first.start():w.end()]
-                   + re.match(r"[+%]*", after).group()) == figures(value):
+                   + re.match(r"(?:\s*%|\+|\s+\+(?!\s*\w))*", after).group()) == figures(value):
             return True
     return False
 
@@ -215,11 +216,6 @@ class General:
         found = [self._compare(*x) for x in zip(fields, one, two)]
         if check:
             check(found)
-        amounts = [f for f, (_, kind) in zip(found, fields) if kind == "amount" and f.value is not None]
-        for f in amounts:
-            if "arithmetic" not in f.evidence and any(g is not f and g.value == f.value for g in amounts):
-                # a page without a subtotal gets its total twice, in both reads
-                f.doubt("the same figure is the answer to two questions")
         for f, (_, kind) in zip(found, fields):
             if f.value is not None and not f.problems and f.score < self.threshold and "close-up" not in f.evidence:
                 boxes = self._seen(f.value, kind)
