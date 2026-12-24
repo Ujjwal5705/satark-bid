@@ -90,12 +90,10 @@ class PatramClient:
                    for b in blobs]
         content.append({"type": "text", "text": prompt})
         body = {"model": name, "temperature": 0, "max_tokens": max_tokens,
-                "messages": [{"role": "user", "content": content}]}
+                "stream": True, "messages": [{"role": "user", "content": content}]}
         start = time.time()
-        data = self._post(body)
-        choice = data["choices"][0]
-        reply = Reply((choice["message"]["content"] or "").strip(), round(time.time() - start, 2),
-                      False, choice.get("finish_reason") == "length")
+        text, finish = self._stream(body)
+        reply = Reply(text.strip(), round(time.time() - start, 2), False, finish == "length")
         if path:
             path.parent.mkdir(parents=True, exist_ok=True)
             tmp = path.with_suffix(".tmp")
@@ -105,20 +103,41 @@ class PatramClient:
             tmp.replace(path)
         return reply
 
-    def _post(self, body):
+    def _stream(self, body):
+        """Stream the reply so a proxy never sees a long silent request."""
         problem = None
         for attempt in range(self.retries):
             if attempt:
                 time.sleep(2 ** attempt)
             try:
                 self.calls += 1
-                r = self.http.post(f"{self.base_url}/chat/completions", json=body)
+                with self.http.stream("POST", f"{self.base_url}/chat/completions", json=body) as r:
+                    if r.status_code == 200:
+                        return self._collect(r)
+                    r.read()
+                    problem = f"HTTP {r.status_code}: {r.text[:200]}"
+                    if r.status_code < 500 and r.status_code != 429:
+                        break
             except httpx.TransportError as e:
                 problem = repr(e)
-                continue
-            if r.status_code == 200:
-                return r.json()
-            problem = f"HTTP {r.status_code}: {r.text[:200]}"
-            if r.status_code < 500 and r.status_code != 429:
-                break
         raise ModelError(problem)
+
+    @staticmethod
+    def _collect(response):
+        text, finish = [], None
+        for line in response.iter_lines():
+            if not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if data == "[DONE]":
+                break
+            chunk = json.loads(data)
+            if "error" in chunk:
+                raise ModelError(str(chunk["error"])[:200])
+            for choice in chunk.get("choices", []):
+                text.append(choice.get("delta", {}).get("content") or "")
+                finish = choice.get("finish_reason") or finish
+        if finish is None:
+            # a cut connection must not look like a short answer
+            raise httpx.ReadError("stream ended early")
+        return "".join(text), finish

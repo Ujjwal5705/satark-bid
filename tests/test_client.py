@@ -11,12 +11,15 @@ def fake(replies):
     def handler(request):
         seen.append(request)
         status, body = replies[min(len(seen), len(replies)) - 1]
+        if status == 200:
+            return httpx.Response(200, text=body)
         return httpx.Response(status, json=body)
 
     return httpx.MockTransport(handler), seen
 
 
-OK = (200, {"choices": [{"message": {"content": " 42 "}, "finish_reason": "stop"}]})
+CUT = 'data: {"choices": [{"delta": {"content": " 4"}}]}\n\n'
+OK = (200, CUT + 'data: {"choices": [{"delta": {"content": "2 "}, "finish_reason": "stop"}]}\n\ndata: [DONE]\n\n')
 
 
 def make(tmp_path, replies, **kw):
@@ -49,3 +52,13 @@ def test_offline_never_calls_the_server(tmp_path):
     with pytest.raises(CacheMiss):
         client.ask("q")
     assert not seen
+
+
+def test_a_cut_stream_is_retried_and_never_cached(tmp_path, monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    client, seen = make(tmp_path, [(200, CUT), OK])
+    assert client.ask("q").text == "42"
+    client, _ = make(tmp_path / "b", [(200, CUT)])
+    with pytest.raises(ModelError):
+        client.ask("q")
+    assert not list((tmp_path / "b").glob("*.json"))
