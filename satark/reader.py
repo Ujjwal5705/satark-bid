@@ -64,6 +64,7 @@ PEN = (
     "Look at the printed figures on this page. Has any of them been crossed out with a pen and replaced by a "
     "handwritten figure? A rubber stamp or an ink blot does not count. Answer NO, or YES | crossed out figure | "
     "handwritten figure.")
+CUT = "(the reply was cut)"
 STRIP = "Copy the text in this image exactly as printed. If you cannot read it, write UNCLEAR. No other text."
 CHANGES = (
     "Does this page change or state any of these tender terms: EMD, minimum turnover, bid validity, last date for bids? "
@@ -126,6 +127,9 @@ def unread(text):
     unclear or illegible as well, but then the row is longer than an excuse."""
     if not text.strip() or re.search(r"\bUNCLEAR\b|<\s*(?i:unclear|illegible)", text):
         return True
+    if re.search(r"[\[(<{]\s*(unclear|illegible|unreadable|blurr?(ed|y)|not (legible|readable))\b|\?\d|\d\?|(?<!\S)\?(?!\S)"
+                 r"|\btext in (this|the) image\b|\bthis image\b|\btoo blurr|\bnot clear enough", text, re.I):
+        return True
     return len(text.split()) < 6 and bool(re.search(
         r"unclear|illegible|unreadable|not (be )?(legible|readable)|(cannot|can't|can not|unable to) read", text, re.I))
 
@@ -177,11 +181,13 @@ class Reader:
         text = r.text.strip()
         if re.match(r"\W*no\b", text, re.I) and not r.truncated and not re.search(r"\d|\b(but|yes)\b", text, re.I):
             return False
-        return text or "no clear answer"
+        return f"{text} {CUT}" if r.truncated else text or "no clear answer"
 
     def changes(self, page):
-        text = self.client.ask(CHANGES, [page.image], 80).text
-        return None if is_missing(text) or text.strip().upper().startswith("NO") else text
+        """False means the page changes nothing. Only a bare NONE says so."""
+        r = self.client.ask(CHANGES, [page.image], 80)
+        clear = re.fullmatch(r"\W*(no|none|not found)\W*", r.text, re.I) and not r.truncated
+        return False if clear else r.text.strip() or None
 
     def rows(self, page, most=80):
         """Read a page row by row from enlarged strips. Nothing around a row is

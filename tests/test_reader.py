@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from satark.reader import Reader, parse_lines, unread
+from satark.reader import CUT, Reader, parse_lines, unread
 
 
 def test_echoed_prompt_words_are_understood():
@@ -66,7 +66,23 @@ def test_rows_past_the_limit_count_as_unread():
 
 @pytest.mark.parametrize("text, lost", [
     ("", True), ("UNCLEAR", True), ("<unclear>", True), ("[Illegible]", True), ("The text is not legible", True),
-    ("I cannot read this text.", True), ("EMD submitted: Rs. UNCLEAR", True), ("Nil", False), ("Rs. 50,000", False),
+    ("I cannot read this text.", True), ("EMD submitted: Rs. UNCLEAR", True), ("Nil", False), ("Earnest money deposit submitted along with bid Rs. [illegible]", True),
+    ("EMD submitted by the bidder Rs. ?0,000", True), ("The text in this image is too blurry to make out.", True),
+    ("Is the bidder registered under GST? Yes", False), ("Rs. 50,000", False),
     ("Note: illegible or unsigned forms will be rejected.", False)])
 def test_what_counts_as_an_unread_row(text, lost):
     assert unread(text) is lost
+
+
+@pytest.mark.parametrize("text, answer", [
+    ("NONE", False), ("NO.", False), ("", None), ("NOTE: Minimum turnover is revised to Rs. 40,00,000",) * 2,
+    ("Now the last date for bids is 20-07-2026",) * 2, ("None of the terms change except the EMD",) * 2])
+def test_only_a_bare_no_means_the_page_changes_nothing(text, answer):
+    reader, page = replies(text)
+    page.image = None
+    assert reader.changes(page) == answer and (answer is not False or reader.changes(page) is False)
+
+
+def test_a_cut_pen_reply_says_so():
+    reader, page = replies("YES | Rs. 50,000 | Rs. 45,000", truncated=True)
+    assert reader.pen(page).endswith(CUT)

@@ -93,7 +93,9 @@ def normalise(raw, kind):
         m = re.fullmatch(r"@?\s*(\d{1,2}(\.\d+)?)\s*%?", s)
         return float(m.group(1)) if m else None
     if kind == "code":
-        s = re.sub(r"^(tender|nit|bid|ref(erence)?)?\s*(no|number)\b[\s.:]*", "", s, flags=re.I)
+        label = r"(?:(?:e-?tender|tender|nit|bid|notice|enquiry|ref(?:erence)?)\b[\s.]*)"
+        s = re.sub(rf"^(?:{label}*(?:no|number)|{label}+id)\b[\s.:-]*", "", s, flags=re.I)
+        s = re.sub(r"\s+(?:date|dated|dt)\b.*$", "", s, flags=re.I | re.S)
         return re.sub(r"\s+", "", s).upper() or None
     return " ".join(s.split())
 

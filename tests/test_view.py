@@ -76,6 +76,7 @@ class FakeReader:
 
     def changes(self, page):
         self._go("changes", page)
+        return False
 
 
 def packet(kind="clean", variant="digital", seed=1900, **kw):
