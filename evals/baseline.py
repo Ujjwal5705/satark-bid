@@ -2,7 +2,7 @@
 
 The prompt explains each field and asks for null when a value is absent, in
 conflict or changed by hand, so the baseline is told about every case in which
-an accepted value counts as an error.
+an accepted value counts as an error. It may also leave the verdict open.
 """
 
 import json
@@ -26,8 +26,8 @@ subtotal: bill of quantities total before tax
 gst_amount: GST amount
 grand_total: bill of quantities grand total
 avg_turnover: average turnover in the certificate
-eligible: YES if turnover, EMD and validity of the bidder all meet the requirement, otherwise NO
-Copy values exactly as printed. Use null if a value is missing or unreadable, if the pages contradict each other about it, or if it was changed by hand. Output JSON only."""
+eligible: YES if turnover, EMD and validity of the bidder all meet the requirement, NO if one of them does not, null if the packet does not settle it
+Copy values exactly as printed. Use null if a value is missing or unreadable, if the packet contradicts itself about it (pages that differ, words that do not match the figures, or sums that do not add up), or if it was changed by hand. Output JSON only."""
 
 
 def _read_json(text):

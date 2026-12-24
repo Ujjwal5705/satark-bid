@@ -56,9 +56,11 @@ Create sample packets for the demo with `.venv/bin/python -m bench.cases`.
     .venv/bin/python -m evals.public --set funsd
 
 Each command prints the share of wrong values among accepted answers, the share sent to a person and every
-silent error, next to plain Patram on the same pages. Plain Patram gets one request with all
-pages and is told to answer null when a value is missing, unreadable, contradicted or changed
-by hand. Replies are saved in `out/cache`, so a run that was interrupted continues where it stopped.
+silent error, next to plain Patram on the same pages. On packets, plain Patram gets one request
+with all pages and is told to answer null when a value is missing, unreadable, contradicted
+anywhere in the packet or changed by hand. On CORD and FUNSD it is the first read of Satark taken
+at face value, with a prompt that asks for NOT FOUND when a value is blank, unreadable or not on
+the page. Replies are saved in `out/cache`, so a run that was interrupted continues where it stopped.
 
 ## The test packets
 
