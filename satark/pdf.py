@@ -210,6 +210,8 @@ def load(source):
     data = Path(source).read_bytes() if isinstance(source, (str, Path)) else bytes(source)
     try:
         doc = pymupdf.open(stream=data)
+        if doc.is_reflowable or "text" in (doc.metadata or {}).get("format", "").lower():
+            raise BadFile("This file is not a PDF or image")
         if not doc.is_pdf:
             doc = pymupdf.open("pdf", doc.convert_to_pdf())
     except Exception as first:

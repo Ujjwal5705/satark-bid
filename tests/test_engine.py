@@ -3,7 +3,7 @@ import copy
 import pytest
 from PIL import Image
 
-from satark.engine import ABSTAIN, ACCEPT, REVIEW, Engine, eligibility, verdict
+from satark.engine import ABSTAIN, ACCEPT, REVIEW, Engine, eligibility, unit_note, verdict
 from satark.client import CacheMiss, ModelError
 from satark.pdf import Page, Shot
 
@@ -211,7 +211,7 @@ def test_figures_in_lakhs_are_scaled_or_doubted():
     small = {"YEAR1": "30.00", "YEAR2": "33.00", "YEAR3": "36.00", "AVERAGE": "33.00"}
     _, status, _ = run(first={"certificate": small})
     assert status["avg_turnover"] == REVIEW
-    found, status, _ = run(first={"certificate": {**small, "UNIT": "Rs. in Lakhs"}})
+    found, status, _ = run(first={"certificate": small}, printed={"certificate": ["(Rs. in Lakhs)", "Average 33.00"]})
     assert found["avg_turnover"].value == 3300000 and status["avg_turnover"] == ACCEPT
 
 
@@ -266,3 +266,9 @@ def test_one_failed_page_keeps_the_report_and_missing_recordings_are_loud():
     blank = Image.new("RGB", (10, 10), "white")
     with pytest.raises(CacheMiss):
         Engine(Lost(("notice",))).run([Page(0, Shot(blank, "a"), Shot(blank, "b"), [], "", 200)])
+
+
+def test_unit_notes():
+    assert unit_note(["Turnover (Rs. in Lakhs)"]) == 100_000
+    assert unit_note(["All figures in crore"]) == 10_000_000
+    assert unit_note(["Rupees Eleven Lakh Fifty Nine Thousand Only", "average turnover in rupees"]) is None

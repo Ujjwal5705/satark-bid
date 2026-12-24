@@ -43,7 +43,7 @@ def _type(key):
         return "days"
     if key.startswith("DUE"):
         return "date"
-    return "text" if key in ("VENDOR", "WORDS", "UNIT") else "money"
+    return "text" if key in ("VENDOR", "WORDS") else "money"
 
 
 @dataclass
@@ -104,21 +104,27 @@ def _quantity(cell):
     return parse_amount(m.group(1)) if m else None
 
 
+def unit_note(texts):
+    """Multiplier of a printed note such as 'Rs. in Lakhs', else None.
+
+    Patram is never asked for the unit. When asked, it copied our example on to
+    a plain rupee bill, which scales every figure and still adds up.
+    """
+    for text in texts:
+        m = re.search(r"\b(?:in|figures?|amounts?)\b[^a-z0-9]*(?:in\s+)?(?:rs\.?|inr|rupees)?[^a-z0-9]*(crore|lakh|lac|thousand)s?\b",
+                      str(text), re.I)
+        if m:
+            return {"crore": 10_000_000, "lakh": 100_000, "lac": 100_000, "thousand": 1000}[m.group(1).lower()]
+    return None
+
+
 def _scale(reply):
-    """Multiplier of a note such as 'Rs. in Lakhs'. None when it is unclear."""
-    unit = reply.get("UNIT")
-    if is_missing(unit):
-        return 1
-    u = str(unit).lower()
-    for word, size in (("crore", 10_000_000), ("lakh", 100_000), ("lac", 100_000), ("thousand", 1000)):
-        if word in u:
-            return size
-    return 1 if re.search(r"\b(rs|inr|rupees|no unit)\b|₹", u) else None
+    return reply.get("SCALE", 1)
 
 
 def _money(raw, scale=1):
     value = normalise(raw, "money")
-    if value is None or scale in (1, None) or re.search(r"[a-z]{2,}", re.sub(r"rs|inr|rupees", "", str(raw).lower())):
+    if value is None or scale == 1 or re.search(r"[a-z]{2,}", re.sub(r"rs|inr|rupees", "", str(raw).lower())):
         return value
     value = value * scale
     return int(value) if value == int(value) else round(value, 2)
@@ -126,7 +132,7 @@ def _money(raw, scale=1):
 
 def add_up(reply):
     """Check a bill the way a clerk would: rows, items, tax, then total."""
-    b, scale = Bill(), _scale(reply) or 1
+    b, scale = Bill(), _scale(reply)
     sub, total = _money(reply.get("SUBTOTAL"), scale), _money(reply.get("TOTAL"), scale)
     amounts, rows = [], []
     for cells in reply["ITEM"]:
@@ -188,6 +194,7 @@ class Engine:
     def _second(self, i):
         if i not in self.again:
             self.again[i] = self._ask(self.pages[i], "read_again", self.kinds[i]) or {"ITEM": [], "TAX": []}
+        self.again[i]["SCALE"] = _scale(self.doc.get(self.kinds[i], {}))
         return self.again[i]
 
     def _rows(self, i):
@@ -259,7 +266,7 @@ class Engine:
                         continue
                     if key not in doc:
                         doc[key], source[key] = raw, i
-                    elif key not in ("CUT", "UNIT", "TENDER_NO", "WORDS"):
+                    elif key not in ("CUT", "TENDER_NO", "WORDS"):
                         t = _type(key)
                         if not same(normalise(doc[key], t), normalise(raw, t), t):
                             clash.add(key)
@@ -279,7 +286,7 @@ class Engine:
         if is_missing(raw):
             return None, None
         if vtype == "money":
-            return raw, _money(raw, _scale(reply) or 1)
+            return raw, _money(raw, _scale(reply))
         return raw, normalise(raw, vtype)
 
     def _first_read(self, name):
@@ -308,14 +315,20 @@ class Engine:
         else:
             f.absent = "blank or not readable on the page"
         if name in ("min_turnover", "avg_turnover") and f.value is not None:
-            self._plausible(f, self.doc[kind])
+            self._plausible(f, kind)
         return f
 
-    def _plausible(self, f, reply):
-        if _scale(reply) is None:
-            f.doubt("the unit of the figures is unclear")
-        elif f.value < SMALLEST_TURNOVER:
+    def _plausible(self, f, kind):
+        """Annual turnover of a few rupees means the page prints lakhs or crores."""
+        if f.value >= SMALLEST_TURNOVER:
+            return
+        texts = [t for i in self._where(kind) for _, t in self._rows(i)] if self.second_look else []
+        scale = unit_note(texts)
+        if scale is None:
             f.doubt("the turnover is too small, the page may print figures in lakhs")
+            return
+        self.doc[kind]["SCALE"] = scale
+        f.raw, f.value = self._raw(self.doc[kind], f.name)
 
     # close-up of single rows
 
@@ -330,7 +343,7 @@ class Engine:
             elif vtype == "date":
                 ok = value in {normalise(t, "date") for t in re.findall(r"\d{1,4}[-/. ]\w+[-/. ,]+\d{2,4}", text)}
             else:
-                scale = _scale(self.reads[i]) or 1
+                scale = _scale(self.doc.get(self.kinds[i], {}))
                 nums = {parse_amount(t) for t in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
                 ok = any(n is not None and (n == value or n * scale == value) for n in nums)
             if ok:
@@ -408,9 +421,6 @@ class Engine:
                 f.doubt("GST does not match the printed rate")
         if result.total is False:
             total.doubt("total before tax plus GST does not equal the grand total")
-        if _scale(reply) is None:
-            for f in (sub, gst, total):
-                f.doubt("the unit of the figures is unclear")
         self.bill_broken = result.failed
 
     def _rows_confirm(self, i, first, second):
@@ -442,7 +452,7 @@ class Engine:
             return
 
         def fits(reply, value):
-            scale = _scale(reply) or 1
+            scale = _scale(reply)
             years = [_money(reply.get(f"YEAR{n}"), scale) for n in (1, 2, 3)]
             return None if None in years else abs(sum(years) / 3 - value) <= max(1, 0.01 * scale)
 
@@ -460,9 +470,6 @@ class Engine:
             avg.support("arithmetic")
         elif first is False:
             avg.doubt("average does not match the three yearly figures")
-        if _scale(self.doc["certificate"]) not in (1, None) and self.second_look:
-            if _scale(self._second(avg.page)) != _scale(self.doc["certificate"]):
-                avg.doubt("the unit of the figures is unclear")
 
     def _prices(self, found):
         price, total = found["form_price"], found["grand_total"]
