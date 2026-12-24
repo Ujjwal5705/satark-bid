@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -218,6 +219,10 @@ def _inspect_text(page, image):
     return hidden, "\n".join(visible)
 
 
+def _last_object(data):
+    return max((m.start() for m in re.finditer(rb"\d\s+\d+\s+obj\b", data)), default=0)
+
+
 def load(source):
     """Accept a path or raw bytes of a PDF or image."""
     data = Path(source).read_bytes() if isinstance(source, (str, Path)) else bytes(source)
@@ -238,8 +243,9 @@ def load(source):
             raise BadFile("This file is not a readable PDF or image") from first
     if doc.needs_pass:
         raise BadFile("This PDF is protected by a password")
-    if damaged and b"%%EOF" not in data[-2048:]:
-        # MuPDF repairs a file that was cut off and draws the lost pages blank
+    if damaged and max(data.rfind(b"startxref"), data.rfind(b"%%EOF")) < _last_object(data):
+        # MuPDF repairs a file that was cut off and draws the lost pages blank. Portals may
+        # leave a web page or padding behind a complete file, so only objects count here.
         raise BadFile("This PDF is incomplete, please send it again")
     if doc.page_count == 0:
         raise BadFile("This file has no pages")

@@ -124,3 +124,32 @@ def test_a_file_that_was_cut_off_is_refused():
             load(data[:int(len(data) * part)])
     # a wrong offset alone loses nothing
     assert len(load(data.replace(b"startxref\n", b"startxref\n9"))) == 5
+
+
+def test_bytes_behind_a_complete_file_do_no_harm():
+    doc, _ = sheet()
+    data = doc.tobytes(garbage=3, deflate=True)
+    web = b"\r\n<!DOCTYPE html><html>" + b"<p>Tender documents, 2 objects</p>" * 120 + b"</html>"
+    for more in (web, bytes(5000)):
+        assert len(load(data + more)) == 1
+        with pytest.raises(BadFile):
+            load(data[:int(len(data) * 0.9)] + more)
+
+
+def test_a_long_update_that_was_cut_off_is_refused(tmp_path):
+    doc, _ = sheet()
+    path = tmp_path / "x.pdf"
+    doc.save(path)
+    size = path.stat().st_size
+    doc = pymupdf.open(path)
+    noise = Image.effect_noise((80, 80), 90)
+    buf = io.BytesIO()
+    noise.save(buf, "PNG")
+    doc[0].insert_image((60, 500, 160, 600), stream=buf.getvalue())
+    doc.saveIncr()
+    data = path.read_bytes()
+    assert len(load(data)) == len(load(data + bytes(5000))) == 1
+    # the old revision is complete, but the page would not show the update
+    for part in (0.6, 0.9):
+        with pytest.raises(BadFile):
+            load(data[:size + int((len(data) - size) * part)])
