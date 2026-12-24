@@ -26,6 +26,9 @@ BLUR_PENALTY = 0.10
 BLUR_LIMIT = 60
 THRESHOLD = 0.65
 SMALLEST_TURNOVER = 100_000
+# below this the page probably prints lakhs or crores
+SMALLEST = {"min_turnover": SMALLEST_TURNOVER, "avg_turnover": SMALLEST_TURNOVER, "subtotal": 10_000, "grand_total": 10_000,
+            "form_price": 10_000, "gst_amount": 500, "emd_required": 1_000, "emd_paid": 1_000}
 
 KEYS = {  # reply name for each field
     "tender_no": "TENDER_NO", "emd_required": "EMD", "min_turnover": "TURNOVER",
@@ -54,11 +57,16 @@ class Finding:
     value: object = None
     raw: str = None
     page: int = None
+    more: set = field(default_factory=set)  # other pages the value or its proof came from
     evidence: list = field(default_factory=list)
     problems: list = field(default_factory=list)
     absent: str = None
     blurred: bool = False
     box: tuple = None
+
+    @property
+    def pages(self):
+        return self.more | ({self.page} - {None})
 
     @property
     def score(self):
@@ -139,6 +147,17 @@ def _money(raw, scale=1):
     return int(value) if value == int(value) else round(value, 2)
 
 
+def _tax(cell, rate, sub, total, scale):
+    """24.000 has two readings. The rate or the total has to pick one."""
+    values = _either(cell, scale)
+    if len(values) > 1:
+        slack = max(1, 0.01 * scale)
+        values = [v for v in values if sub is not None and (
+            (rate is not None and abs(sub * rate / 100 - v) <= slack)
+            or (total is not None and abs(sub + v - total) <= slack))]
+    return values[0] if len(values) == 1 else None
+
+
 def add_up(reply):
     """Check a bill the way a clerk would: rows, items, tax, then total."""
     b, scale = Bill(), _scale(reply)
@@ -164,7 +183,7 @@ def add_up(reply):
     lines = []
     for name, *cells in reply["TAX"]:
         rate = next((normalise(c, "percent") for c in cells[:-1] if normalise(c, "percent")), None)
-        lines.append((name, rate, _money(cells[-1], scale) if cells else None))
+        lines.append((name, rate, _tax(cells[-1], rate, sub, total, scale) if cells else None))
     whole = [x for x in lines if x[0] in ("GST", "IGST")]
     split = [x for x in lines if x[0] in ("CGST", "SGST", "UTGST")]
     options = [(r, v) for _, r, v in whole]
@@ -256,6 +275,10 @@ class Engine:
             self._prices(found)
         if self.second_look:
             self._look_again(found)
+        if self.checks:
+            for name, least in SMALLEST.items():
+                if found[name].value is not None and found[name].value < least:
+                    found[name].doubt("the amount is too small, the page may print figures in lakhs")
         self._safety(found)
         return found
 
@@ -323,6 +346,8 @@ class Engine:
                 f.absent = f"no {label} page recognised, page {unknown[0]} is of an unknown type"
             return f
         f.page = self.source[kind].get(KEYS[name], spots[0])
+        proof = {"avg_turnover": ("YEAR1", "YEAR2", "YEAR3"), "form_price": ("WORDS",)}.get(name, ())
+        f.more = set(spots) if kind == "boq" else {self.source[kind][k] for k in proof if k in self.source[kind]}
         f.blurred = self.pages[f.page].sharpness < BLUR_LIMIT
         f.raw, f.value = self._raw(self.doc[kind], name)
         if KEYS[name] in self.clash[kind]:
@@ -364,7 +389,7 @@ class Engine:
             else:
                 scale = _scale(self.doc.get(self.kinds[i], {}))
                 nums = {v for t in FIGURE.findall(text) for v in readings(t)}
-                ok = any(value in (n, n * scale) for n in nums)
+                ok = any(value in (tidy(n), tidy(n * scale)) for n in nums)
             if ok:
                 hits.append(box)
         return hits
@@ -423,7 +448,7 @@ class Engine:
                         # so the row itself has to show the new figure.
                         old = f.value
                         good &= self._settle(f, value, raw, "two reads of this figure differ") and f.value != old
-                if good and (changed or self._rows_confirm(spots[0], reply, second)):
+                if good and self._rows_confirm(spots[0], reply, second, bool(changed)):
                     reply, result = second, retry
         sub, gst, total = (found[n] for n in names)
         if result.items and result.rows is not False:
@@ -443,20 +468,41 @@ class Engine:
                 f.doubt("GST does not match the printed rate")
         if result.total is False:
             total.doubt("total before tax plus GST does not equal the grand total")
-        self.bill_broken = result.failed
+        undone = total.value is not None and result.total is None
+        if undone:
+            total.doubt("the bill could not be added up")
+        self.bill_broken = result.failed or undone
 
-    def _rows_confirm(self, i, first, second):
-        """The totals agree but item cells differ. Check the differing cells."""
-        cells = [set(map(_quantity, (c for row in r["ITEM"] for c in row))) - {None} for r in (first, second)]
-        fresh = cells[1] - cells[0]
-        return bool(fresh) and len(fresh) <= 4 and all(self._seen(i, v, "money") for v in fresh)
+    def _rows_confirm(self, i, first, second, changed):
+        """Item cells that differ between the reads have to be seen in the row
+        of their amount, and the old figure must not stand there."""
+        old, new = ([[_quantity(c) for c in row] for row in r["ITEM"]] for r in (first, second))
+        gone, fresh = [r for r in old if r not in new], [r for r in new if r not in old]
+        if not gone and not fresh:
+            return changed
+        if len(gone) > len(fresh) or len(fresh) > 4 or self._unread(i):
+            return False
+        lines = [{tidy(v) for t in FIGURE.findall(text) for v in readings(t)} for _, text in self._rows(i)]
+        for n, row in enumerate(fresh):
+            was = set(gone[n] if n < len(gone) else ()) - set(row) - {None}
+            now = {tidy(v) for v in set(row) - {None}}
+            if not any(now <= line and not {tidy(v) for v in was} & line for line in lines):
+                return False
+        return True
 
     def _form(self, found):
         price = found["form_price"]
-        if price.page is None or price.value is None:
+        if price.page is None:
             return
         words = self.doc["bid_form"].get("WORDS")
         said = None if is_missing(words) else words_to_amount(words)
+        if price.value is None and len(readings(price.raw)) == 2 and said in readings(price.raw) \
+                and price.problems == [f"cannot interpret '{price.raw}'"]:
+            # 56.000 has two meanings and the words name one of them
+            price.value, price.problems = tidy(said), []
+            price.support("read")
+        if price.value is None:
+            return
         if said is not None and said == price.value:
             price.support("amount in words")
         elif said is not None:
@@ -467,6 +513,8 @@ class Engine:
                 price.support("amount in words")
             else:
                 price.doubt("amount in figures and amount in words differ")
+        elif not is_missing(words):
+            price.doubt("the amount in words could not be understood")
 
     def _certificate(self, found):
         avg = found["avg_turnover"]
@@ -479,7 +527,9 @@ class Engine:
             return None if None in years else abs(sum(years) / 3 - value) <= max(1, 0.01 * scale)
 
         first = fits(self.doc["certificate"], avg.value)
-        if first is False and self.second_look:
+        printed = [self.doc["certificate"].get(f"YEAR{n}") for n in (1, 2, 3)]
+        undone = first is None and any(not is_missing(y) and _money(y) is None for y in printed)
+        if (first is False or undone) and self.second_look:
             again = self._second(avg.page)
             raw, value = self._raw(again, "avg_turnover")
             if value is not None and fits(again, value) and value != avg.value:
@@ -492,15 +542,17 @@ class Engine:
             avg.support("arithmetic")
         elif first is False:
             avg.doubt("average does not match the three yearly figures")
+        elif undone:
+            avg.doubt("a yearly figure could not be read")
 
     def _prices(self, found):
         price, total = found["form_price"], found["grand_total"]
         if None in (price.value, total.value):
             return
         if price.value == total.value:
-            if total.page not in self.bad:
+            if not total.pages & set(self.bad):
                 price.support("other page")
-            if price.page not in self.bad:
+            if not price.pages & set(self.bad):
                 total.support("other page")
         else:
             price.doubt("bid form price differs from the BOQ total")
@@ -529,9 +581,13 @@ class Engine:
             why = f"page {i + 1} names a different bidder"
             if f.value:
                 f.doubt(why)
-            for g in found.values():
-                if g.page == i:
-                    g.doubt(why)
+            self._doubt_page(found, i, why)
+
+    @staticmethod
+    def _doubt_page(found, i, why):
+        for g in found.values():
+            if i in g.pages:
+                g.doubt(why)
 
     def _codes(self, i):
         """Tender number of page i in each read. Digits tell two tenders of one
@@ -645,6 +701,8 @@ class Engine:
     def _look_again(self, found):
         for name, f in found.items():
             vtype = FIELDS[name][1]
+            if name in ("emd_required", "emd_paid"):
+                self._one_dot(f)
             if f.page is None or f.problems or f.score >= self.threshold:
                 continue
             if name == "tender_no" and f.value is not None:
@@ -674,6 +732,17 @@ class Engine:
                 if seen:
                     f.support("close-up")
                     f.box = seen[0]
+
+    def _one_dot(self, f):
+        """50.000 has two meanings. A clean second read and the row can choose one."""
+        options = [tidy(v) for v in readings(f.raw)]
+        if f.value is not None or len(options) != 2 or f.problems != [f"cannot interpret '{f.raw}'"]:
+            return
+        raw, value = self._raw(self._second(f.page), f.name)
+        shown = [v for v in options if self._seen(f.page, v, "money")]
+        if value in options and shown == [value] and not self._unread(f.page):
+            f.value, f.raw, f.problems = value, raw, []
+            f.evidence = ["read", "close-up"]
 
     # hand changes, hidden text and planted instructions
 
@@ -749,7 +818,9 @@ def _shows_code(text, code):
 def _mentions(text, f):
     vtype = FIELDS[f.name][1]
     if vtype == "money":
-        return any(f.value in readings(t) for t in FIGURE.findall(text))
+        return any(f.value == tidy(v) for t in FIGURE.findall(text) for v in readings(t))
+    if vtype == "code":
+        return _shows_code(text, f.value)
     if vtype == "days":
         return str(f.value) in FIGURE.findall(text)
     return f.value in {normalise(t, "date") for t in re.findall(r"\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}", text)}
