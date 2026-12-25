@@ -1,0 +1,6 @@
+# What the demo page needs, for hosts that do not read pyproject.toml
+httpx>=0.27
+numpy>=1.26
+pillow>=10.0
+pymupdf>=1.24
+streamlit>=1.40
