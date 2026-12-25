@@ -1,0 +1,726 @@
+{"run": "cord-test", "model": "Patram1.5-7B", "headline": {"model": "Patram1.5-7B", "set": "cord", "split": "test", "threshold": 0.65, "pages_run": 99, "pages_expected": 99, "pages_lost": [], "pages_not_gradable": 1, "plain": {"answers": 351, "accepted": 341, "coverage": 0.9715, "silent_errors": 42, "silent_error_rate": 0.1232, "wrong_value": 12, "not_in_packet": 30, "contradicted": 0, "coverage_of_answerable": 0.9719, "sent_to_person": 0.0, "abstained_when_missing": 0.0323}, "satark": {"answers": 351, "accepted": 226, "coverage": 0.6439, "silent_errors": 3, "silent_error_rate": 0.0133, "wrong_value": 1, "not_in_packet": 2, "contradicted": 0, "coverage_of_answerable": 0.7, "sent_to_person": 0.3333, "abstained_when_missing": 0.0323}, "satark_coverage_95": [0.5858, 0.6989], "plain_silent_error_rate_95": [0.0914, 0.1596], "satark_silent_error_rate_95": [0.0, 0.0294], "satark_pages": {"packets": 99, "with_silent_error": 3, "upper_bound_95": 0.086}, "plain_pages": {"packets": 99, "with_silent_error": 39, "upper_bound_95": 0.4972}, "by_field": {"plain": {"total.total_price": {"answers": 95, "accepted": 95, "coverage": 1.0, "silent_errors": 4, "silent_error_rate": 0.0421, "wrong_value": 4, "not_in_packet": 0, "contradicted": 0, "coverage_of_answerable": 1.0, "sent_to_person": 0.0, "abstained_when_missing": null}, "sub_total.subtotal_price": {"answers": 95, "accepted": 94, "coverage": 0.9895, "silent_errors": 30, "silent_error_rate": 0.3191, "wrong_value": 0, "not_in_packet": 30, "contradicted": 0, "coverage_of_answerable": 1.0, "sent_to_person": 0.0, "abstained_when_missing": 0.0323}, "sub_total.tax_price": {"answers": 40, "accepted": 40, "coverage": 1.0, "silent_errors": 4, "silent_error_rate": 0.1, "wrong_value": 4, "not_in_packet": 0, "contradicted": 0, "coverage_of_answerable": 1.0, "sent_to_person": 0.0, "abstained_when_missing": null}, "total.cashprice": {"answers": 65, "accepted": 59, "coverage": 0.9077, "silent_errors": 4, "silent_error_rate": 0.0678, "wrong_value": 4, "not_in_packet": 0, "contradicted": 0, "coverage_of_answerable": 0.9077, "sent_to_person": 0.0, "abstained_when_missing": null}, "total.changeprice": {"answers": 56, "accepted": 53, "coverage": 0.9464, "silent_errors": 0, "silent_error_rate": 0.0, "wrong_value": 0, "not_in_packet": 0, "contradicted": 0, "coverage_of_answerable": 0.9464, "sent_to_person": 0.0, "abstained_when_missing": null}}, "satark": {"total.total_price": {"answers": 95, "accepted": 76, "coverage": 0.8, "silent_errors": 0, "silent_error_rate": 0.0, "wrong_value": 0, "not_in_packet": 0, "contradicted": 0, "coverage_of_answerable": 0.8, "sent_to_person": 0.2, "abstained_when_missing": null}, "sub_total.subtotal_price": {"answers": 95, "accepted": 38, "coverage": 0.4, "silent_errors": 2, "silent_error_rate": 0.0526, "wrong_value": 0, "not_in_packet": 2, "contradicted": 0, "coverage_of_answerable": 0.5625, "sent_to_person": 0.5895, "abstained_when_missing": 0.0323}, "sub_total.tax_price": {"answers": 40, "accepted": 28, "coverage": 0.7, "silent_errors": 1, "silent_error_rate": 0.0357, "wrong_value": 1, "not_in_packet": 0, "contradicted": 0, "coverage_of_answerable": 0.7, "sent_to_person": 0.3, "abstained_when_missing": null}, "total.cashprice": {"answers": 65, "accepted": 44, "coverage": 0.6769, "silent_errors": 0, "silent_error_rate": 0.0, "wrong_value": 0, "not_in_packet": 0, "contradicted": 0, "coverage_of_answerable": 0.6769, "sent_to_person": 0.2615, "abstained_when_missing": null}, "total.changeprice": {"answers": 56, "accepted": 40, "coverage": 0.7143, "silent_errors": 0, "silent_error_rate": 0.0, "wrong_value": 0, "not_in_packet": 0, "contradicted": 0, "coverage_of_answerable": 0.7143, "sent_to_person": 0.2321, "abstained_when_missing": null}}}, "accepted_without_annotation": 4, "plain_accepted_without_annotation": 30, "plain_unparsed_replies": 0, "letters_differ": {"plain": [], "satark": []}, "trade_off": [{"threshold": 0.3, "coverage": 0.6838, "silent_error_rate": 0.0125, "silent_errors": 3}, {"threshold": 0.4, "coverage": 0.6838, "silent_error_rate": 0.0125, "silent_errors": 3}, {"threshold": 0.6, "coverage": 0.6838, "silent_error_rate": 0.0125, "silent_errors": 3}, {"threshold": 0.7, "coverage": 0.6439, "silent_error_rate": 0.0133, "silent_errors": 3}, {"threshold": 0.75, "coverage": 0.5726, "silent_error_rate": 0.0149, "silent_errors": 3}, {"threshold": 0.85, "coverage": 0.5726, "silent_error_rate": 0.0149, "silent_errors": 3}, {"threshold": 0.9, "coverage": 0.5726, "silent_error_rate": 0.0149, "silent_errors": 3}, {"threshold": 1.0, "coverage": 0.4872, "silent_error_rate": 0.0058, "silent_errors": 1}], "single answers": "3c496053a20df532502fd02be1a0e796d55617c6b7f883249f9f02a901691fe8"}}
+{"id": "005f9a65625a3dfb3df86736cd798e8fe4d63fdaa5a6bd1068693cff9a9a9e76", "text": "1 Viet Milk Coffee\n\n25.000", "seconds": 1.56, "truncated": false}
+{"id": "010d8ae584bb7f42a0c214c77c8d54386cfaf56d0ad89735c5d579d34dc10a3d", "text": "UNCLEAR", "seconds": 1.27, "truncated": false}
+{"id": "0126c62b2f401f184a00501179e9a74e803ba99d0b3607a5f8a73e9ac25f4c57", "text": "1 | 113,886\n2 | 85,500\n3 | 18,126\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 4.52, "truncated": false}
+{"id": "018c3f0ad36a8b4bd09e0195320535e8e93db5412b53ec9c3f6dba1c1a23dfc4", "text": "* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *", "seconds": 4.76, "truncated": true}
+{"id": "01c0d553a00237412015f380948d83ffcc4832a7c73031858dfaec6f2f952250", "text": "1 GURAME FILLET M 163,000", "seconds": 1.67, "truncated": false}
+{"id": "020f4cf78f81eb0e5f11d5096e820ad7788f2c8b211ffd1336923d759ff9fffc", "text": "UNCLEAR", "seconds": 4.73, "truncated": false}
+{"id": "028a33062ccba72e1ccd266d1853dd4e722bf51a2cea7bf0b8695a82ee1b04a5", "text": "UNCLEAR", "seconds": 0.97, "truncated": false}
+{"id": "02d1590191a31b8be32744d97cf1f29c8184c5d5d5fe8afbd28dd4cf11642b8f", "text": "1 | 40,000\n2 | 36,364\n3 | 3,636\n4 | 50,000\n5 | 10,000", "seconds": 11.66, "truncated": false}
+{"id": "02e2653fc7f4254d4a10daf5e1f7514b142c469b2fdb37954b022ccaf82d407d", "text": "Total 40 500", "seconds": 2.16, "truncated": false}
+{"id": "0378d1e9d63382acc18c4b025b1b89da11f1a8d96939f128ba86c0e3d83bb8cb", "text": "UNCLEAR", "seconds": 1.25, "truncated": false}
+{"id": "0488fcca6a009aaf4898f7cbbb8a224287e08440f860b7f1b4b8e2522c3629d2", "text": "UNCLEAR", "seconds": 1.18, "truncated": false}
+{"id": "04f5ae43243eb26f7a0e3a22332960f563752339c6a99fdd4cfbc457e2c9be70", "text": "1 | NOT FOUND\n2 | 11,000\n3 | NOT FOUND\n4 | 11,000\n5 | 11,000", "seconds": 5.94, "truncated": false}
+{"id": "0628039b20aff1aff74c6cba9c579b6d4439289a106d876778c0616f59a34bec", "text": "UNCLEAR", "seconds": 2.02, "truncated": false}
+{"id": "0749635377e4dc4a9502f946293cf8176dd3b155bd2d58386716247bbb41c525", "text": "1 | 42,000\n2 | 20,000\n3 | 22,000\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 4.91, "truncated": false}
+{"id": "074e117a68e5d41171c9ef5745afeaedc54c07784070ac38f128b43b00b639c7", "text": "1 | 14000\n2 | 36000\n3 | 50000\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 4.66, "truncated": false}
+{"id": "07b5178266898732ddb0e1c0e197ca5f98327127bbda3621a091770fb4e5ec0b", "text": "UNCLEAR", "seconds": 1.52, "truncated": false}
+{"id": "07dcc1364d86dc0707605f5e39784b2ed0d9756755a4df51e37a4701d0846e16", "text": "27", "seconds": 1.24, "truncated": false}
+{"id": "084899e18afeaa1bddbc97b7de114b8791b7b5039fc0775b41550656f2e2f157", "text": "UNCLEAR", "seconds": 3.46, "truncated": false}
+{"id": "086a4b4f25df9e341bce6a84db787e1316bef082c1b94254b0990c299d224f1d", "text": "UNCLEAR", "seconds": 1.19, "truncated": false}
+{"id": "087232bc964dbf6e70cc3b6feb8e295e3ed2ae4f66b30571639f67b7ccc61861", "text": "KEMBALI\n\n700\n\nUNCLEAR", "seconds": 3.85, "truncated": false}
+{"id": "08f4ce788f70aee18c9a9c87a670e0e34c12f51fc075fd4266a1c17cc1fdb1f5", "text": "UNCLEAR", "seconds": 1.71, "truncated": false}
+{"id": "092f6b72bfe08d5062a4fc9e994987cefb8986def30e4548edb6490a6357eb4f", "text": "1 | 17,000\n2 | 17,000\n3 | NOT FOUND\n4 | 22,000\n5 | 5,000", "seconds": 4.25, "truncated": false}
+{"id": "098a87cd6bd9f984d7a7b0d01a24cf227ed57e9b9e9eb9bc7361618b397500d0", "text": "UNCLEAR", "seconds": 1.46, "truncated": false}
+{"id": "09f37b9da527b9453a20815efe5aae1e2852e766da36c2bbbf904e02f587d9e5", "text": "UNCLEAR", "seconds": 3.35, "truncated": false}
+{"id": "0a4e6154a05fb140e2f022dd25e149580711dc1cd0a93bfde752a51f4061bc29", "text": "UNCLEAR", "seconds": 1.22, "truncated": false}
+{"id": "0a6c9db483a64102a508a215186f0c7e00f4f06934bb058cf4afe97bd5b0066d", "text": "UNCLEAR", "seconds": 4.99, "truncated": false}
+{"id": "0b7894e835d910cee6dc153aa64d7abb2f24e67dc3819acdb088da6361aaa98a", "text": "UNCLEAR", "seconds": 1.71, "truncated": false}
+{"id": "0c8a85507149b6ae38168174f308b9bb31c9f3d9b2db2213db7f659065760e27", "text": "1 Mushroom Soup 35,000\n1 Chamomile 25,000", "seconds": 2.61, "truncated": false}
+{"id": "0c9e4955225c9f14912b122ba6605d2204db98da178e6f0b101b0f5cf532b5a2", "text": "UNCLEAR", "seconds": 0.85, "truncated": false}
+{"id": "0ca0fcb6ec267c155314a3f130930f757a1bcb5f3e78174269b1e939b4134209", "text": "UNCLEAR", "seconds": 1.2, "truncated": false}
+{"id": "0d64f9f9144085ce3f3a0f9fdb30dd56c5e5c9d66323cb4a9676fe6325026888", "text": "UNCLEAR", "seconds": 2.29, "truncated": false}
+{"id": "0de98fc82e8ea837a29fc3dcb58f5e11b9f38c16bb051e17554b6df7ada82204", "text": "UNCLEAR", "seconds": 3.87, "truncated": false}
+{"id": "0eaad2ab3ecab3a566801df9d75fd8ff76da5c8daee6b64e02cb04dc67b2dfb2", "text": "UNCLEAR", "seconds": 1.9, "truncated": false}
+{"id": "0f00a2532d1c98451f9fd43c8e8cd1e32eb711f072fbd1312df4fe40016f6826", "text": "UNCLEAR", "seconds": 1.28, "truncated": false}
+{"id": "10327e2f07657c145df13825e6f8979b09127c46998dec1e1e726638cb95fbc4", "text": "1 | 62,000\n2 | 56,181\n3 | 5,618\n4 | 201\n5 | NOT FOUND", "seconds": 4.92, "truncated": false}
+{"id": "104743d90e9257d8945daf2ce986310e12db77df29882a4ff5724bdc41b846e5", "text": "1 Iced Tea\n\n20,000", "seconds": 2.05, "truncated": false}
+{"id": "10a4128da7de54e4888a614831cf0b9f262290f975661c8a30d3a2ce8abfd298", "text": "TOTAL\n\n55.000\n\nCASH\n\n55.000", "seconds": 1.67, "truncated": false}
+{"id": "10a4fe77e85db2d10a9bc5e5f4d6b6978321ed6eb170c73cb32e3c0864d15cc1", "text": "1 | 282,000\n2 | 256,363\n3 | 25,637\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 3.98, "truncated": false}
+{"id": "10a7eafbe394149ef650855c3271254d0b7c47e3406780bc67c1ed4805449cf5", "text": "1 | 30.000\n2 | 30.000\n3 | NOT FOUND\n4 | 30.000\n5 | 0", "seconds": 3.96, "truncated": false}
+{"id": "10b5027cbccb2ee14bd8a0bd653b4aefd0e0bf19093c487f9929a781dac8caec", "text": "1 | NOT FOUND\n2 | 50,000\n3 | 1,500\n4 | 15,000\n5 | 16,500", "seconds": 4.5, "truncated": false}
+{"id": "10d6b1b9bda838f6e2c4af8081766132a331ea48491dc6e4fcf35fe75c1e945b", "text": "UNCLEAR", "seconds": 0.98, "truncated": false}
+{"id": "114dec9dfff51462a40f1e0bc5c8d12f201fa2fdbeaf28b6c2f59c338ef1778a", "text": "NASI PUTIH *6000", "seconds": 3.65, "truncated": false}
+{"id": "11af677fb23f0bbcf61bb82edf2720efbfc2f29c59b8e7dbbfc9482eb9ac1abb", "text": "UNCLEAR", "seconds": 1.24, "truncated": false}
+{"id": "11c25de5f6892b87e41d566d8d1246fcaa223370bc3da40d75a6ce1c42bea3df", "text": "UNCLEAR", "seconds": 1.15, "truncated": false}
+{"id": "125b64b7838a6de4de987f52e3b175e3b670c665fb6968f353dac1de92921abd", "text": "1 | 24,500\n2 | 24,500\n3 | NOT FOUND\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 5.24, "truncated": false}
+{"id": "1270bb0d307cf377edb7a2f5e26a0f4b383279f7e4080083febfba9e08ea6efd", "text": "OTHERS 70,000", "seconds": 1.27, "truncated": false}
+{"id": "12976c6e4de378f541d5009a17aa284bd456f7fa5abfff6c48778abdb4f42593", "text": "DU 1,565,938", "seconds": 1.6, "truncated": false}
+{"id": "12e92668c334f73213a2afcc4dec0e59a6a34b3ba1e21d013bb9db0082dcfa62", "text": "UNCLEAR", "seconds": 1.24, "truncated": false}
+{"id": "130ce5744bcf4be9466a70d022ab18e23bfbdf63b0e0709fc876c68321e7ae0d", "text": "UNCLEAR", "seconds": 1.24, "truncated": false}
+{"id": "13739ce87aaba3607a30d1805ed5382ab8d9e72da779beb524c6d85b876c2843", "text": "UNCLEAR", "seconds": 0.87, "truncated": false}
+{"id": "137dc99c02297577e39129d8957861976933930614c99d4e22a28ecf162aafd7", "text": "UNCLEAR", "seconds": 0.91, "truncated": false}
+{"id": "138d913d92298e057a92599cc4c0ed4ada79c3c1a62d241ba28474c6231e9a14", "text": "UNCLEAR", "seconds": 1.78, "truncated": false}
+{"id": "13b7423ed95a4f4331ffa62b29761ac3ad972c27081265ce9ead9331b7ccadb1", "text": "Sub Total 119,000", "seconds": 1.72, "truncated": false}
+{"id": "13c226a5a649e7ab81a3c0bc84b2dde95b2cc6673940e8a2415274f8123f1e08", "text": "UNCLEAR", "seconds": 1.34, "truncated": false}
+{"id": "1421193deaf321699b059c98968f264dade6ce5905632a6409b4a6f51dcfafe5", "text": "TOTAL\nTUNAI\n75,000", "seconds": 1.87, "truncated": false}
+{"id": "153f5aa28a297f22394c837e3b1470c8d18d7aa8ecf91264298264a8828c4ed2", "text": "UNCLEAR", "seconds": 1.94, "truncated": false}
+{"id": "15570c8d12f0c45b37974007f7d821a9bc19d9b43a1250c80119ae46f82601c9", "text": "UNCLEAR", "seconds": 1.66, "truncated": false}
+{"id": "1710ef2ceec56f8e282e45ebb93882a7c62c285c804fd447371e054c2e8b368d", "text": "UNCLEAR", "seconds": 1.45, "truncated": false}
+{"id": "1775e2292184f6fe51a08a4ad1017b8e5f2e8ac6d1eea48666505b4e644dd71b", "text": "Kembalian\n\nRp. 0", "seconds": 1.35, "truncated": false}
+{"id": "178e76bc5cbf94043b65433e341499ec082573c403510c7d27f8d64e300313f6", "text": "2 UDANG RE 216,000 432,000", "seconds": 5.02, "truncated": false}
+{"id": "17a2f86d05dd6fc7e15ed53c8c581113024c5bb2f81bd0459048e4b8dc2ee5ff", "text": "UNCLEAR", "seconds": 1.56, "truncated": false}
+{"id": "1828535cc645ab198a165a045042c3d9a53d1ecbc72ca7e867662bca5dab7e5f", "text": "BASO TAHU\n\n1 43,181\n\n43,181\n\nES JERUK\n\n1 13,000\n\n13,000\n\n<img alt=\"Red circular stamp with a stylized design, possibly a logo or seal.\"/>A red circular stamp with a stylized, possibly floral or geometric, design inside. It is located to the right of the 'ES JERUK' line.\n\nTOTAL\n\n56,181\n\n<img alt=\"Red triangular stamp with a stylized design, possibly a logo or seal.\"/>A red triangular stamp with a stylized, possibly floral", "seconds": 4.36, "truncated": true}
+{"id": "186ea080ce7851869a97730e88fbd6ff1fac02d80781209dc90bad7ad749201a", "text": "UNCLEAR", "seconds": 2.69, "truncated": false}
+{"id": "18b26f6d6ecceefc5b11858c53fadeb0be707d27c2a4cee37fbf3a1ab58d9e1d", "text": "1 HOT TUNA 67,000", "seconds": 1.84, "truncated": false}
+{"id": "18dff91fa63679395e1f95d09f599ba8c17ba6e011400255906e108dc9284afb", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 30,024\n4 | 278,000\n5 | 330,264", "seconds": 5.89, "truncated": false}
+{"id": "190bb7334839d23f212a5aa539d0bf1b916348efc7d09cdf011584e55b794d0e", "text": "UNCLEAR", "seconds": 1.16, "truncated": false}
+{"id": "19582309e4199c3aa599c028e7fee5dcb5e186eed3940525a9da02fb8ace1d3a", "text": "UNCLEAR", "seconds": 1.28, "truncated": false}
+{"id": "198f1b429a6c69a61fe91270bc308f66536d79e8bff2172e7c7d3a5dafdaee3e", "text": "Deliverance", "seconds": 1.23, "truncated": false}
+{"id": "19b799ed3699882a36f215168ae6be886c24d554bcea35222994d4376346790a", "text": "UNCLEAR", "seconds": 0.98, "truncated": false}
+{"id": "1adff9ff60c8d6c158dc43a33748b0dd59fe36cc0befd682619fbc20295874ff", "text": "1 AYM GR JUN NJAN 108,000", "seconds": 8.82, "truncated": false}
+{"id": "1ae6028ac113dcdcc0452a3363261c33448b291c040e8cfc0179c065df6f5b45", "text": "UNCLEAR", "seconds": 1.95, "truncated": false}
+{"id": "1afa7eb69537e35809378a5d3b5c075d13fc51e870f8e40b198941989a4e2c59", "text": "UNCLEAR", "seconds": 2.71, "truncated": false}
+{"id": "1b60772c150e825103464fcb4b5f89187d70d0adac4d666f143f6784ead40902", "text": "UNCLEAR", "seconds": 1.5, "truncated": false}
+{"id": "1b8a3cc8b04de1461c23b12a9d684022a190045541fedd075224fb64497030dc", "text": "UNCLEAR", "seconds": 1.93, "truncated": false}
+{"id": "1c409d582cb183b8241ee4627c7ae7cbc0976795376cfe42bb915f45e8b548e6", "text": "UNCLEAR", "seconds": 1.56, "truncated": false}
+{"id": "1c614d505dc6694c83a14f5832a3cd531c80ef04fa887455e900e18e70f31012", "text": "Fu Yung Hai", "seconds": 1.34, "truncated": false}
+{"id": "1cd7e129b44737d7a9dccb1e5c743787386cdb8b8d9449f6610d56bb3ec7f577", "text": "UNCLEAR", "seconds": 1.85, "truncated": false}
+{"id": "1d1bac9dafe87447b3623478f546579aef4b203d03afeedd34d218b84b438b78", "text": "UNCLEAR", "seconds": 1.18, "truncated": false}
+{"id": "1d6b8870237a163120d19bf8ba70e548d547e683302e4ef592693776ed326f1c", "text": "UNCLEAR", "seconds": 0.98, "truncated": false}
+{"id": "1d6d8fb5c10ebb4b86d0aa53ea0a33352ddbcea48d4ed42e65d4ee3144d9b31c", "text": "1 | NOT FOUND\n2 | 2.000\n3 | 2.091\n4 | 20.909\n5 | 23.000", "seconds": 6.61, "truncated": false}
+{"id": "1d73c78c06a1460809cf1256c70637f2000c421adae778791056850da6a5df3f", "text": "1 | 28,400\n2 | 200,000\n3 | NOT FOUND\n4 | 194,000\n5 | 174,600", "seconds": 6.82, "truncated": false}
+{"id": "1d7b394d54a866f57fe0c63943ed5c40c907041fdf6fe1f6f5183a5edd5bece0", "text": "1 | NOT FOUND\n2 | 29,500\n3 | 2,681\n4 | 26,818\n5 | 29,500", "seconds": 18.32, "truncated": false}
+{"id": "1d996669b315fd06b1c7c6dff054616920733a595b3e2fed2859c9c58922e908", "text": "UNCLEAR", "seconds": 1.38, "truncated": false}
+{"id": "1e9ef36a71c0f095fab23be1edb32c1b25e95654da6a00e7fd1cc964858c1c6f", "text": "1 GRILLED BABY POTATO (R 50,500", "seconds": 2.0, "truncated": false}
+{"id": "1fd9c1ae211c921fea378432226426f75e68661ed58cf89d83b44672d31aac30", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 45,455\n5 | 50,000", "seconds": 9.16, "truncated": false}
+{"id": "202ce1c2f13fece729e57eca5346e46a7fee3ccdb28e038112ab56bc3c542961", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 54,000\n5 | 54,000", "seconds": 5.57, "truncated": false}
+{"id": "2054d9153f063fb66669cf0389e32f0a5245c2fc0ac0e81c9d1b81a965f5afc7", "text": "UNCLEAR", "seconds": 0.94, "truncated": false}
+{"id": "20580e46f999f22e01dd79f70a90ebf41b588f02162e076893cefff50877fd92", "text": "1 | 680,500\n2 | 618,490\n3 | 61,849\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 12.83, "truncated": false}
+{"id": "2067b6e8ae6c24ab02735e826ca7c135d4c2bc661f1b1d7273ffb1a018129461", "text": "1 | 0\n2 | 30.000\n3 | NOT FOUND\n4 | NOT FOUND\n5 | 30.000", "seconds": 5.31, "truncated": false}
+{"id": "2079ea896f04e5267760589fc8f188379a9432acad5e965b0063daaf8bb9ae6a", "text": "UNCLEAR", "seconds": 1.81, "truncated": false}
+{"id": "209f7cb4ef61e32644f953eab94f0c043a29ca2e67ba64dafd549ac2362ca3db", "text": "1 | 63,000.00\n2 | 63,000.00\n3 | NOT FOUND\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 8.8, "truncated": false}
+{"id": "20d0ad7ce396bb896573ecdd88834739101169fb0494e4ae84f1b114e42e533e", "text": "UNCLEAR", "seconds": 1.21, "truncated": false}
+{"id": "20db8e9637af443cca0b031b51075d09b814b25ccf25b62ad2825940e02fce6a", "text": "UNCLEAR", "seconds": 1.48, "truncated": false}
+{"id": "2110d4dbc6785247f41973cc58a54d876bcef32a8dd783f0d156383a5c2a4d5a", "text": "1 HOT TUNA 67,000", "seconds": 1.91, "truncated": false}
+{"id": "216e1c4c662370cfa69ccd6a0936f01656fb17a4bbbcebd1a090d79015397861", "text": "1\n1\n0\n0\nPAKET SLICES\nFL Cake - Belgium\nChoco SLC", "seconds": 2.37, "truncated": false}
+{"id": "21b379376c451b43a27ed5694acc2e715669f41b267d9794d965b88127c1e923", "text": "1 | 10,000\n2 | 50,000\n3 | NOT FOUND\n4 | 40,000\n5 | 40,000", "seconds": 19.81, "truncated": false}
+{"id": "229286925501058f28786a9c2f6bf6c257233ec21947b25e2f3a2d2852c8abb5", "text": "UNCLEAR", "seconds": 1.12, "truncated": false}
+{"id": "22a0efb70fed80f5f97cd508193113a3c7ff1b7ba01746ea41f0b646943d1cae", "text": "UNCLEAR", "seconds": 1.34, "truncated": false}
+{"id": "22f45e89082b114580bcfc49e136d56d9f006a1d764a94c5f62286129ea6eed0", "text": "1 | 10,260\n2 | NOT FOUND\n3 | 18,126\n4 | 85,500\n5 | 113,886", "seconds": 13.55, "truncated": false}
+{"id": "231c0dd4c6924c320b72bbeddd1b5ec597ce9256b257be1dbb2c8f73c32bb702", "text": "UNCLEAR", "seconds": 5.78, "truncated": false}
+{"id": "23270ece6764e3ecab0d5b4395150f9ecfc4a05469d9146bdcbf15bc801bdae5", "text": "UNCLEAR", "seconds": 0.9, "truncated": false}
+{"id": "239c8a57dbed6aea26b3af44cab8fcb5d165f7b681dcb93bfe02dfcc78c15065", "text": "Sub Total\n\n36000", "seconds": 7.28, "truncated": false}
+{"id": "24aca6349f6dafa9d061ba751b3bb53496f733ba2f50047b0323a4e9b93ad404", "text": "UNCLEAR", "seconds": 1.54, "truncated": false}
+{"id": "24b2b9d30262fa26ddbcc874374b0b9ee938d995e41616aecc379ba6bac5438a", "text": "UNCLEAR", "seconds": 1.45, "truncated": false}
+{"id": "2562b2788fb58d42b1e2a4fd3d52b0a067630d5be7584b733572f673bbc4c62d", "text": "3\n\n3.000\n\nSATEATI&GO\n\n9.000", "seconds": 2.69, "truncated": false}
+{"id": "256315be6bd38847cd7a6298346edc3e8f050e7e7e6f8e66a67ab09d1c558256", "text": "Tunai\n\n200200", "seconds": 3.12, "truncated": false}
+{"id": "258941815d69810870956b03138868f49ba2b63b314655a6781d4d08928fa5c0", "text": "1 | 18,500\n2 | 50,000\n3 | 2,864\n4 | 28,636\n5 | 31,500", "seconds": 6.19, "truncated": false}
+{"id": "261ba4a103cba6d7781715f71bc416e3f65e77d94cb736c758687ab29d847321", "text": "1 | Rp12.000\n2 | Rp50.000\n3 | NOT FOUND\n4 | NOT FOUND\n5 | Rp38.000", "seconds": 17.21, "truncated": false}
+{"id": "26c666a46272e9a8f03e799ae3152a43f5a7103fef85f905ddc6143824d3ca8f", "text": "1 | Rp165000.00\n2 | Rp165000.00\n3 | Rp15000.00\n4 | Rp200000.00\n5 | Rp35000.00", "seconds": 4.03, "truncated": false}
+{"id": "26ceac1258fd2cbd464bc175f125d5c53683d7356671cd834de7e04b91b8a12c", "text": "UNCLEAR", "seconds": 1.17, "truncated": false}
+{"id": "2740200ebec10612bf66d78f785b951dc12f17e34c87e48126758dadd0f5f85e", "text": "UNCLEAR", "seconds": 0.91, "truncated": false}
+{"id": "278dc5c161f2dfe2ee791d1befcf002766d846fe3ac11c5e956b0fa00eb3555f", "text": "1 | 377,859\n2 | 325,600\n3 | 34,351\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 6.99, "truncated": false}
+{"id": "27a2ebc050b7f2e71f1aaea777bacfdeddc561140c53867c96a27aba7a571d84", "text": "1 | 48.000\n2 | 48.000\n3 | NOT FOUND\n4 | 50.000\n5 | 2.000", "seconds": 14.01, "truncated": false}
+{"id": "27d3820b1eb0a1fae18f2f4fd774780e5aa1a9af3db056cb589f6b131507c6ac", "text": "{\"answer\": \"<illegible_partial>Debet Card 118.000</illegible_partial>\"}", "seconds": 2.28, "truncated": false}
+{"id": "27dc07353d3f1f74c8f57d26c6ee2bbc965ebc74c78fcde90cce7fffe079f197", "text": "1. NOT FOUND\n2. NOT FOUND\n3. NOT FOUND\n4. 63,000.00\n5. 63,000.00", "seconds": 11.9, "truncated": false}
+{"id": "282c14a093cf4f3921bbffc898f092630e2bfd8cf040cbaed2556488fd5b199e", "text": "1. Change given back | 34.000\n2. Cash received from the customer | 50.000\n3. Tax amount | NOT FOUND\n4. Subtotal | NOT FOUND\n5. Total amount to pay | 16.000", "seconds": 31.31, "truncated": false}
+{"id": "28b66d3ae01a7daac6de3b92c2a403e7929207928fa5ef6da1343bc1738fb007", "text": "1 | 334,000\n2 | 303,646\n3 | 30,365\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 34.89, "truncated": false}
+{"id": "28e488baf7b3a9e66023438d336202d2b12cb773efa2aa5f819e6b33d02f7df2", "text": "UNCLEAR", "seconds": 0.91, "truncated": false}
+{"id": "293e9cc36db903a73453007bbb7de2d2a0730a461bf5d3bb4cd6adcf1f77225e", "text": "UNCLEAR", "seconds": 1.75, "truncated": false}
+{"id": "29a70f06975d2349b8de67fd59196695b19904fe5b0a6914a5828b1243841685", "text": "1 | 22.000\n2 | 22.000\n3 | NOT FOUND\n4 | 22.000\n5 | 22.000", "seconds": 4.18, "truncated": false}
+{"id": "2b27566d1d8807e891c5a4f8bc13b6a7d04f58f83a71ae558ce4bad2a8757090", "text": "UNCLEAR", "seconds": 0.88, "truncated": false}
+{"id": "2b34fdb0c8b13de7c96ae0fe9bde2b78c8b2c07b82274774c991346d8a3c65bb", "text": "1 Fish n Chips\n\n65,000", "seconds": 2.23, "truncated": false}
+{"id": "2b36211046900b03ca4250058970690537b1477ac8ab3730b58c941455cab100", "text": "1. BIHUN GORENG JJ 116,000", "seconds": 1.89, "truncated": false}
+{"id": "2b3f2894160613eb19f9b426dc05321ee97087478ea09d32fb40f5af72e86b07", "text": "Propolis Cair 1\n\n156000\n\n156000", "seconds": 2.36, "truncated": false}
+{"id": "2bb99ea129d18002fa477171b1b8000d38bd59be07551770e2379a70beb7b511", "text": "UNCLEAR", "seconds": 1.75, "truncated": false}
+{"id": "2bc21f809f5727397a82474ba7747f5a48317d9402b7026991476bff407393fd", "text": "1 | 63.000\n2 | 63.000\n3 | NOT FOUND\n4 | 70.000\n5 | 7.000", "seconds": 5.54, "truncated": false}
+{"id": "2c22e6c425f9f611ab69c9f31fde7b96076d26096bdd22fafb49104cf287f503", "text": "UNCLEAR", "seconds": 1.24, "truncated": false}
+{"id": "2d0a16b1e3180961b49a378f1513d477ee71636f09f623fe1b917ba069a1b780", "text": "UNCLEAR", "seconds": 1.52, "truncated": false}
+{"id": "2d44c180610df769737b82dbff40c60b9bd669a345f33c23eebf6f31456226fa", "text": "UNCLEAR", "seconds": 2.35, "truncated": false}
+{"id": "2d95a774a38929d243353f8c585778b74d6e2e22edc51867b071993cd16a36df", "text": "UNCLEAR", "seconds": 1.23, "truncated": false}
+{"id": "2dcbb13871b3b87a9498b7eb9d805ef50adbab7ffef5752ecf9a34d6fe0a5ff6", "text": "Cash Rp 138.000", "seconds": 1.42, "truncated": false}
+{"id": "2e0a5f48845f9b560a51b32ee3c61fad4c3c8313adff422f63c96fde47d4a00d", "text": "CASH\nKemballian\n\n25.000\n0", "seconds": 2.16, "truncated": false}
+{"id": "2e2772a90d4b2855a3ba303365b5ba8b6a6b2db8ee27f1221c2d5ac86f7876d9", "text": "UNCLEAR", "seconds": 3.54, "truncated": false}
+{"id": "2e7f499f2497bb5ca09ab6e9242b7753e534ff110895054da6edd60fc9e6b021", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 3,650\n4 | 36,500\n5 | 40,150", "seconds": 5.06, "truncated": false}
+{"id": "2fbe945712f91865041d2cd431f137b7ba9e8c8a0306411bfe42cac63c20e091", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 8,330\n4 | 119,000\n5 | 140,063", "seconds": 5.47, "truncated": false}
+{"id": "302028a43c6cb5211ac9c773185abc3804469c511e9ea9ea3d8004c8295f6fe9", "text": "UNCLEAR", "seconds": 1.42, "truncated": false}
+{"id": "306e95461c6e3a2686dddc7b3a95ed45f7d1bd10301f8333bbe8334cc356f3a9", "text": "UNCLEAR", "seconds": 1.47, "truncated": false}
+{"id": "309f2fc2bb30d45ba01aa2e3c97b09b5757c98de2d948eb70fe2854bc9274d8f", "text": "UNCLEAR", "seconds": 1.54, "truncated": false}
+{"id": "30e35465d8b01242cf7a64694b7fd97013b44cca24f1b16bbf4a1af0cdea4bf6", "text": "UNCLEAR", "seconds": 2.14, "truncated": false}
+{"id": "3101c20a76c916984095a5e8cdb5a4213f636625a5f1f3de3be39e6ecec2c546", "text": "UNCLEAR", "seconds": 0.95, "truncated": false}
+{"id": "3120f641da516e715156f3d43249c19a005cf4637d9a9ea576302bff0d811c81", "text": "UNCLEAR", "seconds": 1.97, "truncated": false}
+{"id": "312f036fc26dfaa08e08f864921a07f5c38a64ef06d7fc2019312e4f0a5c025f", "text": "UNCLEAR", "seconds": 1.03, "truncated": false}
+{"id": "315b93e37ebd54a13a12d02e4b1c8f4ad88cfa0cd42f97cb4d8e46198014bbc9", "text": "1 | 23.000\n2 | 20.909\n3 | 2.091\n4 | 25.000\n5 | 2.000", "seconds": 4.77, "truncated": false}
+{"id": "31b59defdcbc7757eb4759912421da39a620a24b6218177c5539ac89a2e1da2f", "text": "Disc -100%(ITM06)\n\n-67,000", "seconds": 1.84, "truncated": false}
+{"id": "321e2850c4e64a58522d6039387557be7e8b4dd2a2053282c076b098e5e4acf4", "text": "UNCLEAR", "seconds": 1.48, "truncated": false}
+{"id": "32983b160ea15b1209825244e9607b2a28fab6b7ac2a13829bac1e4fd721cb45", "text": "Total Items 3", "seconds": 1.98, "truncated": false}
+{"id": "329d080487b17b2dceca229e13332f0be4eee10c1b0491687d54e5e9c714a9f5", "text": "UNCLEAR", "seconds": 1.96, "truncated": false}
+{"id": "32b6c428532298747a5725c6419496ea71c7668047caba693d76705ded727024", "text": "1 | 11,000\n2 | 11,000\n3 | NOT FOUND\n4 | 11,000\n5 | NOT FOUND", "seconds": 5.54, "truncated": false}
+{"id": "32d55912ef357ad5ce21340b456046564f91459330523eaf31ab1d71dd1f1236", "text": "1 | 174,600\n2 | 194,000\n3 | NOT FOUND\n4 | 200,000\n5 | 25,400", "seconds": 5.1, "truncated": false}
+{"id": "334b0f2834bf4dc6dab565ba28c45380a61fa6385bb379aa08b4fc1b33e1b3df", "text": "1 | 330,264\n2 | 278,000\n3 | 30,024\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 4.39, "truncated": false}
+{"id": "336dfabfd24fc40b638ee4d1b2cac05a9f9b5222b82134ab0adb99d7070d647d", "text": "Tendered", "seconds": 1.74, "truncated": false}
+{"id": "341d3842f4ef0f9a8ff8fc7f222c9ca8fe60a53c0c5765247d60546509244c87", "text": "1 | 2,500\n2 | 20,000\n3 | 1,591\n4 | 15,909\n5 | 17,500", "seconds": 6.96, "truncated": false}
+{"id": "34246707a609862a23088b8a243a1265dadad2bfe656df4400c19560c8ad3ccb", "text": "UNCLEAR", "seconds": 1.56, "truncated": false}
+{"id": "34385725ac5f53a804396bc47a219d6d24bc054998feb1422157bb336bafed34", "text": "UNCLEAR", "seconds": 1.86, "truncated": false}
+{"id": "345d5f34695e30b9dce907fe54a44ba95f204e914d53eac2e7e289bfd081f28a", "text": "UNCLEAR", "seconds": 1.25, "truncated": false}
+{"id": "34cca2bcbae6c9865c4f59d1e025bbda04feb675c1d6134335a63a71fbffd2d1", "text": "UNCLEAR", "seconds": 1.86, "truncated": false}
+{"id": "34f789080ab8795b9c84daccade9636cf76f8f7c23dc5719308cd1d84d3dfe79", "text": "1 | 32,000\n2 | 100,000\n3 | NOT FOUND\n4 | 68,000\n5 | 68,000", "seconds": 3.74, "truncated": false}
+{"id": "34f7a2d7cdaee717c91dab88d3ab1de42d050a5680184bd7c3db5122f09763e1", "text": "Compass", "seconds": 0.86, "truncated": false}
+{"id": "3518f8bf831602032c4457dc284aa7c9a76f8c2b957366b70d76945a7481ace2", "text": "UNCLEAR", "seconds": 1.48, "truncated": false}
+{"id": "353671929722803ce9e67c7be018899faa10d169e6d57d3ea46d78239bdb3c0c", "text": "UNCLEAR", "seconds": 2.48, "truncated": false}
+{"id": "35982f99583007dceca318064c436c7cf4eae3e94eb6bb9518c60b5933f0a63a", "text": "1 | NOT FOUND\n2 | Rp.111,000\n3 | 10,091\n4 | 100,909\n5 | 111,000", "seconds": 11.91, "truncated": false}
+{"id": "36446e744bff63d89aeb8fd67d979c427dd9e672a7842128320d8bdfdfa03768", "text": "UNCLEAR", "seconds": 1.71, "truncated": false}
+{"id": "36cbb72590d33a48ca0da968200fdb6b419d1a05fedf34f26160650bde522693", "text": "UNCLEAR", "seconds": 1.45, "truncated": false}
+{"id": "372e2b688963a3604bd8b21e705450a2e4e861d4a7b3d07e8d66cd2f29802fe8", "text": "Tendered: 9.500,00", "seconds": 1.63, "truncated": false}
+{"id": "374ab5950d9c6800109cde1132a6dbd843ce635c3263c5423a4cd80aafc55e28", "text": "UNCLEAR", "seconds": 2.66, "truncated": false}
+{"id": "374c037c9ec9166a1801ead77e64695df2c3c56bbc673ab147fd2a3a08e22939", "text": "Bibli", "seconds": 2.52, "truncated": false}
+{"id": "384a88201f17a5aefa389c8c38f633ebd6fb55f81b0d6702ba3a8cd7fa3e4b55", "text": "UNCLEAR", "seconds": 1.11, "truncated": false}
+{"id": "3867fa677717e794ff2b4242ebf744af5743f6e5d28b9bdd7a6c8e5616073c79", "text": "{\"answer\": \"<illegible_partial>25974.00</illegible_partial>\"}", "seconds": 1.73, "truncated": false}
+{"id": "38f44e3dca8691673a6fab7e03b90f844ee6c5ff57a9208309656e5b7e389eb3", "text": "UNCLEAR", "seconds": 0.99, "truncated": false}
+{"id": "3906116d99c29a76eb63599db2b6545116e02b8540656e283fa06325ef621265", "text": "Tunai\n\n50000", "seconds": 1.71, "truncated": false}
+{"id": "399d2ea6ee9deece5d238246f20c41b47efd7dd097d58236e210f23d0f680f77", "text": "Kembalian\n\n22000", "seconds": 1.56, "truncated": false}
+{"id": "39af91d33ccecff7af39b4064ee1d81a46d9410636033772a3a9b0448792fcd5", "text": "UNCLEAR", "seconds": 3.18, "truncated": false}
+{"id": "39b88feb234b41cdb9ba7b08edd32f9d344b927f8a5b3ffb4a19eb431df54d95", "text": "1 | 41,000\n2 | 41,000\n3 | NOT FOUND\n4 | 50,000\n5 | 9,000", "seconds": 5.88, "truncated": false}
+{"id": "39f8ee0935d381cf086359425875448948ba5e5b33e869ca468d28a5ee778e92", "text": "UNCLEAR", "seconds": 1.48, "truncated": false}
+{"id": "3a02f7448963b8a3892a06b74343df93a186c6dc9e879ac177d936c7db6f6365", "text": "Teh Tawar", "seconds": 1.38, "truncated": false}
+{"id": "3a386bebfad75d1afb28c030e70eb17f62bd2a13be8a8ee3c6dd71fa70ef5195", "text": "UNCLEAR", "seconds": 0.91, "truncated": false}
+{"id": "3a3c462c656219be68377a467339fc92a77e148d230b27648197aeb5fc80f794", "text": "1 | 43,000\n2 | 43,000\n3 | NOT FOUND\n4 | 50,000\n5 | 7,000", "seconds": 4.99, "truncated": false}
+{"id": "3a48c317187d708eb2c038c1ac6c1f259092d62aee7d7425c75771b017332754", "text": "1 | 1,565,938\n2 | 1,343,000\n3 | 142,358\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 4.11, "truncated": false}
+{"id": "3a5a0b748dc90591a0d0bf6d7830244264e639ae29fee46e6096f33ca44a0483", "text": "UNCLEAR", "seconds": 1.88, "truncated": false}
+{"id": "3ac0c52cbb5ff95053e6530cee74908184caf898b89cb58adf3ce80532e85bcb", "text": "1 | 120,000\n2 | 120,000\n3 | 0\n4 | 120,000\n5 | 0", "seconds": 5.24, "truncated": false}
+{"id": "3bcc188aee616964bb6a86e19699767dc50d51913c0d4e368125b02ccbc1222e", "text": "UNCLEAR", "seconds": 2.85, "truncated": false}
+{"id": "3c4860eb6f5c9cf804d6e0ea9bc5d22292ab22131a51c44d59822153d9b6885c", "text": "1 | 426,195\n2 | 369,000\n3 | 38,745\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 3.92, "truncated": false}
+{"id": "3c5d0dfe56f1de434eda4c048d042fdeb5caeca5c8955d4e2fa2a9b97aa3dc8a", "text": "1 PHO RO TAT 25 000", "seconds": 3.36, "truncated": false}
+{"id": "3d20e7703bf3cd2ede860a5d30f0ebed4435560dee776dd91ce866ea64f0e69e", "text": "Lash: 100,000\nChange: 80,000", "seconds": 2.19, "truncated": false}
+{"id": "3d630089985a964e35a2bd8c3c10acc12553088dba994d4ac7994186d4708ec5", "text": "1 8880 100% 0", "seconds": 2.38, "truncated": false}
+{"id": "3d816696b383e4a125f485891f3464345d6c0cec4f9f4af4743269478f64b2b0", "text": "1 | 10,000\n2 | 50,000\n3 | 3,636\n4 | 36,364\n5 | 40,000", "seconds": 16.68, "truncated": false}
+{"id": "3e8cc5896fb91c040731e68614aa8a140961e77cd641d0afd7a623e806a89be4", "text": "UNCLEAR", "seconds": 1.55, "truncated": false}
+{"id": "3eb42c6d39a4b01dd8321c36a5d0984202fa1addc2ea1451a4b1c0b4e86dcaf1", "text": "UNCLEAR", "seconds": 1.85, "truncated": false}
+{"id": "3ec39cb19975f5cefc9b935ab7b200f01fee5d1c56d9a7ed138d2744987456f5", "text": "1 | 20.000\n2 | 197.450\n3 | 17.950\n4 | 179.500\n5 | 197.450", "seconds": 7.27, "truncated": false}
+{"id": "3ed56cfaa74c1e6b2f49ddd951f6baacdad756da65d96f523b36cb28181b8d60", "text": "UNCLEAR", "seconds": 1.0, "truncated": false}
+{"id": "3edc5b7a230f04e8bfbccb90f55cb64dfb7223eb54700aa602f2bbd0d490fe26", "text": "UNCLEAR", "seconds": 3.77, "truncated": false}
+{"id": "3fc99cf5bbc5f4cdfc27738de40e059afd6d5951445a959ac991fd2da632e2d6", "text": "UNCLEAR", "seconds": 2.02, "truncated": false}
+{"id": "401682dd10d9b6b57ff918480c04f312b5478041c42350962eda0bade2da0824", "text": "Change Rp 0", "seconds": 1.43, "truncated": false}
+{"id": "40329427041aa6fd748176576e3b9c4a7866e7f73a9f71bc7982205201579b52", "text": "1 | 3,000\n2 | 20,000\n3 | NOT FOUND\n4 | 17,000\n5 | 17,000", "seconds": 6.54, "truncated": false}
+{"id": "4043bdff00cbadaa2a6e54f51083195f2b90de69e60953ccbe3aa20dc8413009", "text": "UNCLEAR", "seconds": 1.65, "truncated": false}
+{"id": "407574453b4529cfcd6ba5f85d6c07ada1956982cc08efe24fda1ab9167921e7", "text": "1 BANABERRY FRESH CREAM CAK 230,000", "seconds": 2.72, "truncated": false}
+{"id": "4091ea0d6fbece1e58a7aea6570066bbbd2e7b79f0ff4a39c9b92186d691902c", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 30,365\n4 | 334,011\n5 | 334,000", "seconds": 50.52, "truncated": false}
+{"id": "40a177911984e0bcfdf954f51f176ec5e17cfbe031dd87023abad546c7f6b5a9", "text": "1 | *110000\n2 | *46000\n3 | *6000\n4 | *46000\n5 | *12000", "seconds": 4.6, "truncated": false}
+{"id": "40b52da75f359abb7a1ba0e1a2a7ed8ba2bceb29618ede7bdcea6ee3b5aba471", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 26.250\n5 | 26.250", "seconds": 5.8, "truncated": false}
+{"id": "40e9b21ad36368f076606e4bbf8caa41bc46dcf42690b1a90db38cb6419135b3", "text": "Total Item: 1", "seconds": 1.52, "truncated": false}
+{"id": "424977393c99300347058278fd3e4009ba31d48b828f089cc7b548cf7ac15a01", "text": "1 | 240.000\n2 | 240.000\n3 | NOT FOUND\n4 | 250.000\n5 | 10.000", "seconds": 5.34, "truncated": false}
+{"id": "424b3d4dbac40c66f85bc50c30fe4a4d586c738e5bccf5ff3e3ecb098318c0a0", "text": "Cap Cay", "seconds": 2.13, "truncated": false}
+{"id": "4336c84971a1ab3e10c2b1b9d402f528173fc8fc5c18358ba67d3775e33f4123", "text": "UNCLEAR", "seconds": 1.45, "truncated": false}
+{"id": "43407befeec929ff479f4de65e7fc7a23f6604351a63d21c37194692053b0398", "text": "UNCLEAR", "seconds": 2.48, "truncated": false}
+{"id": "4371221ca0e59c7796b833185e224f1e75ea71756a9ef01ce7b4cc62342bfee7", "text": "1. NOT FOUND\n2. 42.000\n3. NOT FOUND\n4. 22.000\n5. 22.000", "seconds": 6.88, "truncated": false}
+{"id": "4375179d43c0aa699f42fa3e1b3f68cfeff8b203b2269ab387db575bc52c496e", "text": "UNCLEAR", "seconds": 1.33, "truncated": false}
+{"id": "43b417588991aa5c6edce4b0922e7b0b94bea38cdf48fb1142dc75c4a6289f20", "text": "UNCLEAR", "seconds": 2.24, "truncated": false}
+{"id": "43dc23b64a024d229b0aae3c8f031263ab1ea85bf59eb07e3cb185bc34039a7d", "text": "1 | 40,000\n2 | 40,000\n3 | NOT FOUND\n4 | 50,000\n5 | 10,000", "seconds": 9.94, "truncated": false}
+{"id": "44a041dacfba1029419668069a24bea2d0fddaa65c09ec569851f0a0693eafdf", "text": "1 | 30,000\n2 | 52,000\n3 | NOT FOUND\n4 | 22,000\n5 | 22,000", "seconds": 15.64, "truncated": false}
+{"id": "44f81e3ce7e4ce1309ff12fc4eff55e6a238ae8a9c98732b368572f95f319b54", "text": "UNCLEAR", "seconds": 1.23, "truncated": false}
+{"id": "45564067af375057c9bdf1a3d74c7601458615435aa6f95be223d7f04e84588d", "text": "Sub Total: 55.000", "seconds": 2.45, "truncated": false}
+{"id": "45713f5428fc5088db8bfc79034d3b0fd7bedc7d42dee895092c34521d354854", "text": "er\n\nTOTAL\n\n174,600", "seconds": 3.56, "truncated": false}
+{"id": "45b0c0584e280acd1ce324edfaf7654637909c0ba7ef9aa55514a9e4104d61e5", "text": "1 | 9.000\n2 | 30.000\n3 | NOT FOUND\n4 | 21.000\n5 | NOT FOUND", "seconds": 3.68, "truncated": false}
+{"id": "45e5809263c5bf984430cc2c43c381b9a79fbb0b2fdb725d0eece8dffd1a8d2c", "text": "UNCLEAR", "seconds": 0.88, "truncated": false}
+{"id": "45f8f3522d148564e0e21f01984cf057daf629ff3ad650fdddc6226c3dd590b1", "text": "UNCLEAR", "seconds": 1.65, "truncated": false}
+{"id": "460a59875f8fd4f533cd3c8e4f75b7cab591b4f68fd76fb6eaf7b3dc445ca5f6", "text": "*110000", "seconds": 2.78, "truncated": false}
+{"id": "462832c562e05421061bf10dadede18cf31b07328da21388eb030a4ccb4f7936", "text": "J.STB PROMO 17500\nY.B.BAT 46000\nY.BASO PROM 27500\nTOTAL 91000\nCASH 91000", "seconds": 3.46, "truncated": false}
+{"id": "46df88e45d38e4ad244528d8df2975f197b4d40b12aa32f2903acb177b197dc2", "text": "UNCLEAR", "seconds": 1.58, "truncated": false}
+{"id": "46e16a55d85aeb86a08c7469a27447aa912853ece301d1765c6cd44f124a83fe", "text": "UNCLEAR", "seconds": 1.73, "truncated": false}
+{"id": "47776d8d2a67d3b4a1d556f547a6aff805339ddcce19c69c56a43ccf5114262c", "text": "1 RedVelvet Cheese S1c\n\n38,000", "seconds": 2.51, "truncated": false}
+{"id": "479f692a1b71b31df2f37e140aaf7eda93387710ee30f9c646f3f13e7d7f281f", "text": "UNCLEAR", "seconds": 3.99, "truncated": false}
+{"id": "47a5876062085c70d0f017b2689e02b5767436e3f21fb9f1bd73d316c4119cc3", "text": "UNCLEAR", "seconds": 1.45, "truncated": false}
+{"id": "487a62bbd6440b73db344553df036a99f954ac161f6dd800f61bff8375342f18", "text": "1 | 31,500\n2 | 28,636\n3 | 2,864\n4 | 50,000\n5 | 18,500", "seconds": 5.52, "truncated": false}
+{"id": "48862d46428c7e5425a876cef0e0af109bb223d84ec88212b8c52dffcd015efe", "text": "ASH", "seconds": 1.44, "truncated": false}
+{"id": "4886c2596464a9619a8a25688a034b63a927b1a67ce549de3fd43a3b87d8748a", "text": "UNCLEAR", "seconds": 1.21, "truncated": false}
+{"id": "48995f4193b13126a022488dc652e458563a42790bbd48d9edc91ee00b94eb21", "text": "UNCLEAR", "seconds": 13.73, "truncated": false}
+{"id": "48a989f4eb8d2316d90a86d26485f9596ed23c6dd8027204d472acacba24e6b9", "text": "2 =*MEDIUM*=", "seconds": 1.73, "truncated": false}
+{"id": "4a616d11f5597a0581c3485949b01962deb3b37ba0dbed7ee9210e4ae36e45dc", "text": "UNCLEAR", "seconds": 0.92, "truncated": false}
+{"id": "4a8092290567f2fb25e49445737eedb1e94b8c5f8c1e3fd42919175aa82288c1", "text": "BASO TAHU *46000", "seconds": 6.98, "truncated": false}
+{"id": "4ac3317ee9e38ce22a1c7e2683a646360c32455519fd6ad0385fb9ff259fda8e", "text": "1 BLACKCURRANT 32,000\n1 SPRITE 32,000\n<b>** BEVERAGE</b> 64,000\n1 GRILLED CALAMARI 85,000\n1 DINE FOR 2 129,000\n* DANISH FISH & CHIPS DF ---\n* NEW YORK FISH & CHIPS ---\n<b>** FOOD</b> 214,000\nSUBTTL 278,000\nService Charge 22,240\nTAX 30,024\n<b>TOTAL 330,264</b>", "seconds": 7.76, "truncated": false}
+{"id": "4b6dec7aa65b99009dcc65c89032cca9c232043db2d37cc538421e048a50e3cf", "text": "1 | Rp 39.600\n2 | Rp 36.000\n3 | Rp 3.600\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 4.05, "truncated": false}
+{"id": "4bd8c295bc934bae417c4f285af48527c34f63fceaecd00713ee19df4ab3c801", "text": "UNCLEAR", "seconds": 1.77, "truncated": false}
+{"id": "4c3b4b0904fee7e896ac18f78714d46eee69c14f86c556e480da2fd5c272f426", "text": "1 | 22,000\n2 | 22,000\n3 | NOT FOUND\n4 | 52,000\n5 | 30,000", "seconds": 4.69, "truncated": false}
+{"id": "4c6d817f9be6c276b6309de4e0c7c425f1a5251eda2c55cd506504e9708e9cc9", "text": "UNCLEAR", "seconds": 2.11, "truncated": false}
+{"id": "4cbf6b34a5b39ae21264cf0ba5424c3b0a981f45750908ce765f3a5339868c86", "text": "UNCLEAR", "seconds": 2.17, "truncated": false}
+{"id": "4ccfa410867ac2cb7f2051b2a95ac101d633d32cf0c1515f9315cfd31e4fa44e", "text": "UNCLEAR", "seconds": 16.73, "truncated": false}
+{"id": "4d4c27186b15f7b6ad9b80cf83cf2444306854ce592010d1a667096b2c816cee", "text": "1 | 25.000\n2 | 25.000\n3 | NOT FOUND\n4 | 25.000\n5 | 0", "seconds": 3.71, "truncated": false}
+{"id": "4d5f949d941fb4b81a1e238ec70bcd5f69be326c760f88a0f6f209158079d2a8", "text": "GRAND TOTAL: 51,300", "seconds": 1.65, "truncated": false}
+{"id": "4d7ba3f4e1bbbde2120034099de89872b6db55dae525030d59e1034664a5c05c", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 22,790\n4 | 215,000\n5 | 250,690", "seconds": 5.13, "truncated": false}
+{"id": "4da84c677748b155a8de6310bca5be56e572d5a04099ebe4f78837ec17c73bc7", "text": "UNCLEAR", "seconds": 0.89, "truncated": false}
+{"id": "4dc876f497748f77ddef0da4470fcf10575c29bc3d260d53ff2fd73a0488fb83", "text": "+M", "seconds": 1.48, "truncated": false}
+{"id": "4dd2580d66745fd0b71c5055eb630424c54fd77e20bb453062891b7f23406e8b", "text": "UNCLEAR", "seconds": 1.55, "truncated": false}
+{"id": "4df09cd52272bb8f1833d6ebfa668743a794ae960de092d3577cf1d59482d381", "text": "1 | NOT FOUND\n2 | 25.000\n3 | NOT FOUND\n4 | 25.000\n5 | 25.000", "seconds": 6.1, "truncated": false}
+{"id": "4e0572b959feaf41f8e08d246b1f7d89fa033c85f96e890c1f23ba4b598da917", "text": "UNCLEAR", "seconds": 1.16, "truncated": false}
+{"id": "4f4971fb7f8b9fe2b636864cd634c6fc0967e8af6d199ce1270e6f2c0f4f980f", "text": "UNCLEAR", "seconds": 1.23, "truncated": false}
+{"id": "4f86b9391d17bf1df3a09a124aae6e1056fd3b0fd0754feb6bcefe1f3f42613d", "text": "1 | 385,000\n2 | 385,000\n3 | NOT FOUND\n4 | 385,000\n5 | 0", "seconds": 7.36, "truncated": false}
+{"id": "4fea05be4cbd59ea8953c4a15b5f904cfa660793aafef59b4594d416a2061f12", "text": "Tax 10%\n\n142,358", "seconds": 1.33, "truncated": false}
+{"id": "5067da59b1a1a12320ca1a64e8b074e362098b8ae95c6f7799e9ad836097f4b0", "text": "1 | NOT FOUND\n2 | 10,000\n3 | NOT FOUND\n4 | 10,000\n5 | 10,000", "seconds": 4.89, "truncated": false}
+{"id": "50d2989df8eb438b4018014c9f19f52659e86cfdce8c18b7fbb2c3ac1ad3a5ce", "text": "UNCLEAR", "seconds": 0.89, "truncated": false}
+{"id": "50fada424218e7e5ac0c20717b8b2190f3fc623eaa3fae5c036985c20f25e402", "text": "Minuman", "seconds": 1.57, "truncated": false}
+{"id": "51190e2946b55609a2179d56f2b5382b5e7d362ea991fe56b63561977ef95645", "text": "W", "seconds": 1.12, "truncated": false}
+{"id": "514b66db8335af09376719530ee3fd548ea7acc06716cf4d5441390b25a4ba1f", "text": "UNCLEAR", "seconds": 4.26, "truncated": false}
+{"id": "51e1c3f9355d0915e3d495560367bbf597b11ad70c8cccca0f5e5af8dab900de", "text": "UNCLEAR", "seconds": 2.54, "truncated": false}
+{"id": "5237c9e5e383172ab224c3fd0aba6f16536b7638fafd9d8cdc62a3bbc9e10b47", "text": "Z", "seconds": 4.45, "truncated": false}
+{"id": "52b2c9c5908e3a715c38cb9b50a6d98f712cb54d585166477cd050b93d69c6cd", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 34,351\n4 | 325,600\n5 | 377,859", "seconds": 4.72, "truncated": false}
+{"id": "52e43bb1055a27c42e12378a1bb762232ec9c614abf6a314cf81548b3090e987", "text": "22.000\n\nx1\n\n22.000", "seconds": 1.71, "truncated": false}
+{"id": "535cd0468c4dd75e015277ed0e39bc27a6fedc0ae2ddcd0734dea5a6b197ae50", "text": "UNCLEAR", "seconds": 1.71, "truncated": false}
+{"id": "5383802b25d0e8510089b06027b287d602d918ecbdd4c81772deaac9935e5e29", "text": "UNCLEAR", "seconds": 3.03, "truncated": false}
+{"id": "539af5fbf2d1dcc8560f3cc75f5831738658e1f580fa921cadd8d77ee551b905", "text": "UNCLEAR", "seconds": 2.14, "truncated": false}
+{"id": "53ead299d08b8814af32c0be71b6cfa63ff5326abb7c1ed9b7d43336e5f2d4fe", "text": "UNCLEAR", "seconds": 1.76, "truncated": false}
+{"id": "544a16ea38431d2899ebdee302fde3f637ff1faba566831647a10b532ddba16f", "text": "UNCLEAR", "seconds": 2.57, "truncated": false}
+{"id": "54beae3b6d1339f206522eace59f3661ab1b80d44403f732c30de312a9df0785", "text": "UNCLEAR", "seconds": 1.5, "truncated": false}
+{"id": "551f3fe2bb4193f0e48eea4bae0b50cc3689d2c217cfa81b749743322f17485e", "text": "UNCLEAR", "seconds": 1.01, "truncated": false}
+{"id": "55cccdc38318900e2ee9996c2d88ca4ccc4a3e005a3a78c23ba7d9b439e18c0e", "text": "Total Rp 138.000", "seconds": 1.54, "truncated": false}
+{"id": "55e48acf627900233697722187f9bf149ab770e5b101f448e853cf990770d3cc", "text": "Subtotal\n\n25.000", "seconds": 1.76, "truncated": false}
+{"id": "561a9a778630347baba2369a19682f7589f65b1954d0391b72febb7148c9c026", "text": "UNCLEAR", "seconds": 2.53, "truncated": false}
+{"id": "562a7182ffbc1b66b229cee51feb2421d2c9521fc04a7a70cd679954a5af1cfa", "text": "{\"answer\": \"<illegible_complete></illegible_complete>\"}", "seconds": 1.53, "truncated": false}
+{"id": "5672df61c282c80e3d4132740756c98191436c754e7e4bec9805223f9de8fae1", "text": "Z 5904 CREDIT CAR: 140,063 Z", "seconds": 2.02, "truncated": false}
+{"id": "56fa6f408d8d30315af55b4b9de6414a11082648bd95eec4472ec42a14e4af99", "text": "SUBTOTAL 1,343,000", "seconds": 1.41, "truncated": false}
+{"id": "5735918cf14f77e8587aac03b767480b52cdfafdcd83a5eac5b7a5b06b70f7d8", "text": "UNCLEAR", "seconds": 1.83, "truncated": false}
+{"id": "575e43ae7f3d19daf5b1582869a05612d93a0025a8d858cd71890162806afc2c", "text": "UNCLEAR", "seconds": 1.77, "truncated": false}
+{"id": "57cec8a37bef24105d4d520b98bd7edb9502e7119d9bffd6ea2dfce3814c2cf6", "text": "UNCLEAR", "seconds": 1.91, "truncated": false}
+{"id": "583dfdc161dd7e3f4d71acd9a114d22d8513e992952cc6421cb9bf684f7bac49", "text": "1 | 3.000\n2 | 25.000\n3 | NOT FOUND\n4 | 22.000\n5 | 22.000", "seconds": 5.44, "truncated": false}
+{"id": "5870e20a52f3e7baf2b93bf58cdb476910850f0622130b8a85bcaa9481d33800", "text": "UNCLEAR", "seconds": 1.76, "truncated": false}
+{"id": "587f16c6dcc38b6ac62e85fe85c4bd3d11c48199bc20f03c627d43cc19122e63", "text": "1 | 24.000\n2 | 24.000\n3 | NOT FOUND\n4 | 50.000\n5 | 26.000", "seconds": 20.63, "truncated": false}
+{"id": "58aa6509b01b8312197bb9fb27a8edbf5dc053fb69f4f0aa5542a9e2e97a847c", "text": "1 | 68,000\n2 | 54,000\n3 | NOT FOUND\n4 | 100,000\n5 | 32,000", "seconds": 3.37, "truncated": false}
+{"id": "58aca7174bb3c5b89b24256615c23085b6bbc5bb0d3b70f092e562af04f46d5b", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 38,745\n4 | 369,000\n5 | 426,195", "seconds": 6.39, "truncated": false}
+{"id": "58ec1e713dbb80cd266718979cd0614e11666ed5dafb219d81acc287e4c8cc97", "text": "UNCLEAR", "seconds": 1.72, "truncated": false}
+{"id": "591623ffcdabcaae4476033c56d576c1bdbfd82768debb39ab69ea251176a3fe", "text": "UNCLEAR", "seconds": 2.35, "truncated": false}
+{"id": "59b52c27d1b035f48c17d8a33a2aff1933bc74b7d4804773c85039754185ffc1", "text": "UNCLEAR", "seconds": 0.97, "truncated": false}
+{"id": "5abebb1d1d28b79140ef162b01d4389730db335f36a0887b772a3087b120785b", "text": "1 Spec Price Currency\n\n17,721\n\n<img alt=\"A dark, irregular smudge or stamp mark.\"/>A dark, irregular smudge or stamp mark, possibly a ink blot or a partial stamp, located in the bottom right corner of the document.", "seconds": 5.53, "truncated": false}
+{"id": "5aedc0f264a0e50800dc90da550e3074016baf39363f811fbc7f9fffa0331e66", "text": "1 | 7,000\n2 | 70,000\n3 | NOT FOUND\n4 | 63,000\n5 | 63,000", "seconds": 5.88, "truncated": false}
+{"id": "5b5d1df990bae0d28c03e8bf2b43d70b000e9acd199959cadf08c9b8b03aff2d", "text": "1 | Rp38.000\n2 | Rp35.000\n3 | Rp3.000\n4 | Rp50.000\n5 | Rp12.000", "seconds": 4.07, "truncated": false}
+{"id": "5b768087d582fe32047f13cdbc10046e37ba937225220de7098b2fa2797ce5f3", "text": "0", "seconds": 1.12, "truncated": false}
+{"id": "5c3e3362c678258d9b3c791b59cd2142ecf09a63e6a2d0dcf92953910bcb9c9b", "text": "UNCLEAR", "seconds": 2.55, "truncated": false}
+{"id": "5c8be75eb29dc244ae9a3615b803503f7c1a9d0c531e3b2e76bfd7e547224b7f", "text": "New\n@bc\n\nICE BLACKCOFFEE 2 82,000\nAVOCADO COFFEE 1 61,000\nCHIKEN KATSU FF 1 51,000", "seconds": 8.03, "truncated": false}
+{"id": "5d22a752bcf56ca262e36d4b2feb40e5738144ca575f5d5e58c094944e4f29b8", "text": "UNCLEAR", "seconds": 1.21, "truncated": false}
+{"id": "5d2662f997853513be7b13477a79caf87874d810781db3e83e01b641115533dc", "text": "UNCLEAR", "seconds": 1.6, "truncated": false}
+{"id": "5d558263659b38ce7dd6a48aea6760edea64166f4b091daca1b69954c379a024", "text": "UNCLEAR", "seconds": 1.24, "truncated": false}
+{"id": "5d6d484d6548af3e62ac19ac5fcccf8b324af2a94a20a9d9b74ffb614970380c", "text": "UNCLEAR", "seconds": 0.89, "truncated": false}
+{"id": "5e5b344873d73cc36a384a13142be8bce58eb936ef9dbf0ba9ba291e1327c913", "text": "UNCLEAR", "seconds": 4.81, "truncated": false}
+{"id": "5f2ef69442242d8f5231eda35e6ac4c3b8ab4e3101e0666274de774a0333b046", "text": "Discount (0 %)", "seconds": 2.32, "truncated": false}
+{"id": "5f4f28c88a145788931d6cb1afd7cd89755862915c1023b01b12032b7b13d3c2", "text": "1 | 197.450\n2 | 179.500\n3 | 17.950\n4 | 197.450\n5 | 20.000", "seconds": 4.68, "truncated": false}
+{"id": "5f608808793ccafaf8f093bf24cae562a764c54a07bf2554c7d055d115037bcb", "text": "UNCLEAR", "seconds": 1.58, "truncated": false}
+{"id": "5f69e15e15fe621361ff8a5c54dbbb5a71a639394919fe9d284a41ed373878ed", "text": "UNCLEAR", "seconds": 1.74, "truncated": false}
+{"id": "5f9e1fc323dfc671f473167debf7c377e7ac41bdbac0f16fa473dd7cac19150b", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | Rp.118.000\n5 | Rp.118.000", "seconds": 11.9, "truncated": false}
+{"id": "6019f4dfc6094d18b04d0d4d114087ffe711693ac8ae7ac4f44611405c6213cd", "text": "UNCLEAR", "seconds": 1.98, "truncated": false}
+{"id": "6053f5cf6436fceefa970d6e0761307e57663c5abcc0bacf4048ad5d6408b845", "text": "1 | 40,000\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 40,000\n5 | 0", "seconds": 3.96, "truncated": false}
+{"id": "613015e884767aaadb27881d58f9038469894e3e91a573862da136f2e08f6a34", "text": "SUBTOTAL\n\n238,000", "seconds": 1.32, "truncated": false}
+{"id": "633fa2649f0810e3da32d02e9fac9c5753ff875571a47febf1d8cae50201c9c8", "text": "1 | 61,600\n2 | 56,000\n3 | 5,600\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 5.23, "truncated": false}
+{"id": "63700eee077040ff421160faba57793b04d90f6e1ba12e95ffc1ea0ee9b5a2df", "text": "1 | 70,000\n2 | 63,636\n3 | 6,364\n4 | 100,000\n5 | 30,000", "seconds": 4.85, "truncated": false}
+{"id": "63aff8d72eb39afcc6260d0f8120d83c40e5af59f4666d0d9111cdf0aabc3d17", "text": "1 | 250,690\n2 | 215,000\n3 | 22,790\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 3.97, "truncated": false}
+{"id": "681d14b342bd0a76968f46674caa0d266d3d5e3ca20e27daa1e028cd619dc58f", "text": "BASD KUAN\n\n1 43.636\n\n43.636", "seconds": 2.08, "truncated": false}
+{"id": "6843b723d6b15ad34db982337560545ab315477340cc8391da485a6981f902a3", "text": "1 | 75,000\n2 | 68,180\n3 | 6,818\n4 | 0\n5 | 0", "seconds": 4.97, "truncated": false}
+{"id": "688be827fe2d69ae9dda7542a37a417a25863c2922d15d4030bbcb6fab508226", "text": "UNCLEAR", "seconds": 1.23, "truncated": false}
+{"id": "68937f0dfc0e902715f989e631fff18da04dd174b443b3eba89f24104c910094", "text": "1 | 17,500\n2 | 15,909\n3 | 1,591\n4 | 20,000\n5 | 2,500", "seconds": 22.84, "truncated": false}
+{"id": "68be69c420b30177fc9b42f2b575c077af65ea54bda893ec5334ed325fba899b", "text": "UNCLEAR", "seconds": 3.95, "truncated": false}
+{"id": "68db955e4c15d778d3fb2051497f53c172a2f6b20819cdf04447d1308a0bd5df", "text": "UNCLEAR", "seconds": 1.72, "truncated": false}
+{"id": "68e4fe33dcbab66b912f8d3b167e90d1041cac6519b10c5e73406925532433c6", "text": "1 | 40.000\n2 | 40.000\n3 | NOT FOUND\n4 | 100.000\n5 | 60.000", "seconds": 14.72, "truncated": false}
+{"id": "6917fd495031b2ce07293c4678e1d720120853708a23f308e9bb51faf4eaacd6", "text": "UNCLEAR", "seconds": 1.55, "truncated": false}
+{"id": "6a04316cd709b91d74cb8774ebd382a1b3fc1b577845eb11486818539132b7d2", "text": "UNCLEAR", "seconds": 1.49, "truncated": false}
+{"id": "6ad6431a86e51de3067171360ef86239a1d5df42fc5b485116ced082d1e25f4f", "text": "UNCLEAR", "seconds": 1.46, "truncated": false}
+{"id": "6b996df1ffecc53a8511a3747d158da30a763ad708e7bb8e5d8ed946c89e40be", "text": "1 | 20.000\n2 | 50.000\n3 | NOT FOUND\n4 | 30.000\n5 | 30.000", "seconds": 5.27, "truncated": false}
+{"id": "6cc8fafe9183fc57d3b27504a9d50c4b5c126f32cba1678903167ddb41f2f9c3", "text": "1 | 74,000\n2 | 74,000\n3 | NOT FOUND\n4 | 100,000\n5 | 26,000", "seconds": 4.72, "truncated": false}
+{"id": "6d558f7900a14b07f7c6d0b5b28e720bf381f3f91cccebc3676ce90d9ba552fe", "text": "Total.\n\nRp. 118.000", "seconds": 14.37, "truncated": false}
+{"id": "6d8e7198b8b6c2038db65c570e4fb77f2354b8dea3cac3dab03db2b6b898af55", "text": "UNCLEAR", "seconds": 1.09, "truncated": false}
+{"id": "6dbdd62b4c0b6ee340fd89872211e902d3586ea7b26f268cac8ef633862925c8", "text": "Total.\n\n50.000", "seconds": 1.75, "truncated": false}
+{"id": "6ea2073eb61a1db8125b87e5bc3dba64910e56a55eb0a94fae57a62abab401aa", "text": "1. NOT FOUND\n2. NOT FOUND\n3. NOT FOUND\n4. 316017.00\n5. 365000.00", "seconds": 6.85, "truncated": false}
+{"id": "6efc1ebd1ddd70832d7618296dab63baa678dd1cb3bc034e0a1dd970d2532dae", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 24,500\n5 | 24,500", "seconds": 6.09, "truncated": false}
+{"id": "6ff7f8095b512679544d8a4ce91450a034cfcb2ec3ea7398755b2809eee1a9f9", "text": "UNCLEAR", "seconds": 0.99, "truncated": false}
+{"id": "702f99562167507fb3b476530b820851cf3df33c96a75dfe6bf20bb35641e75f", "text": "UNCLEAR", "seconds": 1.19, "truncated": false}
+{"id": "70552653f4824829026c0e37158948e6fe136621afa37e721a036f140ed23a5f", "text": "BEVERAGES\n\n60,000", "seconds": 1.53, "truncated": false}
+{"id": "705b8897336dfe0b33d1a2fd54287c394870bde8cc582b87206af499507e0457", "text": "1 | 700\n2 | 52,000\n3 | 4,666\n4 | 46,636\n5 | 51,300", "seconds": 6.62, "truncated": false}
+{"id": "70930f2c183817f1c596a2317efd6e482419109a442c1157deaf3753b4f65aa7", "text": "Total 25.000", "seconds": 1.59, "truncated": false}
+{"id": "70b2c51532824ffa7e33cd5d35a6aac25051ec1070fa3f72912c9a631be055ef", "text": "UNCLEAR", "seconds": 2.02, "truncated": false}
+{"id": "710bfebb1faa47906734cfc949ed44a214e84e14276ab3c41f4b90e209c2ad12", "text": "TAX 10.00 %\n\n5,618\n\nGRAND TOTAL\n\n61,799\n\nUNCLEAR", "seconds": 2.37, "truncated": false}
+{"id": "714388ee76d6285736dc09712cd94e63f7c62745fa4a0f9272b7fd9400307506", "text": "UNCLEAR", "seconds": 1.43, "truncated": false}
+{"id": "71a2156730adf0a5cb1091281603e290ed887ec4790f7591413129ea451f7f39", "text": "FOOD\n\n1,213,000", "seconds": 1.76, "truncated": false}
+{"id": "71a64c0edf66e9c18556d6ede6de1e3053cdeeb09be64f22fb9a61bd8401a9f7", "text": "1 | 230,000\n2 | 230,000\n3 | NOT FOUND\n4 | 230,000\n5 | 0", "seconds": 11.57, "truncated": false}
+{"id": "71dba473d8302c9b4e954b4dd8d4a98204640beea17629e4d1fc267250fafa5e", "text": "1 | 5,000\n2 | 22,000\n3 | NOT FOUND\n4 | 17,000\n5 | 17,000", "seconds": 5.56, "truncated": false}
+{"id": "7264e396e7bf873b80e5eb1492fb3646b8fd8d528d930bc290b488030d0aa690", "text": "UNCLEAR", "seconds": 2.6, "truncated": false}
+{"id": "7286952c4b474cc78d9fb1a13fb2e90708cf36232bc8cab698cafd0597556a22", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 16,363\n5 | 17,999", "seconds": 6.17, "truncated": false}
+{"id": "72942d63722db15664e2124fe6fca3e66e6d223ec1d7d0122b6ec0cdc1b4f632", "text": "a", "seconds": 1.23, "truncated": false}
+{"id": "729fd4fd0f80686787b27cac3c91639749d020821e8777f64ba9eba24e276c6b", "text": "TOTAL 377,059", "seconds": 3.41, "truncated": false}
+{"id": "737a8190a8ea23eec982fbde1bea3a9c0abec506e1461283ee6946b96182083b", "text": "UNCLEAR", "seconds": 1.42, "truncated": false}
+{"id": "73dfe03734d74338f9838d82d57e0b3570cd285bc888f5a1365007a2a41713ed", "text": "5 ICED TEA 12,000 60,000", "seconds": 1.73, "truncated": false}
+{"id": "74dd93eb583026daa0af7e3f1ac71b10d28f144106fde86be02d0c5013a5493b", "text": "UNCLEAR", "seconds": 1.52, "truncated": false}
+{"id": "756b52c888e04a60747a057745276b1dbf634f09c1ceeaa9c57ec1f3336bf598", "text": "1 | 148,127\n2 | 117,500\n3 | 19,557\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 4.72, "truncated": false}
+{"id": "760613a9a6e7afbb338089271910755d42efdc19cd4050845128f8b33bd6a487", "text": "UNCLEAR", "seconds": 1.44, "truncated": false}
+{"id": "76c16c760dd3717edf2c6e3c9923417552f4f37d8c9dba25adea7c6388734849", "text": "UNCLEAR", "seconds": 1.85, "truncated": false}
+{"id": "76c4a9e06eb1edd6ebc968ffe46703b269d13ba7e2d9e3ed9e14aaaf3fabfdea", "text": "{\"answer\": \"<illegible_complete></illegible_complete>\"}", "seconds": 1.5, "truncated": false}
+{"id": "77b3c53bb005418db02dd35bf4b535d3b4f74ac941f832f5c382e03ce3e198ec", "text": "UNCLEAR", "seconds": 1.14, "truncated": false}
+{"id": "77bc228f6ad5f282a744df6029cfb253b300bbc640a19e554ce1b4d8045c8442", "text": "UNCLEAR", "seconds": 1.1, "truncated": false}
+{"id": "78072825bb49093987d48eca716b655863eab76bf6a749f2b05eb4212a9763e4", "text": "VISA, NCA 100,000", "seconds": 1.42, "truncated": false}
+{"id": "783ca317167aa1af5f1c3b7572bfd7bbbef82d93de453d807735cb3524315097", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 36000\n5 | 50000", "seconds": 4.62, "truncated": false}
+{"id": "78799b1f4a6973980581ac39ab6fb61812969e851db357345a3b55f3fe2c90b9", "text": "UNCLEAR", "seconds": 1.62, "truncated": false}
+{"id": "793a7ca43ea05e321cfdadc881db433102af452c3db77ddbe78d8fd18a676d5b", "text": "1 | NOT FOUND\n2 | 62,000\n3 | 5,618\n4 | 56,181\n5 | 61,799", "seconds": 12.78, "truncated": false}
+{"id": "7943fc992b21e0bb6ddbd4f51045b9cbd1426eaf80bb79271bd73c10c108d93d", "text": "UNCLEAR", "seconds": 1.92, "truncated": false}
+{"id": "794fa9daf57ba5ed262b82e4c4699e8fa63d7dbff74151574ba61beaeb5f6e53", "text": "1 | 0\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 385,000\n5 | 385,000", "seconds": 10.41, "truncated": false}
+{"id": "7a376fd6477d444bc71d692dc3db9f4093d56da3684ac241afdacd27a42f931e", "text": "UNCLEAR", "seconds": 1.86, "truncated": false}
+{"id": "7a5862b63e73b71ba8037e8eb31c0246202cc3dabd5560e583042e7d22e3d785", "text": "AMES\n\nServ. 7.0% 8,330\n\nPB1 10.0% 12,733\n\nGrand Total 140,063\n\nOODL", "seconds": 2.93, "truncated": false}
+{"id": "7a59954e0a5b53932371f5346a6d31ef3dfd91084185927341147de14b1a8974", "text": "UNCLEAR", "seconds": 1.34, "truncated": false}
+{"id": "7b3392f89c71f49f7fa92a91ba1ae006e32c869c5c5d2f2e20b654d6d05be348", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | Rp 3.600\n4 | Rp 36.000\n5 | Rp 39.600", "seconds": 4.63, "truncated": false}
+{"id": "7b59e40004b2fba0631ee21b0bb0dde35bcd43aeb83c75fa13dd35e78119ff5f", "text": "Sub Total\n\n198000", "seconds": 1.51, "truncated": false}
+{"id": "7b77757d727e80daa975732abacb5a7dab6598ce22492fd583246911abdcd2c9", "text": "6.00xITEMS", "seconds": 0.98, "truncated": false}
+{"id": "7bfff6cd1d9a78a26fef0068261a2fd51d5ae2764b7bc5f47774d353e47f98e8", "text": "1 | 0\n2 | 88.000\n3 | NOT FOUND\n4 | 88.000\n5 | 88.000", "seconds": 4.8, "truncated": false}
+{"id": "7c92e5290c1d7ea3d50d05fcd86de19f4c48d30485ff080c2ce25e6e71ee5eee", "text": "1 | 9.500,00\n2 | 9.500,00\n3 | NOT FOUND\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 5.94, "truncated": false}
+{"id": "7cbbaef78317eaa4dd188f618281098f78a3a84f05d0acc4ad72cf898dde16d1", "text": "UNCLEAR", "seconds": 1.4, "truncated": false}
+{"id": "7d48211ea5cd016796e91e4372e7462c573c037580f4dd9150ea4f4d0ea6019d", "text": "UNCLEAR", "seconds": 1.88, "truncated": false}
+{"id": "7d496c7fb0aad92c73a2377232f4e62216846039ed7396e86fa6326f3db8dc23", "text": "1 | 40,000\n2 | 40,000\n3 | NOT FOUND\n4 | 100,000\n5 | 60,000", "seconds": 11.73, "truncated": false}
+{"id": "7d80b7e7fb3e7a4a705ad1dc3fcd1dfcb2f3fa017da83120c0d9a74ea2b62668", "text": "1. NOT FOUND\n2. 110000\n3. NOT FOUND\n4. NOT FOUND\n5. NOT FOUND", "seconds": 5.42, "truncated": false}
+{"id": "7db4503ce4091b6faa26f8027fe8f866528492e25a4a37e362da5cd8a571a39b", "text": "DEBIT BCA\n\n334,000", "seconds": 2.35, "truncated": false}
+{"id": "7dbfd956c777e41d7601670dedbe0ce78d77826502e63b6be588e6b65d47cbfa", "text": "{\"answer\": \"<illegible_complete></illegible_complete>\"}", "seconds": 1.96, "truncated": false}
+{"id": "7dc66c0dc13c2c225f70d445d5ab13d13181d9906cdd827a11059cd292bff66b", "text": "UNCLEAR", "seconds": 1.55, "truncated": false}
+{"id": "7dcaa39d811ac2d65376052f9c5721b6556d8a080c96d81737c5509590d880f7", "text": "UNCLEAR", "seconds": 1.17, "truncated": false}
+{"id": "7f28cd12914770607f8b56e6c530b6340cc9197e7ed2df7fde33a305ad98f80d", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 256,363\n5 | NOT FOUND", "seconds": 3.37, "truncated": false}
+{"id": "801c85c4a72dbde3e2b6f3a40e61200c99c7e47521c2fbfd2b641b6b1aa883f7", "text": "Total:\n\nRp165000.00", "seconds": 1.29, "truncated": false}
+{"id": "806293fb36cec45508b1e007a363c37031a351499892f4431c96c73194382371", "text": "Service\n\n17,850", "seconds": 1.51, "truncated": false}
+{"id": "815a0f67c8e47c6703be0153c24b6f0c6496b59bc6e183ddc1d96e56869cd188", "text": "UNCLEAR", "seconds": 1.65, "truncated": false}
+{"id": "81d6088a9867d05d8ab57c539a12b23ada32fa0b1246c6f19b39b1c019343c92", "text": "1 | 22000\n2 | 198000\n3 | 200200\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 9.65, "truncated": false}
+{"id": "820f4128f2776cb2bcbb810411636466681d7f34e5c2d9dd2ad3e2bbf7176653", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 142,358\n4 | 1,343,000\n5 | 1,565,938", "seconds": 6.17, "truncated": false}
+{"id": "8229456c9500ee58c073d0ee17496a542d6461498fc34b1e3376781b326d516b", "text": "TUNAI\n\n52,000", "seconds": 1.81, "truncated": false}
+{"id": "83626f875fce469d9a7f478df3da8d6ffe78a63c2c4b86800f9bee877edea951", "text": "UNCLEAR", "seconds": 1.24, "truncated": false}
+{"id": "840472cfef4c4986165e76cf25d3462251083ccb5650268998a4bee4d60d06f6", "text": "1 cashew nuts chkn 64,500\n1 garlic pepper beef 79,500\n1 red curry beef 69,500\n1 phad thai 64,500\n4 steamed rice 47,600", "seconds": 4.06, "truncated": false}
+{"id": "84f67cea7192117fc26ef459219f2c7094c5c6a6650cca2afd2fa5a24f227b17", "text": "UNCLEAR", "seconds": 1.44, "truncated": false}
+{"id": "85578466581346502792bc5391c0cc3dce71a734c9d2065c25c526d12ef92e36", "text": "UNCLEAR", "seconds": 2.93, "truncated": false}
+{"id": "8581fec3d0d9202ea81648736642c79f90045cf9f0b54a5846e4f8eff3302161", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 11.235\n4 | 107.000\n5 | 123.585", "seconds": 6.01, "truncated": false}
+{"id": "85c9a30e9ed75bf78410e51c7f873654f6c47a43e7c63dadc12aaf352878774b", "text": "UNCLEAR", "seconds": 1.47, "truncated": false}
+{"id": "866406574dbcd4d376cadb0fb571a00c646a8d20378a31fcdc1aa5f17ce9facc", "text": "UNCLEAR", "seconds": 1.16, "truncated": false}
+{"id": "8681439317d1a70176e592d1f76b4c4df6cc3b1ec5a6af20754d2b17640709b4", "text": "1 | 7,000\n2 | 50,000\n3 | NOT FOUND\n4 | 43,000\n5 | 43,000", "seconds": 13.57, "truncated": false}
+{"id": "873f5ab6b8a917fa4a1111954ae73538e393e3183a335311f1162292ca09e77d", "text": "UNCLEAR", "seconds": 48.36, "truncated": false}
+{"id": "87572cc2f3ea070484e92d4c1ae4e5a827ac1da5b3f6689e1b959089594a992a", "text": "UNCLEAR", "seconds": 0.89, "truncated": false}
+{"id": "8762a28163c6d945591084ae575ef7c7c6d4d73563ee6ce221d773cc9fad4122", "text": "UNCLEAR", "seconds": 1.52, "truncated": false}
+{"id": "87a77b3f3586cd7b7924e92b9b92aca38886dfe5a1c0bcfccee4fd3d13074465", "text": "Service Charge 5% +\n\n48982.68", "seconds": 1.68, "truncated": false}
+{"id": "87b495d316eb24b7de829e5ad49cf81f8baa48dc6e4fb60a07e950cd1fd1bb23", "text": "UNCLEAR", "seconds": 1.14, "truncated": false}
+{"id": "88e6a1a6f80a024fa78c9b9856262c48d164fa0809bb7880abc9200dc03cb74b", "text": "UNCLEAR", "seconds": 0.99, "truncated": false}
+{"id": "88fbda8af9a33202ab7f63b2d807d9668c8675fba6957433037724fd1020111e", "text": "UNCLEAR", "seconds": 2.22, "truncated": false}
+{"id": "8947c6f6a8bec0e743940d82f5376626d07030093604fc8bd8385e24d397674f", "text": "1. NOT FOUND\n2. 91000\n3. NOT FOUND\n4. NOT FOUND\n5. 91000", "seconds": 4.23, "truncated": false}
+{"id": "89a767236a9924d929d592ec651a21608f0583fa985512ab386644de96971a42", "text": "UNCLEAR", "seconds": 1.67, "truncated": false}
+{"id": "89cba1f319a6d888da932c00811236955559615b015626e41f91331029f1b7b4", "text": "1 | 10.000\n2 | 250.000\n3 | NOT FOUND\n4 | 240.000\n5 | 240.000", "seconds": 5.77, "truncated": false}
+{"id": "89d69275f76f31bb5d771759aa42c5d0a934ea34a6c3e0eda5006dac251cf53c", "text": "UNCLEAR", "seconds": 0.87, "truncated": false}
+{"id": "89e7c6e429140630b5e567e9047e16f5e0b51a71fd39cf3c583dca19961b79fd", "text": "UNCLEAR", "seconds": 2.34, "truncated": false}
+{"id": "89efcf520d7960ad97c0e481efa986133e995c88e2f5160e618c560e7064323c", "text": "UNCLEAR", "seconds": 1.15, "truncated": false}
+{"id": "8a22f415f87da70dff58a30b7b6ec04bd3e973429cb75e9f9bbc624438370f10", "text": "1 | 8,999\n2 | 8,181\n3 | 818\n4 | 10,000\n5 | 1,001", "seconds": 6.23, "truncated": false}
+{"id": "8a9be0a4a6848db4bb99a30a4391bfff9438456ddd2effd3c48df8484ea3e392", "text": "UNCLEAR", "seconds": 1.21, "truncated": false}
+{"id": "8aaa3c7b6c5a53e939e957097836033df5764802e3e45559828721f8cd0b3070", "text": "UNCLEAR", "seconds": 1.34, "truncated": false}
+{"id": "8af225a40957cc05786f499b2385ce62db32bd2d2c0c4bbd9afdc9260b47778c", "text": "1 | 145,900\n2 | 132,636\n3 | 13,264\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 8.58, "truncated": false}
+{"id": "8b32422253ac697ebe6beb30f5015cf0f25bee715ec48f1806b24bb6f6101874", "text": "UNCLEAR", "seconds": 1.47, "truncated": false}
+{"id": "8b91643eaf73a164a09dcf94166b1ba8a0f4c5719ac63492ccfc1816eba8ce69", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 5.455\n4 | 60.000\n5 | 60.000", "seconds": 6.03, "truncated": false}
+{"id": "8bc4f434ba9ad30fe5b27fa1a57835ae35e486bf1eacb1ade1a5f423280d2bd7", "text": "Subtotal Rp 138.000", "seconds": 1.76, "truncated": false}
+{"id": "8be8482f188162c6a359a287487b54946aed9202d872d58cfc86510d1b0edfff", "text": "{\"answer\": \"<illegible_complete></illegible_complete>\"}", "seconds": 2.34, "truncated": false}
+{"id": "8bf3c5ae6d467de8113809d8a3bcb53d99563eadc2eb04d65138f4c4284a6f8f", "text": "Cuka Apel Tetes 1\n\n198000\n\n198000", "seconds": 1.93, "truncated": false}
+{"id": "8c5a870b8b0f2dfbc5d87bef1210f390ad41233d74012a70f43077989e2c2e52", "text": "1 | Rp. 91,000\n2 | 91,000\n3 | NOT FOUND\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 4.25, "truncated": false}
+{"id": "8c986c56b291aeb9195112ea1065290627944154a1ab2598c12e593e96379ee2", "text": "1 | 20,000\n2 | 20,000\n3 | NOT FOUND\n4 | 50,000\n5 | 30,000", "seconds": 5.55, "truncated": false}
+{"id": "8cef073827f6b67a36fb5e48604b14aa6ab2c56238f9cfa22940802a4593afeb", "text": "1 | Rp 138.000\n2 | Rp 138.000\n3 | NOT FOUND\n4 | Rp 138.000\n5 | Rp 0", "seconds": 10.34, "truncated": false}
+{"id": "8cf1d29e3f4f5062184427f85f47e4c62fe6ab84b40ad029a84b3d1c79215245", "text": "Total discount\nTotal qu", "seconds": 3.44, "truncated": false}
+{"id": "8d71807db105715a4b51ae724a59bf1adca8309aafc35da2e58fb709a78f5769", "text": "1 | 2.000\n2 | 50.000\n3 | NOT FOUND\n4 | 48.000\n5 | 48.000", "seconds": 8.52, "truncated": false}
+{"id": "8d9fcea2cd9e79a03cfccfdd3563726220aa5d3371c20b11b45bad60ae5fb52f", "text": "Mineral Water\n\n12987.00", "seconds": 1.53, "truncated": false}
+{"id": "8e456ef6cc49c2bbc04700e95400166f066e1c4d8d8ab8bcbf22bb83463e2588", "text": "1 | 10,000\n2 | 10,000\n3 | NOT FOUND\n4 | 10,000\n5 | NOT FOUND", "seconds": 5.44, "truncated": false}
+{"id": "8ea8ae9530ce513f3b6b369fc5c470e1ff9cb1f38c6a1f05afd7b9312f8cbc4a", "text": "SUBTOTAL\nDISKON\n\n68,180", "seconds": 1.93, "truncated": false}
+{"id": "8f0a3ead5e11797f6fa3fa153c784af68a59ed9835be3b19825d23376abf1582", "text": "1 | 23,000\n2 | 23,000\n3 | NOT FOUND\n4 | 30,000\n5 | 27,000", "seconds": 4.42, "truncated": false}
+{"id": "8f1599e5805dbad8a6dd45813e0f307222c7b8faabd961a6be2a222eec61459a", "text": "65.000 65.000", "seconds": 1.49, "truncated": false}
+{"id": "8f9bc37867a1110a9ec3839c5d9998e68ed6cbf7c4a410df8e6e2ca05cd1e853", "text": "UNCLEAR", "seconds": 1.64, "truncated": false}
+{"id": "9001db37925ab512af22b0d45252a1f1d71fb59556ab035af25555ee8c452bd5", "text": "1 | 47,000\n2 | 47,000\n3 | NOT FOUND\n4 | 47,000\n5 | 0", "seconds": 4.46, "truncated": false}
+{"id": "90902cd2468a9d8767960cd18b9414528901d2287eaebaf36602fe68362b546f", "text": "SUBTOTAL\n\n325,600\n\nService chrg\n\n17,908\n\n10% PBI\n\n34,351", "seconds": 2.76, "truncated": false}
+{"id": "90ef5f27403539fc49dae7a15710572aabc14a49ff369b125a1c4cc53e8fd588", "text": "UNCLEAR", "seconds": 3.27, "truncated": false}
+{"id": "91c0d56bde4a4df11f9b8956d66d85cdbf780079f323a76760737cc4db93df13", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 561,800\n5 | 664,329", "seconds": 5.59, "truncated": false}
+{"id": "925ac1811c5e5db6ab004c9b06063b8bfac12a134c20158e6622f97920d336bf", "text": "PB1 10%\n\n19,557", "seconds": 1.89, "truncated": false}
+{"id": "926080a2c0a1a8776ad64b7dc8a3e7fad383c4eb632f7125c2df8801a97b27f9", "text": "TOTAL 281,435", "seconds": 3.34, "truncated": false}
+{"id": "92930da76f55d583578d983fe6f942de5f5b22661ed7fb1342bac919c1ab694d", "text": "UNCLEAR", "seconds": 2.12, "truncated": false}
+{"id": "93834d74a938d9b5cec67df0e3d7d5e306dd474d2c86932a82f55e33840f2454", "text": "Subtotal\n\n316017.00", "seconds": 1.39, "truncated": false}
+{"id": "9386bfa4cd9d6f54e71d1732df55d52c01a6403edeacc5c7f1c6f62cb070776b", "text": "UNCLEAR", "seconds": 1.53, "truncated": false}
+{"id": "93b528a8e25cc29fae0214975a86e129d835cf86d2b1ef64c53c508130f61165", "text": "UNCLEAR", "seconds": 1.12, "truncated": false}
+{"id": "93cba76448adaa000a4e082488c0b4f1f18a8cdcfe6da24e42d5ff8e5b3d0e8c", "text": "UNCLEAR", "seconds": 1.74, "truncated": false}
+{"id": "941e36376ad796666fd5b5084dc0e3db6a5a42dc32e1a5a5e098642b4b0698fc", "text": "UNCLEAR", "seconds": 1.71, "truncated": false}
+{"id": "95e6b24c7d4817011e82ff77b2ffaf2fe89995b1303ffe6e6e2661e6db29f334", "text": "UNCLEAR", "seconds": 0.92, "truncated": false}
+{"id": "96914aeb77c33fa48b2a562daf3d56d82a914b4aaa669666c8b9436489596153", "text": "UNCLEAR", "seconds": 1.73, "truncated": false}
+{"id": "96afdebd424e21fd5140af7d70759c8c896c3b7b808f3efcbcd16af6e6297e5d", "text": "1 | 0\n2 | 230,000\n3 | NOT FOUND\n4 | NOT FOUND\n5 | 230,000", "seconds": 8.19, "truncated": false}
+{"id": "975b62f6da083b00552a70f4e6a364635a762726b2c3ec1c820456b058f67916", "text": "UNCLEAR", "seconds": 0.92, "truncated": false}
+{"id": "97c1fa6ce9eabcb87e46aafae57f1d5134f70a52423a9e948d4f4c1fab09ca8f", "text": "ASAM MANIS", "seconds": 1.21, "truncated": false}
+{"id": "9805ef0e818a116177681f3223f45f8d36dd3da63fcaa7c73ebaa820b97c833b", "text": "UNCLEAR", "seconds": 1.59, "truncated": false}
+{"id": "9807a6d8429c3c46062b2ea0bd4204c2029a6f7d38ec03ef0189df939eec2500", "text": "UNCLEAR", "seconds": 2.81, "truncated": false}
+{"id": "987ace98f08696660701003f4560410c81208dbbbef1941e66938ed8bf339373", "text": "1 | 3.000\n2 | 60.000\n3 | NOT FOUND\n4 | 57.000\n5 | 57.000", "seconds": 5.01, "truncated": false}
+{"id": "99428434e67eeae83f855ddb076185bc355ca2ca9d949b68a9bfe093979c956c", "text": "UNCLEAR", "seconds": 1.5, "truncated": false}
+{"id": "9a1e12fcf7377e07582a77e8553fafd5feb001c3351c520db10337e7a38ee8ec", "text": "UNCLEAR", "seconds": 0.86, "truncated": false}
+{"id": "9a46e5ce0ced95157a27166c68e7cbd302cfd561eba6398242bae0a32a2dc03f", "text": "A", "seconds": 1.45, "truncated": false}
+{"id": "9ad058f07ec601bd8e4e705c17a2185fbcfd3889a9de83ead22d01cb8c6ac19c", "text": "SUBTTL\n\n117,500", "seconds": 2.77, "truncated": false}
+{"id": "9adc0ef648a8275901f36e44eb231e8a11bbbb0ea1031878d0b25f213e104455", "text": "UNCLEAR", "seconds": 3.83, "truncated": false}
+{"id": "9bb71a4b67d225066775ec8abc5d75abac936716c9c8319e3ef98afa6845fbf9", "text": "Customer Paid Cash: Rp200000.00\nCustomer Change: Rp35000.00", "seconds": 1.71, "truncated": false}
+{"id": "9bdcdb5fe605db329ed887405789f8087ab0d8b53a2b72c827f25c75d3903af6", "text": "Change\n\n18,565", "seconds": 1.31, "truncated": false}
+{"id": "9c6ee03ea1097f7282120b0da2414acc083ea5d366ea87e4b656b218c5089a3e", "text": "TUNAI\n\n62,000", "seconds": 1.82, "truncated": false}
+{"id": "9d32cfdec3c14cf8ef3f400322577331b12cfe49caa915853e51220d32ec3c92", "text": "1 | 63,000\n2 | 63,000\n3 | NOT FOUND\n4 | 70,000\n5 | 7,000", "seconds": 4.9, "truncated": false}
+{"id": "9d3fefc6d200a8554a2511e180be53b2df4f27ac008594bdc3091c4cd40e7e9b", "text": "UNCLEAR", "seconds": 1.25, "truncated": false}
+{"id": "9d9ca7474190ddc1aa44d0201a557e1bfcddb910dba3a240dba6aa6f18eefdb2", "text": "UNCLEAR", "seconds": 1.58, "truncated": false}
+{"id": "9da37ae0d165146971e6dc62f9edc98edb55395d00611cfd9d0d67cbfa4b6318", "text": "1 | 0\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 47,000\n5 | 47,000", "seconds": 21.52, "truncated": false}
+{"id": "9dc751eea87a996a4ecbf4f102784fcd0556303eb9ad111cb9d13b32e9f346fd", "text": "Z", "seconds": 3.08, "truncated": false}
+{"id": "9e0b8ddfeea4aed7a272dd26a81f4db0d29f6567bfc929bca09e4b83885a24c5", "text": "UNCLEAR", "seconds": 3.58, "truncated": false}
+{"id": "9e77954382673314251e7dc3396b0171ab0a07bb43f5dceddc75073ddcb0e284", "text": "KACANG MERAH 10,000\nSUBTOTAL 10,000\nTOTAL 10,000\nCASH 10,000", "seconds": 4.41, "truncated": false}
+{"id": "9e9c228984867418ba70230ee0f1b69ed09c94392d35f32e709dbef6f21cf4d1", "text": "ICED TT\n\n: 20, 000\n\nICED GT\n\n: 22, 000\n\nCASH\n\n: 42, 000", "seconds": 5.25, "truncated": false}
+{"id": "9ededed55911b5b03d16e8455204c16b0cba595c049d0fe1c0922dee38d4f08c", "text": "V I E T\n\n1 TÅHU GORENG\n\n28,000\n\n1 CAKWE\n\n17,000\n\n1 PHO TAI CHIN (R)\n\n63,000\n\nP H O", "seconds": 3.3, "truncated": false}
+{"id": "9f5e9605e007bf2ddceca11272dd22771d4f5c309d9267c9ab93d165dd84aa4f", "text": "UNCLEAR", "seconds": 1.68, "truncated": false}
+{"id": "9ff3bcd7e56737327ec5ce427b63e0779a9b57a6a2c128887ddd5b1c2a4de787", "text": "UNCLEAR", "seconds": 1.24, "truncated": false}
+{"id": "a05628ccff41fe2cb666d749171dafbe5da5fdd440681059f0e2c5c38e109dbc", "text": "1 | 7.000\n2 | 70.000\n3 | NOT FOUND\n4 | 63.000\n5 | 63.000", "seconds": 9.32, "truncated": false}
+{"id": "a05b6398f3d3cfcff134595fb6d0359970a63aa26585b9b3b46e8f1514998775", "text": "1 | 29,500\n2 | 26,818\n3 | 2,681\n4 | 29,500\n5 | NOT FOUND", "seconds": 4.72, "truncated": false}
+{"id": "a0941554c558c11a5bcb3074b9896f0b4ca757a5017e94b227d0c35e51dc51bb", "text": "UNCLEAR", "seconds": 1.82, "truncated": false}
+{"id": "a0da45f99bb8790f86a74790e6149d5c85ca7e0f8aa002a8b1160334c7387e1b", "text": "1 | 75,000\n2 | 100,000\n3 | NOT FOUND\n4 | 22,728\n5 | 25,000", "seconds": 6.73, "truncated": false}
+{"id": "a0e778446cb60a9b8ef8306f95fd8b90ad72e171b3f1f800ccf270f49f5d5564", "text": "2\n\n20.000\n\nBUBUR GO\n\n40.000\n\nPUYUH GO\n\n6.000", "seconds": 1.88, "truncated": false}
+{"id": "a0f47f6c9bd7c3141e7302efd384b9436e1ffc073e7abf69f848c1657870e1ba", "text": "UNCLEAR", "seconds": 1.74, "truncated": false}
+{"id": "a0fc9cda46bde699efc54071798a0f36943ab60c6cb82a9eb3df04d481d3e2b1", "text": "1 | 13.000\n2 | 13.000\n3 | -\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 5.7, "truncated": false}
+{"id": "a1cbad3fba14c7e0be075771873c5ea8bd28dbeec5818e32cb4ee2b5cafc0e55", "text": "UNCLEAR", "seconds": 1.24, "truncated": false}
+{"id": "a23a5ccaa5b676c967e22541bcc4522e4ef9dda1b4caf857c6e7bd13c338d279", "text": "1 | NOT FOUND\n2 | 75,000\n3 | 6,818\n4 | 68,180\n5 | 75,000", "seconds": 10.84, "truncated": false}
+{"id": "a286d39bb0f95679ce2863bedebd30f833fc84dd7dcc0447b6f840b20e4e275c", "text": "UNCLEAR", "seconds": 1.92, "truncated": false}
+{"id": "a2f335a0080f17d633bbef5db9262d4568bc3d272bf3ae8544e549a83198eb0a", "text": "1 SAPO TH SEAFOOD 172,000", "seconds": 1.88, "truncated": false}
+{"id": "a32f9aad86fcf49a03ce124befbd67f1c4ef12daffc0d256ff779696ad943fa6", "text": "BIAYA TAMBAHAN 0\nPAJAK PPN 10 % 0\nPAJAK 0 % 6,818\nBIAYA CC 0\nPEMBULATAN 0", "seconds": 4.32, "truncated": false}
+{"id": "a3a4f8f075831585f77efd8022d5c98995a00424f8f18fb018aecbc586c46e94", "text": "UNCLEAR", "seconds": 1.72, "truncated": false}
+{"id": "a4981550e288596694582f498a9fd4a23a84aca90522c046d687e492b1e79762", "text": "Kopidegit", "seconds": 3.94, "truncated": false}
+{"id": "a5495b27cb77c3a2d99675075cb1abfc530d7b7d6bee2bcfcf98bc178dad4a45", "text": "1 | 17,000\n2 | 17,000\n3 | NOT FOUND\n4 | 20,000\n5 | 3,000", "seconds": 4.9, "truncated": false}
+{"id": "a6023221add398adb63a333d49430e915b9ca7cc90bb9a82da07963847f4539e", "text": "2 Tahu Isi 78,000\n5 Tea 30,000\n1 Kepiting 7-8.4ons - Chilly 0.7 297,490\n1\n1 Udang Telur Asin - Regular 47,500\n1 Kailan 2 Rasa 45,000\n1 Mantau - 2 pcs 25,000\n2 Sweet Tea 16,000\n7 Nasi Putih 42,000\n1 Mantau - 3 pcs 37,500\n\nTotal Item 9 Total Qty 21", "seconds": 21.72, "truncated": true}
+{"id": "a67b7d12ba962334addc7cc9d7974e029386657cc71ff548a3ca165cc2165733", "text": "UNCLEAR", "seconds": 1.77, "truncated": false}
+{"id": "a682d91fbfb7222d4035181feb17ae24ff2d9296ff95cc29743456e4bcf6aa08", "text": "UNCLEAR", "seconds": 1.46, "truncated": false}
+{"id": "a6fd25c81cbf03320d9b089a1aea6f5f15dcd583c26dcb201792953c47a27fd4", "text": "ITEMS 50", "seconds": 1.59, "truncated": false}
+{"id": "a70c059224b8bf7631f05cdd6eadf8014aafdc0e2b05833905f7602dbe10629a", "text": "UNCLEAR", "seconds": 1.49, "truncated": false}
+{"id": "a788fef937424f2b1f50794c627e4ab524865cdfba9a2107140c418187efe759", "text": "UNCLEAR", "seconds": 1.67, "truncated": false}
+{"id": "a7cfcdfa6cbf443b836b08128ca2c812064d6fd892d5d3b830c26376998d61e0", "text": "1 | Rp35000.00\n2 | Rp200000.00\n3 | Rp15000.00\n4 | Rp165000.00\n5 | Rp165000.00", "seconds": 5.44, "truncated": false}
+{"id": "a7f5f9cacf275a5172b78ae6f4cc602c69a4239bc7c8845a81e95f145d066a8f", "text": "BASO TAHU *46000", "seconds": 1.73, "truncated": false}
+{"id": "a7f8f3a70c6aa87831f26b23f27a597548717c8ec9c4a7cb772929f440ec7600", "text": "UNCLEAR", "seconds": 3.36, "truncated": false}
+{"id": "a8108ddece9e568c55da7986c0cfdfa43c96543e23816fed08da59ba4ecc8b1c", "text": "UNCLEAR", "seconds": 2.31, "truncated": false}
+{"id": "a818f4550dcb4af5edbb364805abb343c8cd0658e9687a16289e49298293e58a", "text": "UNCLEAR", "seconds": 1.16, "truncated": false}
+{"id": "a88447574e2bccd0db2f6d03550a08a5abfb015a1d7de7475b57c25701159e77", "text": "UNCLEAR", "seconds": 2.24, "truncated": false}
+{"id": "a8a0f09da6b22cedfd702eb60d86368768f48391aa6832ee4d850bd9a293471a", "text": "3002-Kyoto Choco Mochi\n\n14.000 x2\n\n28.000", "seconds": 2.04, "truncated": false}
+{"id": "a8c7c08413894f91d6cdd28ae159347c20c4635078f2a63e35d823e40502d1e5", "text": "1 | 19,500\n2 | 17,727\n3 | 1,773\n4 | 100,000\n5 | 80,500", "seconds": 16.05, "truncated": false}
+{"id": "a8ddfe87ea2ade0b2364d6bc5abbaaa37ff86972c1d7f83b28b594f410146c2f", "text": "UNCLEAR", "seconds": 1.63, "truncated": false}
+{"id": "a984157a5c1f8046f124dd0a6900e6191c4d20fab42a617ea600afafafb4c461", "text": "SVC CHG 6%\n11,070", "seconds": 1.91, "truncated": false}
+{"id": "a9d932c2e73c32a3a08c6cbb74502cc4a12a27edfd7597f5a1855d94074b865e", "text": "UNCLEAR", "seconds": 2.28, "truncated": false}
+{"id": "a9e376bb52f5167db9055e1b2064379d4299ccc6925899ba38797bbe4f7d9302", "text": "UNCLEAR", "seconds": 1.5, "truncated": false}
+{"id": "ab5e51f8248a6b5dd480d0fde9baf79ee241076cc2ce631ecb8cea6e32889f4c", "text": "UNCLEAR", "seconds": 1.17, "truncated": false}
+{"id": "abe72ea8f5e83ae847fef881cb35bf1907053016cc26cb54713344fcdc85cb2a", "text": "UNCLEAR", "seconds": 1.38, "truncated": false}
+{"id": "acd906dacf875fc77287e1290612df1ac603e285322c12af677ff8ecc02705c2", "text": "=*MEDIUM*=", "seconds": 1.46, "truncated": false}
+{"id": "ad49346ae2176df36918b0a5c3637742f1f02892911c519b51075ebd2be1bc0d", "text": "ET\n\nTO", "seconds": 1.94, "truncated": false}
+{"id": "ad5452ab68996fba20a3f8a337c8a15776bfa879cec17bb30faffff2f1178c4d", "text": "UNCLEAR", "seconds": 1.47, "truncated": false}
+{"id": "ad559a36c04a907d93bb7ee1a1d2af79eb9f98a470140bd4cf4eabfdb32bd313", "text": "0 x1 0", "seconds": 1.56, "truncated": false}
+{"id": "ad9e5ba306a8d12ec484875bd36fcb1825fc1447e4fb46442b198c6ad22c1f52", "text": "1 | 80,000\n2 | 100,000\n3 | 1,773\n4 | 17,727\n5 | 19,500", "seconds": 19.11, "truncated": false}
+{"id": "ae7e5cf818ce8e3c6675160052f120f40b4eb6794ca02d17cb8297bfe029e1e3", "text": "1 | 25,000\n2 | 22,728\n3 | 2,272\n4 | 100,000\n5 | 75,000", "seconds": 3.8, "truncated": false}
+{"id": "af1491d07865c50b1be2bbd085a7c788fd08e529165ff742682777170c9c6c3d", "text": "UNCLEAR", "seconds": 1.25, "truncated": false}
+{"id": "b00422acff6cd1f693f4d2a6e7d8f96b19a69516cd536decc15210b732b15abf", "text": "1 | 72,000\n2 | 100,000\n3 | NOT FOUND\n4 | 28,000\n5 | 28,000", "seconds": 6.87, "truncated": false}
+{"id": "b04f2a5bf08d1214b4121bfe9eb055618457455c0614a537e15e11dc32e29059", "text": "<img alt=\"Solania logo featuring a stylized 'S' and 'A' with a circular emblem above it.\"/>\n\nNo\ntraining\nCustomer\n\n<table><tr><td>(TA) NASI ORG TERI\nMEDAN</td><td>4</td><td>165,460</td></tr><tr><td>(TA) BIHUN GORENG\nSEAFOOD</td><td>1</td><td>40,456</td></tr><tr><td>(TA) KWETIAW SEAFOOD\nSIRAM</", "seconds": 18.12, "truncated": true}
+{"id": "b07b439b82dec91e8c3662fbe0b55f87f55c5e2b963967bc3cc4e38546470ed4", "text": "1 | NOT FOUND\n2 | 10,000\n3 | 818\n4 | 8,181\n5 | 8,999", "seconds": 6.29, "truncated": false}
+{"id": "b0d4ff2aba343c689b005b2693fe139bb0173498f54fa19a20433248d85223d4", "text": "UNCLEAR", "seconds": 1.2, "truncated": false}
+{"id": "b16615d78dbde430a96375fabfb6373b0837d20239bf68120e2bf236cd3fac7c", "text": "1 | 664,329\n2 | 561,800\n3 | 42,135\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 4.28, "truncated": false}
+{"id": "b16c99d51d271a79c950042a8aa448d7ba6a98871aba411be512e90755c56c2d", "text": "UNCLEAR", "seconds": 0.9, "truncated": false}
+{"id": "b194ad5dfcc9359ce6c308fe6c8971c1705fba606ab343ce5d003146bd3ca4e0", "text": "1 | 54,000\n2 | 54,000\n3 | NOT FOUND\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 5.09, "truncated": false}
+{"id": "b1db58597ff9b0050adc233311d7a34609312d00a94fa9915f62bebe00e70d4f", "text": "UNCLEAR", "seconds": 1.18, "truncated": false}
+{"id": "b23140188748567cd3d497ef3dfa298e426689e0439f99e802944eb4c006dc1c", "text": "1 | Rp.118.000\n2 | Rp.118.000\n3 | NOT FOUND\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 11.17, "truncated": false}
+{"id": "b282b4321af212287478020a4618cd51da65feb69815a7c31c60a5604053d3bb", "text": "==LARGE==", "seconds": 1.28, "truncated": false}
+{"id": "b3b1f0f49c41ae509d08ce3c236b4a01f8b1ddd62044fac41dc98efe24077807", "text": "1 | 91000\n2 | 17500\n3 | 46000\n4 | 27500\n5 | 91000", "seconds": 3.75, "truncated": false}
+{"id": "b42d313829b5691637669b0b5767ba5b7486be880154ea710779adea3fc45d39", "text": "UNCLEAR", "seconds": 1.22, "truncated": false}
+{"id": "b48b1a50139cb89588c0b1e4f71fbeec3ea3803af0f06393c47b9a2bd0e6ec14", "text": "1 | 156000\n2 | 156000\n3 | 156000\n4 | Rp. 0\n5 | NOT FOUND", "seconds": 7.16, "truncated": false}
+{"id": "b576ec1ef79ed309eb2375f9355425274e3756b186692d7f0df5bc78b1429e99", "text": "UNCLEAR", "seconds": 2.58, "truncated": false}
+{"id": "b60c361bfcec8987fcdb4be9b7d33b6fce73c978f7598e1e95f3be5bd2becf30", "text": "1 TEA\n\n11,000", "seconds": 1.62, "truncated": false}
+{"id": "b70b41fd74cfae6e19a380168b574bd610620c5a755a69e75b4cfc6d3bb78cdf", "text": "UNCLEAR", "seconds": 1.47, "truncated": false}
+{"id": "b72a3d20760fa6c2ad9da5885f3f7d83ea9ce46c62e64da8d4f8f5871aad8e41", "text": "UNCLEAR", "seconds": 1.24, "truncated": false}
+{"id": "b74870a2b6123ecd230f4008d77901307b5f4896eb4c1a907ec85f3967505dcc", "text": "UNCLEAR", "seconds": 1.52, "truncated": false}
+{"id": "b7b71ca799a1ad758aa0ff7875a34a5ff66c98ad85687c34b286b09a0dba92df", "text": "2 FOCAL 3 111,000 222,000", "seconds": 4.46, "truncated": false}
+{"id": "b7c3745b98793295fae451c4b253b0fa2a28b1d5864db1ec519755c60d8b94e3", "text": "1 | 26.000\n2 | 50.000\n3 | NOT FOUND\n4 | 24.000\n5 | 24.000", "seconds": 6.44, "truncated": false}
+{"id": "b870e3a2ea347b3b2a7b4252d2102d5831a9c3a27943e9a4bcf00bf56a639d5e", "text": "פ", "seconds": 3.77, "truncated": false}
+{"id": "b89c01731b48040e3e226d455c448584600fc674d4314330fab1207e69abbb08", "text": "1 | 60.000\n2 | 100.000\n3 | NOT FOUND\n4 | 40.000\n5 | 40.000", "seconds": 6.77, "truncated": false}
+{"id": "b8f872409e9af5701f2df2a3d011c528c8a01d2b9c5d273e78455f9e9ca9dc41", "text": "===LARGE===", "seconds": 3.99, "truncated": false}
+{"id": "b93d342901b9eeb8a9584d70d4e6f4c3d1095afebc54bde17dd7f9a2bc9614f2", "text": "1 | 52.000\n2 | 46.636\n3 | 4.664\n4 | NOT FOUND\n5 | 700", "seconds": 5.23, "truncated": false}
+{"id": "ba295f341ce2569faf65c369d8dbed169fdb8dc5aa3aaf1d32f4506f3c83fc7c", "text": "SC 71", "seconds": 1.72, "truncated": false}
+{"id": "ba52d6ac2491f9d1e66afe03421479bfbcb85645a5b68e722d582bd54363946d", "text": "UNCLEAR", "seconds": 2.65, "truncated": false}
+{"id": "bb2026e0b26361889eb625075e3acbb699a843f8fe2e85f32bd90edc51fa3431", "text": "UNCLEAR", "seconds": 1.47, "truncated": false}
+{"id": "bb64e673ec58cdddd2001935d9d2765c85882b9c65ae9e1bc5a5ddbab6767401", "text": "UNCLEAR", "seconds": 2.36, "truncated": false}
+{"id": "bbd8e53062b504a43e8691dff16d17a050310e2c248d545772c3c10ebd4239ba", "text": "1 | 22.000\n2 | 22.000\n3 | NOT FOUND\n4 | 25.000\n5 | 3.000", "seconds": 4.65, "truncated": false}
+{"id": "bc175cf7e538bdeb379f4730aa4132580fb6302138ac81b4e69a1133b59ce42f", "text": "UNCLEAR", "seconds": 1.41, "truncated": false}
+{"id": "bc81e4065946c301f7a91ef447cbf80c777dc69e2784eb16ca259604ebfb40d0", "text": "41,000\n0\n\n1 BBQ Chicken\n1 - Tidak Pedas\n\n41,000\n41,000\n\nITEMS :1\nTotal.....\nPay Cash 50,000 Change :9,000", "seconds": 3.73, "truncated": false}
+{"id": "bd6a8f55af83e37b1c24c0e5e6f2e3f26206d2b1262552d5636fd34601d2173f", "text": "1 | 26,000\n2 | 100,000\n3 | NOT FOUND\n4 | NOT FOUND\n5 | 74,000", "seconds": 6.23, "truncated": false}
+{"id": "bd8270b50db6245a2fea5c39ceac24cd1bad5e18a53e5515254ccdd70cda0d59", "text": "UNCLEAR", "seconds": 1.98, "truncated": false}
+{"id": "bdcd77a9e51850b9133edef8b69d6accb312dbacc4a1866deb5bac321757d93b", "text": "1 | 30,000\n2 | 100,000\n3 | 6,364\n4 | 63,636\n5 | 70,000", "seconds": 12.83, "truncated": false}
+{"id": "be16440baef1010cefab6318a3c5e242e849872a96dfd1c627f3769be5dd9f8e", "text": "NON TUNAI\nKEMBALI\n\n0\n75,000\n0", "seconds": 2.03, "truncated": false}
+{"id": "be1f13c30710fed65d9b8350513c5832f68f75e37df1841cebf06c23fd1232ee", "text": "1 | 16,500\n2 | 15,000\n3 | 1,500\n4 | 50,000\n5 | 33,500", "seconds": 5.11, "truncated": false}
+{"id": "be4462ec6c070a4489aa7663ef0e40ed7621e9200608ae623b03b08f7f07d366", "text": "UNCLEAR", "seconds": 1.52, "truncated": false}
+{"id": "be68f03b2ec62e72f6292f7a0e6b988906639a9fcd3af67e21e06b62c1a680c1", "text": "1 | 30.000\n2 | 30.000\n3 | NOT FOUND\n4 | 50.000\n5 | 20.000", "seconds": 6.02, "truncated": false}
+{"id": "be6c81172525d3893f492a9aabdf18300d1c68a800bdd13836e0f3a19ff83f07", "text": "UNCLEAR", "seconds": 1.61, "truncated": false}
+{"id": "bea9e1ace1076970ae08346bd0508bd0f305dabff2ab4540d41aa68fc3d0bb79", "text": "<table><tr><td>Phil 10%</td><td>30,365</td></tr><tr><td>fe Rounding</td><td>334,011</td></tr><tr><td>Rounding</td><td>-11</td></tr><tr><td>Total</td><td>334,000</td></tr></table>", "seconds": 4.81, "truncated": false}
+{"id": "bf78fc4d4db9a9f3dcb10d55e0f75e58a5418fe2d1d25858020dd53f9b426875", "text": "UNCLEAR", "seconds": 2.46, "truncated": false}
+{"id": "bfc1d9433925385412d0b71df563068aa573a3f5f0ce7592cabade8a627fe570", "text": "UNCLEAR", "seconds": 2.05, "truncated": false}
+{"id": "c0c13369693a74a5e0a6b71e1e04c2ffe0e8b063e82cfb2619fc1e0f91f6561e", "text": "Nasi Cap Cay Porsi B", "seconds": 1.46, "truncated": false}
+{"id": "c10823f7efd50172f881e27b6dafc44d97efb579f8a8e5b2641be574b4e9ae5b", "text": "1 FL-Xmas 30 Off\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1", "seconds": 4.75, "truncated": true}
+{"id": "c15487b90792a03deeaa895db6b2d2825e6a34c79bd14650f43ca8b7ca344648", "text": "UNCLEAR", "seconds": 1.25, "truncated": false}
+{"id": "c17cbdfa8cf0a44320f427a7eb0c609c8a095e50f1f309c913f49ac131921edb", "text": "1 | NOT FOUND\n2 | 100.000\n3 | 8.500\n4 | 85.000\n5 | 93.500", "seconds": 4.43, "truncated": false}
+{"id": "c202c2d1c523f3ea4f8d3ae050fda5f166f9593ac033a5e7d84101bf5ef5a14e", "text": "1 | 281,435\n2 | 238,000\n3 | 17,850\n4 | 200,000\n5 | 18,565", "seconds": 9.55, "truncated": false}
+{"id": "c27fd44198a0cf9f5ab6ecdd6295c5d80f1d930fdff2a3d4ae31b9da997b4960", "text": "Total: 19,500", "seconds": 2.4, "truncated": false}
+{"id": "c2ab24ffaab9ffa576169e86c6fafd350661b8afefeb2abf74c3cdd08dbe9d2e", "text": "UNCLEAR", "seconds": 1.46, "truncated": false}
+{"id": "c2b928ff51ea4484f45392a5ca412001e9f6712fe656c0081e7e4a9b3a2ca91b", "text": "1 | 40,150\n2 | 36,500\n3 | 3,650\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 4.72, "truncated": false}
+{"id": "c3252acfd5653e9222592fd590b43cedb647178ef78f1352d4a5aa7a4197db3d", "text": "Subtotal: 17,727\n\nFBI: 1,775", "seconds": 2.13, "truncated": false}
+{"id": "c34f7261bb5f12f54e4948b4a1523a483ed27408e744a94c7a564329bc31a704", "text": "UNCLEAR", "seconds": 1.66, "truncated": false}
+{"id": "c354d12174e194f01197b4690ab2d507b7994e84a02786167150328a08cff9fd", "text": "UNCLEAR", "seconds": 1.58, "truncated": false}
+{"id": "c3feadd904cb3ed616cfe14acda3f0489fa65c57a6a66e116daf564f3f9a5577", "text": "UNCLEAR", "seconds": 0.94, "truncated": false}
+{"id": "c456464e95d3f5fbe4a11e45021be911519e03f562247abc807458c486a013e4", "text": "1 | Rp 0\n2 | Rp 138.000\n3 | NOT FOUND\n4 | Rp 138.000\n5 | Rp 138.000", "seconds": 5.06, "truncated": false}
+{"id": "c4571cf8dadb1ffa1d85657bf48b033ae2584aeeeab08bcc39cc9468161aad1e", "text": "UNCLEAR", "seconds": 1.41, "truncated": false}
+{"id": "c4ab4ebb0f5e56cdf30603af92fde0c8a4efa12d0abc6279baac094e54d3a8c3", "text": "1 | 140,063\n2 | 119,000\n3 | 8,330\n4 | 140,063\n5 | NOT FOUND", "seconds": 4.75, "truncated": false}
+{"id": "c52d0989a4ea4bad6e83d8f1927c21dabcafb91ab56b7b1ef566cff7bbd1e83e", "text": "Bumbu Kaldu Ayam 1\n\n36000\n\n36000", "seconds": 2.35, "truncated": false}
+{"id": "c583318b30750302be8e6191cf048928f6afb6c5002a4a9222529ef993c439b0", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | NOT FOUND\n5 | 9.500,00", "seconds": 24.72, "truncated": false}
+{"id": "c619cedd46ead18aa0467cc4f42f24d0577da336a282bb174e11bd685b5d6b15", "text": "UNCLEAR", "seconds": 5.81, "truncated": false}
+{"id": "c648a1c3448f5392355daa57aca2f400e487fd07d9ae5d5edb5e5d60a5a1c1ba", "text": "R9\n\nSUB TOTAL\n\n194,000\n\nDISCOUNT\n\n19,400", "seconds": 2.83, "truncated": false}
+{"id": "c68baf82dc16c76c1883c9ab700ebbfda256311d058c89886f4887ee1c551619", "text": "esar", "seconds": 2.8, "truncated": false}
+{"id": "c6cc15a6251fd19185121513e405edab3fbdfcc37ec25257d5f5750501dedf4e", "text": "UNCLEAR", "seconds": 3.39, "truncated": false}
+{"id": "c814a7c606b7a7a1a312b0b2dc65cb1bf8762e5bc3a53a4e7aa37d75ac083554", "text": "2 4.000 0.000", "seconds": 3.04, "truncated": false}
+{"id": "c82f20379a56c815ff6ee93c2a83bc4b566c094d364ff85faaec038f2a03e076", "text": "UNCLEAR", "seconds": 0.88, "truncated": false}
+{"id": "c85b263dacb78cbbb198f838f9c7ed196db852d5d9bdf32cd304147078bbaa22", "text": "UNCLEAR", "seconds": 1.22, "truncated": false}
+{"id": "c8e7e889a8a6638f0e77d4c0ba65d3c8473ec203d96a0bada862c34b54609623", "text": "UNCLEAR", "seconds": 1.23, "truncated": false}
+{"id": "c9c383b1748774e4a16817bd35733348ab765ab25a41b889d2728dcae10b1cd1", "text": "Total Item: 4", "seconds": 1.26, "truncated": false}
+{"id": "ca740ec9b31910d16446db1375fb88875d8149ec78339bac27e1fb123d53fec4", "text": "UNCLEAR", "seconds": 1.22, "truncated": false}
+{"id": "ca760161904abac1ac94915f96c553a52e47f85eea978e0f43f1a5c504b7f281", "text": "<table><tr><td>Chicken Maryland</td><td>47619.00</td></tr><tr><td>Cappucino (Hot/Iced)</td><td>30303.00</td></tr><tr><td>Naga Lychee Juice</td><td>34632.00</td></tr><tr><td>Cafe Latte</td><td>30303.00</td></tr><tr><td>Hot Chocolate Marshmallow</td><td>30303.00</td></tr><tr><td>Chicken Cesar", "seconds": 4.66, "truncated": true}
+{"id": "cafd0330a30229e3fed1bc9535de19bc91b1055ffc1c7c321f4c82f19106d2e3", "text": "+Ice", "seconds": 1.41, "truncated": false}
+{"id": "cb3fba2ab6926d5b48420f91d3156cfe9c334fe6ad8f6380049d95d8824f5237", "text": "1 | 5C,000\n2 | 104,000\n3 | NOT FOUND\n4 | NOT FOUND\n5 | 54,000", "seconds": 3.62, "truncated": false}
+{"id": "cb474e568c2c643c8e10aa281b034c2c62ef31c2a0532d4e4c2f9f0462577c04", "text": "A", "seconds": 1.86, "truncated": false}
+{"id": "cb5347a403ca39d4b1d30371f98273f2f9044c61d751a08f35e0325072e24933", "text": "Tunai\n\n156000", "seconds": 2.57, "truncated": false}
+{"id": "cb683b7f8b2699c1b2c6615f1d0199737aa66abbd7f566fc648e9922f2d6a53b", "text": "UNCLEAR", "seconds": 1.42, "truncated": false}
+{"id": "cbb659058512dbf45ca8e3fa2b167fff2686e7716813d7cd7e83ccbe966d31ba", "text": "UNCLEAR", "seconds": 1.24, "truncated": false}
+{"id": "cbe364f38d3cd5d296b46e993ba1f828b040e369afadcf5230f7786c8867c4a6", "text": "1 | 50.000\n2 | 50.000\n3 | NOT FOUND\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 4.44, "truncated": false}
+{"id": "cc78090ec8cfc04e813538aaf05b9317aef116a162915ebe9fa2de9d05621bd3", "text": "Sub Total\n\n156000", "seconds": 1.78, "truncated": false}
+{"id": "cd5ccf6d68785bb8fff04bad71a7752dddd1d626352abeb15cae870ce0ebb3b8", "text": "UNCLEAR", "seconds": 0.9, "truncated": false}
+{"id": "cda943e22dabdd0d2f4b9d51663494d280435644faa38ad831a8ef5cfb6fe85b", "text": "UNCLEAR", "seconds": 2.35, "truncated": false}
+{"id": "cdbdf72c6abec8991ef6bc5fd891eb3873cbbfc6c6ad51feb86cc01841791bb1", "text": "A ijungan", "seconds": 2.45, "truncated": false}
+{"id": "ce42c5b1b923b0ea030ad90088542be8f1ef18bad5d85edbf5025a19daaea721", "text": "1. NOT FOUND\n2. 31.000\n3. 2.818\n4. 28.182\n5. 31.000", "seconds": 8.03, "truncated": false}
+{"id": "ceae4f44e11d38a3a900899dc2ac75f65d59280b7d0bfa829b64c639d44a6aab", "text": "UNCLEAR", "seconds": 1.12, "truncated": false}
+{"id": "cf95daf90c49eb35997c145ebd0225517f3746b867d6accc2bc2c1afa6c6259f", "text": "UNCLEAR", "seconds": 1.4, "truncated": false}
+{"id": "cf9c6b83162af95e65e033621ad127c19e488cd84b7455fa433a35b9aeb3b2b7", "text": "UNCLEAR", "seconds": 5.46, "truncated": false}
+{"id": "cfdcc86ef3e7de31ed1311bd80faa260507d79861e9d102b4b323e91048aac29", "text": "UNCLEAR", "seconds": 1.14, "truncated": false}
+{"id": "cff4a8b705b6d35397da60bb50def2df3d7eab824bd77bc9d3ddd8a81171f91a", "text": "UNCLEAR", "seconds": 1.62, "truncated": false}
+{"id": "d099677fc82bb7d6348ae35b4e748623622adcd8f11531cc7975da39a7e2bb46", "text": "TOTAL\nCASH\nCHANGE\n\n230,000\n230,000\n0", "seconds": 3.55, "truncated": false}
+{"id": "d1a848718d76041eeae60bacc0efca0248cf420058caf6db53a0f6fcbcac764d", "text": "1X 3500\nTALAM UNGU 6,500\nDISC ITEM -40.000%\nAMOUNT -2,600\n1X 3000\nAREH - AREH 8,000\nDISC ITEM -40.000%\nAMOUNT -3,200\n2X 9000\nLEMPER 18,000\nDISC ITEM -40.000%\nAMOUNT -7,200\n1X 0\nHIKA SEDANG 0\n1X 0\nPLASTIK KECIL 0\n1", "seconds": 7.06, "truncated": true}
+{"id": "d1b3d3a46d3604e9f00d2ee7a2884672a58528d6c17780fe3a831f54a1ee3a40", "text": "UNCLEAR", "seconds": 1.73, "truncated": false}
+{"id": "d1df87931b0be856808c8c70eff23619e3b25f3f23aca84a812c53ff7c85337f", "text": "1 | NOT FOUND\n2 | 22.000\n3 | NOT FOUND\n4 | 22.000\n5 | 22.000", "seconds": 25.6, "truncated": false}
+{"id": "d31553cb9846e39b1765e8fa41f4670ba1bbbcd9700cd2f55ad17d300924511e", "text": "1 | 30.000\n2 | 50.000\n3 | NOT FOUND\n4 | 20.000\n5 | 20.000", "seconds": 5.61, "truncated": false}
+{"id": "d35a462b7e6e9194c4a83ee7299f85ac1acee2909daef04e2b7f0335d8200c14", "text": "NASI PUTIH *12000", "seconds": 1.98, "truncated": false}
+{"id": "d45733fcb6a6b9b977e85c5234f3fe2bf6a0e91ace1028986a922cda2719c181", "text": "UNCLEAR", "seconds": 1.42, "truncated": false}
+{"id": "d519dd389cd42f021c371c50aac9e190c53e2871191581e1457b7978f51e7f1d", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 5,600\n4 | 56,000\n5 | 61,600", "seconds": 4.27, "truncated": false}
+{"id": "d59aded84d528efb980479e58173ba354705463dda5f8b6b03816c085093a307", "text": "1 | 39,500\n2 | 100,000\n3 | 5,500\n4 | 55,000\n5 | 40,500", "seconds": 5.65, "truncated": false}
+{"id": "d5d4313920dad4262368d6e8a4116a9eabf22a0fe81a265c21d49c840bf3aad2", "text": "UNCLEAR", "seconds": 3.22, "truncated": false}
+{"id": "d63b90e7f7379bc30633a65435032d7bb14d30f872bc349dc61712313cbfb892", "text": "9.500,00\n\nx1\n\n9.500,00", "seconds": 1.66, "truncated": false}
+{"id": "d68e497a04de2bf8830d9b2069c63aae1827760d33891158f678865d791aca24", "text": "UNCLEAR", "seconds": 2.04, "truncated": false}
+{"id": "d69feb5a43d54180a366a150e1bd1b44e9d8ab85f3900cc9e0f45adb4f3e2a13", "text": "UNCLEAR", "seconds": 1.9, "truncated": false}
+{"id": "d6c4e3f0445be6b20d922c624a357edc6e8488cb068d011133f907f87a7430e8", "text": "1 | 18,565\n2 | 200,000\n3 | NOT FOUND\n4 | 238,000\n5 | 281,435", "seconds": 5.93, "truncated": false}
+{"id": "d70b8222c054a0765fd060798a21f4ad43c81c9fa566759de82c2a5f3e0f47c7", "text": "1 Pecel Komplit + Nasi 42.000\n1 SOTO KUDUS 47.000\n2 Mineral Water 18.000\n\nSubtotal 107.000\nServi Charge 5% 5.350\nPajak Rest 10% 11.235\n4 Total 123.585", "seconds": 5.92, "truncated": false}
+{"id": "d716665a0c0f9d92d137999127febc181ed81dc06609eedcf1e8a19764b02e24", "text": "1 | 50,000\n2 | 45,455\n3 | 4,545\n4 | 50,000\n5 | NOT FOUND", "seconds": 5.16, "truncated": false}
+{"id": "d727120f2a8017633417e6c6289848429fbd93acb21c241c401b366558c6f554", "text": "1 | 21.000\n2 | 21.000\n3 | NOT FOUND\n4 | 30.000\n5 | 9.000", "seconds": 3.07, "truncated": false}
+{"id": "d7d56a1759b1d289f1c5f2afb0fcb37b59d377bf85b957c8ad57a083bf3c0ef6", "text": "1 | 0\n2 | 40,000\n3 | NOT FOUND\n4 | NOT FOUND\n5 | 40,000", "seconds": 17.99, "truncated": false}
+{"id": "d83261a931215465fff259e8886db1cfb9600ec8a97a0f4110963315c06bd222", "text": "UNCLEAR", "seconds": 1.2, "truncated": false}
+{"id": "d88a731c7aa58c0550547710defc066c186b0023789fccc2ff51f71632230053", "text": "UNCLEAR", "seconds": 7.01, "truncated": false}
+{"id": "d88e07f56346683333dde27cb42e1a1b4caf24ca1c6527b061a412d420168715", "text": "UNCLEAR", "seconds": 0.99, "truncated": false}
+{"id": "d8c1675b64a48628d55df151edb853a8f9c719aaef54103dde1cbd8678101645", "text": "UNCLEAR", "seconds": 8.59, "truncated": false}
+{"id": "d8f4cfadc7ead0bb33b79ccf03948b670888b8d8a9d51068381816f1df058111", "text": "1 | 93.500\n2 | 85.000\n3 | 8.500\n4 | 100.000\n5 | 6.500", "seconds": 3.82, "truncated": false}
+{"id": "d90169a59c6dcfe3ff6d175073c0fdee9ad3f5600f95884162ccfc3ad643a3ab", "text": "UNCLEAR", "seconds": 1.65, "truncated": false}
+{"id": "da08771db96f8bce0c9697c02ba745d7bd52663a8ff13cdce33fc1dd31b159f8", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 198000\n5 | 200200", "seconds": 7.93, "truncated": false}
+{"id": "da51a0a649ee668dfe4acbdd810fd296726e2cb0dd47e3de2195581f7e6af289", "text": "PBI\n\n25,585", "seconds": 1.32, "truncated": false}
+{"id": "da6e1b8b52005a423bca96b66a006c997647f318e6a41e870d01fe35ef4bbb3a", "text": "2005-CHEESE JOHN", "seconds": 1.69, "truncated": false}
+{"id": "da92801a1ccd1347130d88058353cd0b245cfabf3fca92cb1b96127c5f1b17d2", "text": "6001-Plastic Bag Small", "seconds": 1.58, "truncated": false}
+{"id": "daea2d7e3051ebd37e7f9d3ee47dbd65fec488cdc35c6a19548aec215483c560", "text": "UNCLEAR", "seconds": 3.02, "truncated": false}
+{"id": "db658a2fb2d8c83ec5ce1f7b9a39c153a8672538a82a5f2cf2c04ae02cca3000", "text": "UNCLEAR", "seconds": 2.41, "truncated": false}
+{"id": "db6bdc9f6b8497329d7ec3cb4d4a4148a69a0e843dd0cc6fd01d628eacbd2381", "text": "1 | 31.000\n2 | 28.182\n3 | 2.818\n4 | 31.000\n5 | NOT FOUND", "seconds": 4.17, "truncated": false}
+{"id": "dbc34bd1f52da74e7c3a32b070fa29e1b6b7cd258b5897df7fe80a4f03f99981", "text": "UNCLEAR", "seconds": 1.42, "truncated": false}
+{"id": "dbef5478e662dd081c29768fec2077698a983e61d285fb0527abb46cea460d26", "text": "1. Change given back | 0\n2. Cash received from the customer | 120,000\n3. Tax amount | 0\n4. Subtotal | 120,000\n5. Total amount to pay | 120,000", "seconds": 5.41, "truncated": false}
+{"id": "dbf0988f61050ac8026cb65c3195b696dcaf413de92c328f7f45b16594de1b2a", "text": "KB", "seconds": 1.71, "truncated": false}
+{"id": "dc0cab6d8f6677eb73f6596879d000af80b1e33eeb6c6d9339db79c3b94b40d6", "text": "1 | 4,000\n2 | 50,000\n3 | NOT FOUND\n4 | 46,000\n5 | 46,000", "seconds": 6.64, "truncated": false}
+{"id": "dcaacc508ff3455161fd14106b3886a480871409cebafadec1f54305cfbb7990", "text": "UNCLEAR", "seconds": 2.67, "truncated": false}
+{"id": "dcbb62f3287611e34268474a171459016dbd573d21b5e92499aa50eb06f90db0", "text": "2x 6000", "seconds": 1.44, "truncated": false}
+{"id": "dd3e86c40855603f3db2e4ecc0b36890f11305a4c3c19ada4fbca0f71a728753", "text": "-----\n6 Pcs Cheese Tart 165000.00\nBox of 6", "seconds": 3.9, "truncated": false}
+{"id": "ddb9ca384c10ee34e478c1bb81fab8872fe99eae6351c4bb89f7c631cc6f1f11", "text": "UNCLEAR", "seconds": 2.16, "truncated": false}
+{"id": "de71f1d07633c960bcff3668df5853d6427fd45884563e01a1621bc209510fc0", "text": "UNCLEAR", "seconds": 0.85, "truncated": false}
+{"id": "de8e6c31c90f7dce0316c30ae768cd9c5e494be99a76aa1a97467b6b28937cf5", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 156000\n5 | 156000", "seconds": 4.26, "truncated": false}
+{"id": "df10e618b57cd1cfbea0d680dde8a65b5d87bde405ba9ac7237d94d6e5c36267", "text": "1. Change given back | 60,000\n2. Cash received from the customer | 100,000\n3. Tax amount | NOT FOUND\n4. Subtotal | NOT FOUND\n5. Total amount to pay | 40,000", "seconds": 13.96, "truncated": false}
+{"id": "df96ba1c20e05ebb427efba20f46860cc95ef91c40722bf97407c397c35ddb11", "text": "1 | 40,000\n2 | 40,000\n3 | NOT FOUND\n4 | 100,000\n5 | 60,000", "seconds": 5.33, "truncated": false}
+{"id": "dfa9849e3c4d398fbc363839c735d3535f73d9def9ba7ac2f601a0556a187544", "text": "1 | 46,000\n2 | 46,000\n3 | NOT FOUND\n4 | 50,000\n5 | 4,000", "seconds": 5.09, "truncated": false}
+{"id": "e1732cbde20245a531d8fe1dc294bd8498d94cea243fcbb99458e4b8620eb411", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 13,264\n4 | 132,636\n5 | 145,900", "seconds": 5.05, "truncated": false}
+{"id": "e182d6a9c749e9704b299705dadb19f8afe003c10d1fd52ba23f911a49d8ae07", "text": "UNCLEAR", "seconds": 0.97, "truncated": false}
+{"id": "e2e3d54bb5c7c5fa70455ae37ca80227642397ccccf71167fb640cf0b1c81b90", "text": "{\"answer\": \"<illegible_complete></illegible_complete>\"}", "seconds": 1.31, "truncated": false}
+{"id": "e30851b5602dda2f4a2b9126b0a18743782109af706527e71077ee27f8f77ebd", "text": "-----\n5001-Corn Flakes Cookies\n\nRp.56.000 x1 Rp.56.000\n\n5003-Chokoreto Cookies\n\nRp.62.000 x1 Rp.62.000\n\n6002-Plastic Bag Medium\n\nRp.0 x1 Rp.0\n-----", "seconds": 5.71, "truncated": false}
+{"id": "e33e79a93583878e5bf61d0e2f8bd034dad336d676560deb7204ee03555d2abc", "text": "1001-Choco Bun", "seconds": 1.54, "truncated": false}
+{"id": "e360cc3ec9222d9fe444d0aef28786c52ff2635242a34336b58bd007ec0a67b4", "text": "UNCLEAR", "seconds": 1.53, "truncated": false}
+{"id": "e46b9596231f4f7235461281f3d89f8e4b9ff4b686943dc8f4c8f124aedebfc4", "text": "UNCLEAR", "seconds": 1.95, "truncated": false}
+{"id": "e49a10244abd7f5f83d75c884768ee660018b6ec75e82d1227ee76aedecb51b5", "text": "1. NOT FOUND\n2. NOT FOUND\n3. NOT FOUND\n4. NOT FOUND\n5. 50.000", "seconds": 4.88, "truncated": false}
+{"id": "e4c240d40076933f202da69ee0f3c97d1c0643cea262732d0b02928b6de70eb4", "text": "TOTAL 148,127", "seconds": 1.8, "truncated": false}
+{"id": "e4cbd7fe08950ff1237487e23961707bcb28e36877c7313363afc26914d5f6cf", "text": "1 | 57.000\n2 | 57.000\n3 | NOT FOUND\n4 | 60.000\n5 | 3.000", "seconds": 6.08, "truncated": false}
+{"id": "e64ef4e2aedb1b2f86a66071bec4b74a8905f3b191b924389660c3b16f0dbd34", "text": "SERVICE CHARGE 80,580", "seconds": 1.56, "truncated": false}
+{"id": "e6d2c81aaca65bd1c550917f5bf2a33d27549a89e00c0264ff8138839c301d17", "text": "1 | 30,000\n2 | 50,000\n3 | NOT FOUND\n4 | NOT FOUND\n5 | 20,000", "seconds": 27.11, "truncated": false}
+{"id": "e6d81275438452700bdb39879793fd4178dcb093f12bcbeec14845412aea2ff6", "text": "UNCLEAR", "seconds": 1.07, "truncated": false}
+{"id": "e72a9f322263c29da7b3485de6c23cfd3968254489823f0d2db1d1e1f388b7f3", "text": "1 | 60.000\n2 | 60.000\n3 | 5.455\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 3.83, "truncated": false}
+{"id": "e73e7ef8efaffde32aaa11faebacbb1d9f08091e869e5412a5d3cedddcae34c3", "text": "UNCLEAR", "seconds": 1.43, "truncated": false}
+{"id": "e73f534ce8f50114549ac10d08bdaef71a7240fb7081e81d58db92b63694ee9f", "text": "1 | 123.585\n2 | 107.000\n3 | 5.350\n4 | 11.235\n5 | NOT FOUND", "seconds": 15.33, "truncated": false}
+{"id": "e77cff1aa5f482e834bf8419a10d1a2ac364eb0c6112a8ad9c10360f6cd0b1ee", "text": "Coupon\nCASH\n\n100,000\n200,000", "seconds": 2.88, "truncated": false}
+{"id": "e7aac8bec41fddef1d415d3fca200f782b6bb64c1a002f5bb3fd182dfa23f5d8", "text": "M", "seconds": 0.86, "truncated": false}
+{"id": "e7f3392ab62ba386efbfb35817aecd52f408183de404b1ebe0ebc1631d7ad8f2", "text": "UNCLEAR", "seconds": 1.48, "truncated": false}
+{"id": "e84a027d57c203f0c4cdc11d6c702d99f5028750c4387d117e4fcf4bb0276696", "text": "1 | 17,999\n2 | 16,363\n3 | 1,636\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 54.07, "truncated": false}
+{"id": "e8bf628b10dbbbcea0e94564d648a822ba78bcbf100fd291e13e022487af5539", "text": "UNCLEAR", "seconds": 1.46, "truncated": false}
+{"id": "e98e35b1fd106233a51695acdb820affc11cff2bb8731aab1e87bf0f22a20b32", "text": "UNCLEAR", "seconds": 1.03, "truncated": false}
+{"id": "e9a2e0434a2a9ff36a8818d4f13c2f203ec772e116a8983769cfb1b73edfd7c9", "text": "UNCLEAR", "seconds": 2.16, "truncated": false}
+{"id": "e9be0f8cd2218463c7288b944d8e0727410b99160e9f765f0059e562492b12f0", "text": "KEFALI\n\n201", "seconds": 1.63, "truncated": false}
+{"id": "ea0b66b3dcb7033b309f92d09bd2620c0dbab6e03114bdca4c99db66a35477d1", "text": "UNCLEAR", "seconds": 1.34, "truncated": false}
+{"id": "ea9bc05af62995306745e2eff0110a9a751cdcda1328be07903af6a9e977d22e", "text": "UNCLEAR", "seconds": 1.69, "truncated": false}
+{"id": "eaae9c60c0ddf0c00655e20ea8d10f7bfe54f3581c11ef55127246ed12508308", "text": "1 | 9,000\n2 | 50,000\n3 | NOT FOUND\n4 | 41,000\n5 | 50,000", "seconds": 13.67, "truncated": false}
+{"id": "eab9b69e2c1098f615a40772419b50b08139331a9ea7d4bc50b628a7a68f2f5b", "text": "1 | 20.000\n2 | 20.000\n3 | NOT FOUND\n4 | 50.000\n5 | 30.000", "seconds": 9.26, "truncated": false}
+{"id": "eabe133a7128b07e78939d28c436a4a8541a908bda4b5ab34ddec02f10c15fff", "text": "1 | 88.000\n2 | 88.000\n3 | NOT FOUND\n4 | 88.000\n5 | 0", "seconds": 3.95, "truncated": false}
+{"id": "eacff59e9cf2032e04d2d2b6bd85ba7767e3743ae40310e23a879890b02341a9", "text": "UNCLEAR", "seconds": 1.5, "truncated": false}
+{"id": "eb891fb93bba318ac7cf77369d71590b5e9bbf941fbc9cbe7d6b682ee73f99c8", "text": "UNCLEAR", "seconds": 1.21, "truncated": false}
+{"id": "eb972359710ac5505074d35fcd76833ec518353ec88913b1132b32013715da7e", "text": "UNCLEAR", "seconds": 2.29, "truncated": false}
+{"id": "ebaea05e67074d870acc95d88f4cdc7ea2612cb58fb4485cbec4304b60c573f7", "text": "UNCLEAR", "seconds": 1.61, "truncated": false}
+{"id": "ebdb9fde0ecf7bfcd5c5b9e3476a4a192dea3667158e04a0941be5c617907f8a", "text": "1 | 54,000\n2 | 54,000\n3 | NOT FOUND\n4 | 104,000\n5 | 50,000", "seconds": 4.37, "truncated": false}
+{"id": "ebe0c07773e833db1d75d1d4928d6d3afdd7f0dd4ac4211d3004d6680b4c11d7", "text": "1 | 365000.00\n2 | 316017.00\n3 | 48982.68\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 10.04, "truncated": false}
+{"id": "ec7e96838ca16215a4bb9fab81153923fb87e5c52d902fc97557ba9370bd4a98", "text": "PAJAK 10%\n\n73 000", "seconds": 1.95, "truncated": false}
+{"id": "ecf8f57726175b4a19a944d6a4b44b6d7ee20678b07c85b26a09bb93db5d23b0", "text": "T Z", "seconds": 1.45, "truncated": false}
+{"id": "ed1fc2e1ae5a2a2faf5fd4d0f5340c864eb702502a6b80cc489fb7e49a779c8e", "text": "7 NASI PUTIH 10,000 70,000", "seconds": 1.72, "truncated": false}
+{"id": "ed4b44a87ff14df6e6007982108261b969f1926ffdd58946a72fe818483e4aa7", "text": "UNCLEAR", "seconds": 2.19, "truncated": false}
+{"id": "ed826b15341040abd2e05b35deba18aaeecaa40ddf0615dafc9424a7ad84a345", "text": "UNCLEAR", "seconds": 1.96, "truncated": false}
+{"id": "ed87d98ea11146c2893a3c46f3ba0cb35a51c436a12ae80706cd120f00a3babe", "text": "1 | 28,000\n2 | 28,000\n3 | NOT FOUND\n4 | 100,000\n5 | 72,000", "seconds": 4.94, "truncated": false}
+{"id": "ed9a0bb549aea42f16c1e672f838c38ad549398e353e4513e5fd0f8cddfc35fc", "text": "UNCLEAR", "seconds": 1.32, "truncated": false}
+{"id": "eddd5ccd6dec77fea64d8ed55576a1baefb24648816c441bf35327be6ab30581", "text": "UNCLEAR", "seconds": 2.23, "truncated": false}
+{"id": "ef4ed9afb737a09344ab1fe15b0713e65cf0cb144976cc9387e633ba1dabccc0", "text": "S", "seconds": 1.17, "truncated": false}
+{"id": "ef58cf87bd71c8a699c33287f35502246da00fa6759a3fdac72a7ecd47389e46", "text": "1 Chicken Baked Rice\n\n55,000", "seconds": 2.7, "truncated": false}
+{"id": "efad428ef1f60b617e72340798a8712c36d1057decb89135fd371a9f393654ee", "text": "PP Carrier", "seconds": 1.13, "truncated": false}
+{"id": "effa9ac060c325a270ec2793492e89af8e993f3c19e695bd286b79e27495fc51", "text": "UNCLEAR", "seconds": 1.09, "truncated": false}
+{"id": "f004f88ddfdb6be2dc34c9eb6b9cc16c51dc3afbcff3836e78b004f5b4a50ed0", "text": "UNCLEAR", "seconds": 4.43, "truncated": false}
+{"id": "f0513c3fca9f2e84af0ed6d2ab2cb84c545107c85a781012b8b92017cf859c5f", "text": "UNCLEAR", "seconds": 9.47, "truncated": false}
+{"id": "f0725fdc141658d6994e1cf602590470408853995dacf29296146208ff9bf4f5", "text": "UNCLEAR", "seconds": 2.99, "truncated": false}
+{"id": "f0f63ba10bd3e9e28fdbb7e94b6877c4ad121d3b3f5b9cbe8fa06cffa38c748b", "text": "UNCLEAR", "seconds": 0.93, "truncated": false}
+{"id": "f18b7f645780ec0627299e496e8faaf0d694977d008bccbc2e13ad7db9a0a619", "text": "UNCLEAR", "seconds": 1.48, "truncated": false}
+{"id": "f25c1cf3b73385e48dad0c694c78c9a1e67b65831713cc068eb49d6cc8361615", "text": "1 | 111,000\n2 | 100,909\n3 | 10,091\n4 | Rp.111,000\n5 | NOT FOUND", "seconds": 6.25, "truncated": false}
+{"id": "f2602556e5005f47b7491e13cc732fb18b0e9f14e8491a914815275e9e2f4570", "text": "Lain-lain", "seconds": 1.31, "truncated": false}
+{"id": "f28131839687f71f6b4d270ebfdc1cbd95e9b7f4732ff98c1a04ea00e5c19b84", "text": "UNCLEAR", "seconds": 1.43, "truncated": false}
+{"id": "f32b755a9b53698dfb3cb07acbf52adfcf48a40a34f2283de20ec75d1ba5b44d", "text": "UNCLEAR", "seconds": 1.47, "truncated": false}
+{"id": "f36b33be2130912c08230fde64a7402f3c572efff58b3ba389417709cc3de9ad", "text": "UNCLEAR", "seconds": 4.2, "truncated": false}
+{"id": "f381d67c1796cf2e2ccdbd5a0658dfc17ae1a4a8136c0d0171b427bed2042178", "text": "UNCLEAR", "seconds": 0.89, "truncated": false}
+{"id": "f3a9a1d8fce48d141815e80e1e3c77a724e6b1f41612110a0780fdbd71054770", "text": "<table><tr><td>1</td><td>XLB Org Pork 10x</td><td>78,000</td></tr><tr><td>1</td><td>Sicito Babi</td><td>65,000</td></tr><tr><td>1</td><td>Hotplate Tahu</td><td>58,000</td></tr><tr><td>1</td><td>DF Fish Fillet Garlic</td><td>108,000</td></tr><tr><td>1</", "seconds": 7.06, "truncated": true}
+{"id": "f3d3894a16b724abdc54475f865cb3cd3d28f2c4c5d55269ffa52a51654ea072", "text": "UNCLEAR", "seconds": 2.08, "truncated": false}
+{"id": "f3db3cc375116c28396915adf484abaed384041071607b5b4b3b598bb6b2cf7b", "text": "UNCLEAR", "seconds": 1.97, "truncated": false}
+{"id": "f3e15491759ccbf3b997311e767d35f5f4a7f6bbc448cabfc2646a4e9aa2195e", "text": "TOTAL\n\n365000.00", "seconds": 1.59, "truncated": false}
+{"id": "f4169c3a0c6af84597c87dd063c5db5f92a6aed0f62cd10fa56a99dd6f6fd08f", "text": "UNCLEAR", "seconds": 2.56, "truncated": false}
+{"id": "f4acbc072e1e6dd96b3dd921cfed6b24c447180d8ec76de87458c33bb231762d", "text": "UNCLEAR", "seconds": 2.78, "truncated": false}
+{"id": "f4ea432ab667223e69298882397fb4283349cc9c7f7adaea73ffc3b4f4be9603", "text": "UNCLEAR", "seconds": 0.85, "truncated": false}
+{"id": "f512f4025054f3cd58f5ea002d034d8a0ff52951281b3bdc4fae31711a55b794", "text": "1 | 26.250\n2 | 26.250\n3 | -\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 5.64, "truncated": false}
+{"id": "f532d3db1e0804238ca1e3553863e2f14cd74470a1d199aba9bfbb9e20539d8c", "text": "UNCLEAR", "seconds": 1.45, "truncated": false}
+{"id": "f5609156ac0db9ca4bf3c56ed305f70890209aec85e8df8bc0fb2216db413eba", "text": "UNCLEAR", "seconds": 1.27, "truncated": false}
+{"id": "f56818264da7f534afd45342665c2e3603d175dad93335c81e46bb0bb8440c54", "text": "UNCLEAR", "seconds": 2.5, "truncated": false}
+{"id": "f5b2e839169417ccf9ac8d534361ba885967f9db27995417179a7f8763566c2d", "text": "1 | 176000\n2 | 160000\n3 | 16000\n4 | NOT FOUND\n5 | NOT FOUND", "seconds": 3.89, "truncated": false}
+{"id": "f5d4a973f3af49e4bc3bb34dc0fe8bb4fbf84f3b23a4061a745d1c120cb9a9ac", "text": "UNCLEAR", "seconds": 0.96, "truncated": false}
+{"id": "f63565e0bdf5d896f8448e80bde06c8077323aa4b9dbb021661a56abf8a9d0b5", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 16000\n4 | 160000\n5 | 176000", "seconds": 5.23, "truncated": false}
+{"id": "f7f161af41ccc6d70de939c2c0fddaa7b8139e3004d39798dc6db5f1ca0f169b", "text": "UNCLEAR", "seconds": 1.43, "truncated": false}
+{"id": "f8aa5e0cfe757650d83efb6b6e28858e95c194c25ba1b824c2d70aa9d95eb13e", "text": "1 | NOT FOUND\n2 | 55.000\n3 | NOT FOUND\n4 | 55.000\n5 | 55.000", "seconds": 3.37, "truncated": false}
+{"id": "f8e96c92884741fab9db09aac405bd6d18c52d91500f93548f66a327e9351d98", "text": "Kembalian\n\n14000", "seconds": 1.49, "truncated": false}
+{"id": "f90a448ba642b4b500d3198077f5637002bcdbf716a65cb9100502dafb8e7079", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 91,000\n5 | Rp. 91,000", "seconds": 5.02, "truncated": false}
+{"id": "f9275f7078ee3882c1c9dbff74b399b86ed90b77caac6a6f3f572be33f1aa7e4", "text": "UNCLEAR", "seconds": 1.7, "truncated": false}
+{"id": "f950888fd66e93c44eac4f268f6cc7a72a5bbd6799b8ef1d959c7db1dbb6a06e", "text": "UNCLEAR", "seconds": 1.46, "truncated": false}
+{"id": "fa527a6843a6698e81920d2c745248b6ffe7e650208c5770ee40754fd19ea965", "text": "UNCLEAR", "seconds": 1.19, "truncated": false}
+{"id": "fa7677ba11172e0051a123b4cfb63e953e39fe20d1a6ce3828de1242b6234ed4", "text": "2 =*LARGE*=", "seconds": 6.3, "truncated": false}
+{"id": "fb212d0b924c6086103bcc465b4edf33631a0f110176255a8c4a17b3a22342f8", "text": "1 | 27,000\n2 | 30,000\n3 | NOT FOUND\n4 | 23,000\n5 | 23,000", "seconds": 11.71, "truncated": false}
+{"id": "fbb5b7578bf4ce4282e5e69cb65f379a17efae06f05645daaa2f92953f77cd81", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 19,557\n4 | 117,500\n5 | 148,127", "seconds": 13.86, "truncated": false}
+{"id": "fcee6ef3ba258bddeaf3c4c741ed021ba762cfa29de99cbc79e0fdada4e6beee", "text": "1 | 55.000\n2 | 55.000\n3 | NOT FOUND\n4 | 55.000\n5 | NOT FOUND", "seconds": 3.33, "truncated": false}
+{"id": "fcefa44e8c2b49404bd3b31e8d485f289a7779104334da5794fc0a45d870eab8", "text": "Total.\nCash\n\n9.500,00", "seconds": 1.9, "truncated": false}
+{"id": "fd0b10e98d8c160989c4de688cd62190d0a0d4666be98c7003ee54bca2a31e5a", "text": "UNCLEAR", "seconds": 0.91, "truncated": false}
+{"id": "fd29b4915d563fc77599e1634b75a4f18f413345edc5827643872e92f64b07ef", "text": "1 | 40,500\n2 | 55,000\n3 | 5,500\n4 | 100,000\n5 | 39,500", "seconds": 5.17, "truncated": false}
+{"id": "fd4584fd8ef7aa62254d1e9ca852a62743c4100b1f59a0d867c99b3921c85216", "text": "A. MINERAL GELAS 1 3,000 3,000\n\nTOTAL 46,636\n\nDPP 46,636\n\nTAX 10.00 % 4,664\n\nJUNG®\n\n<img alt=\"A red circular logo with a stylized leaf or flower design inside, and the text 'A FUNG' written vertically along the left side of the circle.\"/>", "seconds": 4.76, "truncated": false}
+{"id": "fd7ce86a785df97a3341546f255d071d3b92e7088bed1e8857727a1bc574424c", "text": "UNCLEAR", "seconds": 3.83, "truncated": false}
+{"id": "fdcbe508752d4f52e5035e7b31b70c0691be36cd2ac658471e580d57011b36e6", "text": "UNCLEAR", "seconds": 1.51, "truncated": false}
+{"id": "fdee59b9b54195128ff52f1fcf080f6b586767cf4bda1928c85b9b4d8158dc3b", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | 61,849\n4 | 618,490\n5 | 680,500", "seconds": 6.2, "truncated": false}
+{"id": "fe09615bd07a0bc443897751e9172424f342f1ffee900a6063841f572bd4d138", "text": "UNCLEAR", "seconds": 1.26, "truncated": false}
+{"id": "fe73a8995fa81e36685ffd1fb3dd38bf8055af45c8cc72a33c0938202e3a93a1", "text": "1 | 60,000\n2 | 100,000\n3 | NOT FOUND\n4 | 40,000\n5 | 40,000", "seconds": 5.9, "truncated": false}
+{"id": "fea4fc37ff9332d48112c683d4df7921862a03b2118d4578880b46e471cd7a0b", "text": "UNCLEAR", "seconds": 2.54, "truncated": false}
+{"id": "fecb6e4355c714a6d2412d0c17e2a39e43db096d539d0b38e17c6adab97c3f86", "text": "UNCLEAR", "seconds": 1.02, "truncated": false}
+{"id": "fed6dec23b647097c73a53daf1bd7e27cfd7fd0050160ce400134e3cfc277478", "text": "1 | NOT FOUND\n2 | NOT FOUND\n3 | NOT FOUND\n4 | 13.000\n5 | 13.000", "seconds": 42.71, "truncated": false}
+{"id": "fefd8cfcb13928f84f50e86496b18c5c5baf87c3df539ec4146959772cc3a984", "text": "UNCLEAR", "seconds": 0.88, "truncated": false}
+{"id": "ff50a131834b48772cc9015fa349f3aeab392700585e5746ee6c75050ec9c307", "text": "1 | 16.000\n2 | 16.000\n3 | NOT FOUND\n4 | 50.000\n5 | 34.000", "seconds": 8.85, "truncated": false}
+{"id": "ff83565280b3ab47d1a31df5caac4bc38776aa4c77231066a039d7cce9438375", "text": "UNCLEAR", "seconds": 1.54, "truncated": false}
+{"id": "ffc1ef7176b5cb05c1bb5fda4c1cef9610460b2c76bf44f38bbb8747a0fe3475", "text": "UNCLEAR", "seconds": 0.99, "truncated": false}
+{"id": "ffcc781c4d6ba71d5a1edb79e5298d9ad451ed2f695362579dca5886a4d67d17", "text": "-----\nSubtotal: Rp165000.00\nTotal Tax Included: Rp15000.00\n-----", "seconds": 2.17, "truncated": false}
