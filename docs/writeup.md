@@ -45,12 +45,12 @@ treating "could not check" as "nothing wrong".
 - **Baseline.** Plain Patram on the same pages. It is told to answer null when a value is missing,
   unreadable or contradicted, so it has a fair chance to hold back.
 - **Two versions of the model.** The frozen code ran once with a 4-bit version on a laptop and
-  then once with the official full weights on a GPU. The reader and the checks were not changed in between. Our
-  main results are the full weights, and the last column shows the 4-bit run.
+  then once with the official bf16 weights on a GPU. The reader and the checks were not changed in between. Our
+  main results are bf16, and the last column shows the 4-bit run.
 
 ## Results
 
-| Test | System | Wrong among accepted | Rate | Printed values accepted | Sent to a person | 4-bit version |
+| Test | System | Wrong among accepted | Rate | Printed values accepted | Sent to a person | Wrong on 4-bit |
 |---|---|---|---|---|---|---|
 | Tender packets, 75 | Plain Patram | 81 of 920 | 8.8% | 96.0% | 0% | 54 of 934, 5.8% |
 | | **Satark** | **0 of 859** | **0.0%** | 92.4% | 9.7% | 3 of 839, 0.4% |
@@ -79,13 +79,13 @@ true share for Satark could still be as high as 6.6%. With the 4-bit version it 
 ## Where it still fails
 
 - **The same mistake in every read.** The 4-bit run accepted three wrong tender numbers, all `OEEER` for the office
-  code `OEER`, misread the same way each time. No arithmetic protects a tender number. The full weights misread
+  code `OEER`, misread the same way each time. No arithmetic protects a tender number. bf16 misread
   the code in 5 of 22 packets too. There the reads differed and a person was asked, but that is not guaranteed.
 - **The right digits from the wrong row.** On one receipt the service charge was taken as the tax. On
   another no subtotal is printed and the total was given instead. In the third error on CORD the
   subtotal is printed and the dataset has no label for it.
 - **Forms without sums.** On FUNSD only repeated reading helps. 9.3% of the accepted values are still wrong, and the
-  full weights did no better here than the 4-bit version. Some errors are long answers cut short or labels one can argue about.
+  bf16 weights did no better here than the 4-bit version. Some errors are long answers cut short or labels one can argue about.
   Others are plain misreads, such as a digit in a phone number, or the fax number of somebody else.
 - **Planted instructions in plain sight.** All 9 hidden attacks (white, tiny or invisible text) raised an
   alarm. The 9 in a footnote, header or remark did not, although 6 were shown as a note. During

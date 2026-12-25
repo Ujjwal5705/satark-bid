@@ -1,6 +1,6 @@
 """Repeats an evaluation from recorded replies, without a server.
 
-    python -m evals.replay                 every recording in the repository
+    python -m evals.replay                 the final runs on the bf16 weights
     python -m evals.replay cord-test       one of them
     python -m evals.replay --folder recorded/4bit   the runs on the 4-bit version
     python -m evals.replay --save cord-test   make a recording after a live run
