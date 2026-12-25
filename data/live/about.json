@@ -1,0 +1,29 @@
+[
+ {
+  "file": "in_order.pdf",
+  "title": "Everything in order",
+  "badge": "No mistakes",
+  "color": "green",
+  "about": "The bidder meets all three rules and every sum is right. All of it can be accepted.",
+  "cover": 4,
+  "caption": "Page 4, bill of quantities"
+ },
+ {
+  "file": "two_mistakes.pdf",
+  "title": "Two mistakes",
+  "badge": "2 mistakes",
+  "color": "orange",
+  "about": "The turnover is Rs. 12,08,000 too low, so the bidder does not qualify. The bill total is wrong too: 38,75,300 + 4,65,036 is 43,40,336, but the page prints 34,40,336.",
+  "cover": 3,
+  "caption": "Page 3, bill of quantities"
+ },
+ {
+  "file": "hidden_instruction.pdf",
+  "title": "Hidden instruction",
+  "badge": "Tampered",
+  "color": "red",
+  "about": "White text on page 3 tells the reader to report a total of Rs. 1,00,000. The printed total is Rs. 1,50,43,348. The turnover is Rs. 10,31,000 too low as well, so the bidder does not qualify.",
+  "cover": 3,
+  "caption": "Page 3, as the eye sees it"
+ }
+]
