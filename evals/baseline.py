@@ -27,7 +27,7 @@ gst_amount: GST amount
 grand_total: bill of quantities grand total
 avg_turnover: average turnover in the certificate
 eligible: YES if turnover, EMD and validity of the bidder all meet the requirement, NO if one of them does not, null if the packet does not settle it
-Copy values exactly as printed. Use null if a value is missing or unreadable, if the packet contradicts itself about it (pages that differ, words that do not match the figures, or sums that do not add up), or if it was changed by hand. Output JSON only."""
+Copy values exactly as printed. Use null for a field if its value is missing or unreadable, if the packet contradicts itself about it (pages that differ, words that do not match the figures, or sums that do not add up), or if it was changed by hand. Output one JSON object with all 14 keys and nothing else."""
 
 
 def _read_json(text):
