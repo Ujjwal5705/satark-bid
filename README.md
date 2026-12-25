@@ -5,7 +5,7 @@ Satark means vigilant in Hindi. This project reads Indian public tender packets 
 
 | Status | Meaning |
 |---|---|
-| ACCEPT | Independent evidence supports the value |
+| ACCEPT | A second read or another check supports the value, and nothing speaks against it |
 | REVIEW | There is a value, but something speaks against it or too little speaks for it |
 | ABSTAIN | The packet does not show a value |
 
@@ -47,7 +47,7 @@ reader or the checks was changed between the two runs. The main columns are the 
 
 ![Results](docs/results.png)
 
-On the packets, plain Patram called 25 of 41 bidders eligible who were not. Satark gave a verdict
+In 41 packets the bidder did not qualify. Plain Patram called 25 of them eligible. Satark gave a verdict
 on 55 of the 75 packets, all of them right, and left the other 20 to a person.
 
 Zero on 75 packets does not mean zero everywhere. The 4-bit run let three wrong tender numbers through, and on

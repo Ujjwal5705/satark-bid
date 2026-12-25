@@ -63,7 +63,7 @@ treating "could not check" as "nothing wrong".
 it gives the turnover of the bidder as the turnover the notice requires. Reading each page
 once by itself is the harder comparison. It leaves 17 silent errors, 2 wrong values and 15 places where the packet contradicts itself. Plain Patram also answered three packets with a bare null.
 
-**Eligibility.** Of 41 bidders who did not qualify, plain Patram called 25 eligible. In 20 of
+**Eligibility.** In 41 packets, from 27 tenders, the bidder did not qualify. Plain Patram called 25 of them eligible. In 20 of
 these, the values it had just read already showed the failure. Satark gave 55 verdicts, all right, and left
 20 packets to a person. Ten of those 20 could not be settled from the papers at all.
 
