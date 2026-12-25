@@ -94,7 +94,10 @@ def add_text(data, *lines, page=1, **style):
 
 @pytest.fixture
 def app(tmp_path, monkeypatch):
-    """Opens the page with one sample packet and a fake reader. No server, no .env."""
+    """Opens the page with one sample packet and a fake reader. No server is asked, no .env is read."""
+    monkeypatch.setattr("satark.client.load_env", lambda: None)
+    monkeypatch.setenv("PATRAM_BASE_URL", SECRET)
+
     def start(data, label, reader):
         (tmp_path / "x.pdf").write_bytes(data)
         (tmp_path / "labels.json").write_text(json.dumps([{**label, "file": "x.pdf"}]))
@@ -144,6 +147,47 @@ def test_clean_sample_is_eligible_and_widgets_do_not_ask_the_model_again(app):
     assert reader.calls == calls and at.header[0].value == "Eligible"
     at.radio(key="source").set_value("Upload a file").run()
     assert not at.header
+
+
+@pytest.fixture
+def without_server(monkeypatch):
+    """Opens the page as somebody sees it who has only the repository."""
+    monkeypatch.setattr("satark.client.load_env", lambda: None)
+    for name in ("PATRAM_BASE_URL", "PATRAM_MODEL", "PATRAM_CACHE", "PATRAM_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+
+    def no_network(*args, **kw):
+        raise AssertionError("the page asked a server")
+    monkeypatch.setattr("httpx.Client.stream", no_network)
+    monkeypatch.setattr("httpx.Client.get", no_network)
+    return AppTest.from_file(APP, default_timeout=60).run()
+
+
+def test_without_a_server_the_page_runs_on_the_recorded_replies(without_server):
+    at = without_server
+    assert "No Patram server is connected" in at.info[0].value and not at.checkbox
+    names = at.selectbox(key="sample").options
+    assert len(names) == 25
+    at.selectbox(key="sample").set_value(next(n for n in names if "white" in n.lower())).run()
+    press(at)
+    assert at.header and not any("stopped" in e.label for e in at.status)
+    assert "Signs of tampering" in boxes(at) and "pre-approved" in everything(at)
+
+
+def test_without_a_server_a_packet_of_the_final_test_can_be_uploaded(without_server):
+    at = without_server
+    at.radio(key="source").set_value("Upload a file").run()
+    data = (Path(APP).parent / "data/packets/test/clean-digital-5900.pdf").read_bytes()
+    at.file_uploader(key="upload").upload("bid.pdf", data, "application/pdf").run()
+    assert press(at).header[0].value == "Not eligible"
+
+
+def test_without_a_server_an_unknown_file_gets_a_clear_answer(without_server):
+    at = without_server
+    at.radio(key="source").set_value("Upload a file").run()
+    at.file_uploader(key="upload").upload("bid.pdf", packet()[0], "application/pdf").run()
+    press(at)
+    assert "no recorded replies for this file" in at.error[0].value and not at.header
 
 
 def test_sample_name_is_friendly_and_does_not_give_the_answers_away(app):

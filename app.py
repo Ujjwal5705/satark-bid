@@ -1,25 +1,49 @@
 """Demo page: streamlit run app.py
 
+Without a model server the page runs on the replies of Patram that were recorded
+in our final runs. That works for the packets in data/packets and for nothing else.
+
 Text from a document or from the model is shown with st.text, st.code or
 st.dataframe only. The other calls read markdown, so they get our own words.
 """
 
 import hashlib
 import logging
+import os
+import tempfile
+from pathlib import Path
 
 import streamlit as st
 
+from evals.replay import FOLDER, unpack
 from satark import view
-from satark.client import ModelError
+from satark.client import CacheMiss, ModelError, load_env
 from satark.engine import ABSTAIN, ACCEPT, REVIEW
 from satark.pdf import BadFile
+from satark.reader import Reader
 
 BOX = {"YES": st.success, "NO": st.error, None: st.warning}
+RECORDED = Path(__file__).resolve().parent / FOLDER
 
 
-def choose():
+@st.cache_resource(show_spinner=False)
+def recorded_reader():
+    """A reader that answers from the recorded replies and never asks a server."""
+    folder = tempfile.mkdtemp(prefix="satark-")
+    for name in ("packets-dev", "packets-test"):
+        client, _ = unpack(RECORDED / f"{name}.jsonl", folder)
+    return Reader(client)
+
+
+def has_server():
+    load_env()
+    return bool(os.environ.get("PATRAM_BASE_URL"))
+
+
+def choose(server):
     """Return (name, bytes) of the chosen packet, or None."""
-    source = st.radio("Packet", ["Upload a file", "Use a sample"], horizontal=True, key="source")
+    source = st.radio("Packet", ["Upload a file", "Use a sample"], index=0 if server else 1,
+                      horizontal=True, key="source")
     if source == "Upload a file":
         up = st.file_uploader("Bid packet as PDF or image", key="upload",
                               type=["pdf", "png", "jpg", "jpeg", "webp", "tif", "tiff", "bmp"])
@@ -32,7 +56,7 @@ def choose():
     return name, known[name].read_bytes()
 
 
-def run(data, offline):
+def run(data, offline, server):
     """Show each step while the model works. Return a Result or None."""
     with st.status("Checking the packet", expanded=True) as status:
         def notify(line):
@@ -40,11 +64,14 @@ def run(data, offline):
             status.text(line)
 
         try:
-            result = view.check(data, view.make_reader(offline), notify)
+            result = view.check(data, view.make_reader(offline) if server else recorded_reader(), notify)
         except BadFile as e:
             problem = f"Cannot open this file. {e}."
         except ModelError as e:
             problem = view.explain(e)
+            if isinstance(e, CacheMiss) and not server:
+                problem = ("There are no recorded replies for this file. Without a Patram server this page "
+                           "can only check the packets of our own tests.")
         except Exception:
             # the trace goes to the terminal, it may name the server
             logging.exception("The check stopped")
@@ -156,12 +183,18 @@ def main():
     st.set_page_config(page_title="Satark", layout="centered")
     st.title("Satark")
     st.write("Reads a bid packet with Patram 1.5 and shows which parts need your eyes.")
-    chosen = choose()
-    offline = st.checkbox("Use recorded replies only", key="offline",
-                          help="Nothing is sent to the model. Works only for packets that were checked before.")
+    server = has_server()
+    if not server:
+        st.info("No Patram server is connected. This page uses the replies that Patram 1.5 in bf16 gave in our "
+                "final runs. The checks and the decisions are worked out again each time. All packets are generated, "
+                "and every name and amount in them is invented.")
+    chosen = choose(server)
+    offline = server and st.checkbox(
+        "Use recorded replies only", key="offline",
+        help="Nothing is sent to the model. Works only for packets that were checked before.")
     if st.button("Check this packet", type="primary", disabled=chosen is None, key="go"):
         st.session_state.pop("result", None)
-        result = run(chosen[1], offline)
+        result = run(chosen[1], offline, server)
         if result:
             st.session_state.result = (hashlib.sha256(chosen[1]).digest(), result)
     if chosen is None or "result" not in st.session_state:
