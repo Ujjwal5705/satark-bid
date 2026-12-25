@@ -102,3 +102,8 @@ The tests use simulated replies and need no server.
 | `evals/` | evaluation, plain Patram baseline and replay |
 | `app.py` | the demo page |
 | `tests/` | tests |
+
+## Licence
+
+The code is released under the [Apache License 2.0](LICENSE). Patram 1.5 and the public
+datasets keep their own licences.
