@@ -32,28 +32,47 @@ check that could not be completed never counts as a check that passed.
 
 ## Results
 
-The code was tagged `frozen-for-test` and then run on 75 packets that were kept apart, once with a
-4-bit version of Patram 1.5 on a laptop and once with the official full weights on a GPU. Nothing in the
-reader or the checks was changed between the two runs. The main columns are the full weights.
+The code was tagged `frozen-for-test` and then run on 75 packets that were kept apart, first with a
+4-bit version of Patram 1.5 on a laptop and then with the official bf16 weights on a GPU. Nothing in the
+reader or the checks was changed between the two runs.
 
-| Test | System | Wrong among accepted | Rate | Printed values accepted | Sent to a person | 4-bit version |
-|---|---|---|---|---|---|---|
-| Tender packets, 75 | Plain Patram | 81 of 920 | 8.8% | 96.0% | 0% | 54 of 934, 5.8% |
-| | **Satark** | **0 of 859** | **0.0%** | 92.4% | 9.7% | 3 of 839, 0.4% |
-| CORD v2, 99 receipts | Plain Patram | 42 of 341 | 12.3% | 97.2% | 0% | 51 of 343, 14.9% |
-| | **Satark** | **3 of 226** | **1.3%** | 70.0% | 33.3% | 6 of 220, 2.7% |
-| FUNSD, 50 forms | Plain Patram | 27 of 195 | 13.8% | 96.4% | 0% | 36 of 200, 18.0% |
-| | **Satark** | **17 of 182** | **9.3%** | 90.8% | 5.9% | 15 of 176, 8.5% |
+### Main result, Patram 1.5 in bf16
+
+| Test | System | Wrong among accepted | Rate | Printed values accepted | Sent to a person |
+|---|---|---|---|---|---|
+| Tender packets, 75 | Plain Patram | 81 of 920 | 8.8% | 96.0% | 0% |
+| | **Satark** | **0 of 859** | **0.0%** | 92.4% | 9.7% |
+| CORD v2, 99 receipts | Plain Patram | 42 of 341 | 12.3% | 97.2% | 0% |
+| | **Satark** | **3 of 226** | **1.3%** | 70.0% | 33.3% |
+| FUNSD, 50 forms | Plain Patram | 27 of 195 | 13.8% | 96.4% | 0% |
+| | **Satark** | **17 of 182** | **9.3%** | 90.8% | 5.9% |
 
 ![Results](docs/results.png)
 
 In 41 packets the bidder did not qualify. Plain Patram called 25 of them eligible. Satark gave a verdict
 on 55 of the 75 packets, all of them right, and left the other 20 to a person.
 
+### The same code on the 4-bit version
+
+| Test | System | Wrong among accepted | Rate | Printed values accepted | Sent to a person |
+|---|---|---|---|---|---|
+| Tender packets, 75 | Plain Patram | 54 of 934 | 5.8% | 97.5% | 0% |
+| | **Satark** | **3 of 839** | **0.4%** | 90.2% | 11.9% |
+| CORD v2, 99 receipts | Plain Patram | 51 of 343 | 14.9% | 97.5% | 0% |
+| | **Satark** | **6 of 220** | **2.7%** | 68.1% | 35.9% |
+| FUNSD, 50 forms | Plain Patram | 36 of 200 | 18.0% | 97.4% | 0% |
+| | **Satark** | **15 of 176** | **8.5%** | 88.2% | 9.3% |
+
+Of the same 41 packets, plain Patram called 35 eligible. Satark again gave 55 verdicts, all of them right, and left 20
+to a person. So the checks also hold on a model that is small enough for a laptop, at the price of more
+work for a person.
+
+### What the numbers do not say
+
 Zero on 75 packets does not mean zero everywhere. The 4-bit run let three wrong tender numbers through, and on
-public forms, where there are no sums to check, about one accepted value in eleven is still wrong. Planted instructions in
-plain sight raised no alarm in the final test, although none of them changed a value. The
-[write-up](docs/writeup.md) goes through the failures.
+public forms, where there are no sums to check, about one accepted value in eleven is still wrong with either
+version. Planted instructions in plain sight raised no alarm in the final test, although none of them changed a
+value. The [write-up](docs/writeup.md) goes through the failures.
 
 ## Setup
 
@@ -62,7 +81,7 @@ plain sight raised no alarm in the final test, although none of them changed a v
     cp .env.example .env
 
 Point `.env` at any OpenAI compatible server that runs Patram 1.5. Leave `PATRAM_MODEL`
-empty to use the Patram model that the server lists. `deploy/modal_app.py` starts the official weights on
+empty to use the Patram model that the server lists. `deploy/modal_app.py` starts the official bf16 weights on
 one Modal GPU, the way we ran them. The commands and the two secrets it needs are described at the top of the file.
 
 ## Check a packet
@@ -94,7 +113,7 @@ the page. Replies are saved in `out/cache`, so a run that was interrupted contin
     .venv/bin/python -m evals.replay --folder recorded/4bit
 
 This does all the work again from recorded Patram replies and says whether the numbers are the same. The first
-command uses the replies of the full weights, the second those of the 4-bit version.
+command uses the replies of the bf16 weights, the second those of the 4-bit version.
 The packets are in the repository. For the receipts, the CORD v2 test file has to be downloaded first. FUNSD
 is left out because its licence does not let us share replies that repeat its text.
 
@@ -139,8 +158,8 @@ The tests use simulated replies and need no server.
 | `satark/` | the reader, the checks and the decision |
 | `bench/` | the packet generator |
 | `evals/` | evaluation, plain Patram baseline and replay |
-| `recorded/` | the replies of Patram in our final runs |
-| `deploy/` | the server for the full weights |
+| `recorded/` | the replies of Patram in our final runs, `full` for bf16 and `4bit` |
+| `deploy/` | the server for the bf16 weights |
 | `app.py` | the demo page |
 | `tests/` | tests |
 
