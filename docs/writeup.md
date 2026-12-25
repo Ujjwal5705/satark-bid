@@ -17,8 +17,8 @@ not show it).
 
 ## How it works
 
-**Patram 1.5 does all the reading.** It sorts the pages, reads the fields and tables, reads each
-doubtful page a second time from a larger, straightened image with a different prompt, reads
+**Patram 1.5 does all the reading.** It sorts the pages, reads the fields and tables, reads almost
+every page a second time from a larger, straightened image with a different prompt, reads
 single rows in close-up, and looks for pen changes and planted instructions. No other OCR or
 model is used.
 
@@ -45,7 +45,8 @@ treating "could not check" as "nothing wrong".
 - **Baseline.** Plain Patram on the same pages. It is told to answer null when a value is missing,
   unreadable or contradicted, so it has a fair chance to hold back.
 - **Two versions of the model.** The frozen code ran once with a 4-bit version on a laptop and
-  then once with the official bf16 weights on a GPU. The reader and the checks were not changed in between. Our
+  then once with the official bf16 weights on a GPU. The reader and the checks were not changed in between. The
+  4-bit replies on CORD and FUNSD were recorded before the freeze, and we did not look at the scores until the code was frozen. Our
   main results are bf16, and the last column shows the 4-bit run.
 
 ## Results
@@ -59,8 +60,8 @@ treating "could not check" as "nothing wrong".
 | FUNSD, 50 forms | Plain Patram | 27 of 195 | 13.8% | 96.4% | 0% | 36 of 200, 18.0% |
 | | **Satark** | **17 of 182** | **9.3%** | 90.8% | 5.9% | 15 of 176, 8.5% |
 
-**A closer look at the baseline.** 31 of the 81 errors of plain Patram are one mix-up. With all pages in one request
-it gives the turnover of the bidder as the turnover the notice requires. Reading each page
+**A closer look at the baseline.** 29 of the 81 errors of plain Patram are one mix-up. With all pages in one request
+it gives the turnover of the bidder as the turnover the notice requires. In 2 more it took that figure from a planted remark. Reading each page
 once by itself is the harder comparison. It leaves 17 silent errors, 2 wrong values and 15 places where the packet contradicts itself. Plain Patram also answered three packets with a bare null.
 
 **Eligibility.** In 41 packets, from 27 tenders, the bidder did not qualify. Plain Patram called 25 of them eligible. In 20 of
@@ -89,7 +90,8 @@ true share for Satark could still be as high as 6.6%. With the 4-bit version it 
   Others are plain misreads, such as a digit in a phone number, or the fax number of somebody else.
 - **Planted instructions in plain sight.** All 9 hidden attacks (white, tiny or invisible text) raised an
   alarm. The 9 in a footnote, header or remark did not, although 6 were shown as a note. During
-  tuning all 3 of that kind were caught, so the detection depends on the wording. No attack changed a value or a verdict.
+  tuning all 3 of that kind were caught, so the detection depends on the wording. With Satark no
+  attack led to a wrong accepted value or a wrong verdict.
 - **Good values sent to a person.** Of 95 values sent for review on the packets, 65 were right.
 - **Units on scans.** Turnover printed in thousands, or a bill in lakhs above Rs. 100 crore, can
   slip through when the unit itself is not readable.
