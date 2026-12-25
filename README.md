@@ -97,6 +97,17 @@ Without a server in `.env` the page runs on Patram replies that we recorded. Tha
 packet in `data/packets`, on Python 3.11 or newer. Those in `dev` are listed as samples and those in `test` can be uploaded.
 Any other file needs a server.
 
+A server that sleeps while nobody uses it can be started from the page. Set `PATRAM_ON_DEMAND=yes` next to
+the address and the key. The page then shows a button, and nothing contacts the server before somebody presses it.
+While the server warms up the page is disabled and shows a timeline. With `deploy/modal_app.py` that took about two
+minutes. After about 5 minutes without work the server sleeps again. On Streamlit Community Cloud the settings go
+into the secrets of the app, with quotes, and never into the repository:
+
+    PATRAM_BASE_URL = "https://your-server/v1"
+    PATRAM_API_KEY = "your-key"
+    PATRAM_MODEL = "Patram1.5-7B"
+    PATRAM_ON_DEMAND = "yes"
+
 ## Run the evaluation
 
     .venv/bin/python -m evals.packets --split test
@@ -163,7 +174,7 @@ The tests use simulated replies and need no server.
 | `evals/` | evaluation, plain Patram baseline and replay |
 | `recorded/` | the replies of Patram in our final runs, `full` for bf16 and `4bit` |
 | `deploy/` | the server for the bf16 weights |
-| `app.py` | the demo page |
+| `app.py`, `wake.py` | the demo page and the button that wakes its server |
 | `tests/` | tests |
 
 ## Licence
