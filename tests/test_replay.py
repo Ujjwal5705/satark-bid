@@ -45,7 +45,6 @@ def test_an_unfinished_run_is_not_recorded(tmp_path):
 def test_the_replay_says_when_the_numbers_changed(tmp_path, monkeypatch, capsys, silent, code):
     replay.save("packets-dev", live_client(tmp_path), report(), tmp_path)
     monkeypatch.setattr(replay, "FOLDER", tmp_path)
-    monkeypatch.setattr(replay, "replay", lambda name, plain=replay.replay: plain(name, tmp_path))
     monkeypatch.setattr(replay, "evaluate", lambda name, client: (report(silent), lambda r: None))
     if code:
         with pytest.raises(SystemExit) as stop:
@@ -72,9 +71,18 @@ def test_a_run_asked_for_by_name_may_not_be_skipped(tmp_path, monkeypatch):
     (tmp_path / "cord-test.jsonl").write_text("{}")
     monkeypatch.setattr(replay, "FOLDER", tmp_path)
 
-    def missing(name):
+    def missing(name, folder):
         raise SystemExit("data is missing")
     monkeypatch.setattr(replay, "replay", missing)
     replay.main([])
     with pytest.raises(SystemExit):
         replay.main(["cord-test"])
+
+
+def test_another_folder_can_be_replayed(tmp_path, monkeypatch, capsys):
+    replay.save("packets-dev", live_client(tmp_path), report(), tmp_path / "other")
+    monkeypatch.setattr(replay, "evaluate", lambda name, client: (report(), lambda r: None))
+    with pytest.raises(SystemExit):
+        replay.main(["packets-dev", "--folder", str(tmp_path / "empty")])
+    replay.main(["--folder", str(tmp_path / "other")])
+    assert "same numbers" in capsys.readouterr().out

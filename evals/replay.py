@@ -2,6 +2,7 @@
 
     python -m evals.replay                 every recording in the repository
     python -m evals.replay cord-test       one of them
+    python -m evals.replay --folder recorded/4bit   the runs on the 4-bit version
     python -m evals.replay --save cord-test   make a recording after a live run
 
 A recording holds the replies of Patram and the headline numbers of the run. The
@@ -18,7 +19,7 @@ from pathlib import Path
 from evals import packets, public
 from satark.client import CacheMiss, PatramClient, load_env
 
-FOLDER = Path("recorded")
+FOLDER = Path("recorded/full")
 RUNS = ("packets-dev", "packets-test", "cord-test", "funsd-test")
 
 
@@ -38,7 +39,7 @@ def headline(report):
     return json.loads(json.dumps({**numbers, "single answers": hashlib.sha256(answers.encode()).hexdigest()}))
 
 
-def save(name, client, report, folder=FOLDER):
+def save(name, client, report, folder):
     unit = "packets" if "packets_run" in report else "pages"
     done, expected = report[f"{unit}_run"], report[f"{unit}_expected"]
     if done != expected:
@@ -64,7 +65,7 @@ def unpack(path, folder):
     return PatramClient(model=first["model"], cache_dir=folder, offline=True), first["headline"]
 
 
-def replay(name, folder=FOLDER):
+def replay(name, folder):
     """Return True when the numbers are the same as in the recorded run."""
     with tempfile.TemporaryDirectory() as tmp:
         client, before = unpack(folder / f"{name}.jsonl", tmp)
@@ -81,6 +82,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="evals.replay")
     ap.add_argument("run", nargs="*", help=f"one or more of {', '.join(RUNS)}")
     ap.add_argument("--save", action="store_true", help="record a finished run instead of repeating one")
+    ap.add_argument("--folder", type=Path, default=FOLDER, help="where the recordings are (default %(default)s)")
     args = ap.parse_args(argv)
     unknown = [n for n in args.run if n not in RUNS]
     if unknown:
@@ -92,18 +94,18 @@ def main(argv=None):
                 raise SystemExit("The replies on FUNSD repeat its text, and its licence does not let us share that")
             client = PatramClient(offline=True)
             report, _ = evaluate(name, client)
-            print("Saved", save(name, client, report))
+            print("Saved", save(name, client, report, args.folder))
         return
-    names = args.run or [n for n in RUNS if (FOLDER / f"{n}.jsonl").exists()]
+    names = args.run or [n for n in RUNS if (args.folder / f"{n}.jsonl").exists()]
     if not names:
-        raise SystemExit(f"There are no recordings in {FOLDER}")
+        raise SystemExit(f"There are no recordings in {args.folder}")
     results = {}
     for name in names:
-        if not (FOLDER / f"{name}.jsonl").exists():
+        if not (args.folder / f"{name}.jsonl").exists():
             raise SystemExit(f"There is no recording of {name}")
         print(f"\n=== {name}")
         try:
-            results[name] = "same" if replay(name) else "DIFFERENT"
+            results[name] = "same" if replay(name, args.folder) else "DIFFERENT"
         except CacheMiss as e:
             results[name] = f"DIFFERENT, {e}"
         except SystemExit as e:
