@@ -64,6 +64,17 @@ def test_a_cut_stream_is_retried_and_never_cached(tmp_path, monkeypatch):
     assert not list((tmp_path / "b").glob("*.json"))
 
 
+def test_a_reply_the_server_gave_up_on_is_retried_and_never_cached(tmp_path, monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    given_up = (200, OK[1].replace('"stop"', '"abort"'))
+    client, seen = make(tmp_path, [given_up, OK])
+    assert client.ask("q").text == "42" and len(seen) == 2
+    client, _ = make(tmp_path / "b", [given_up])
+    with pytest.raises(ModelError):
+        client.ask("q")
+    assert not list((tmp_path / "b").glob("*.json"))
+
+
 def test_a_timeout_is_never_sent_again(tmp_path):
     seen = []
 

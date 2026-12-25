@@ -163,7 +163,7 @@ class PatramClient:
             for choice in chunk.get("choices", []):
                 text.append(choice.get("delta", {}).get("content") or "")
                 finish = choice.get("finish_reason") or finish
-        if finish is None:
+        if finish in (None, "abort", "error"):
             # a cut connection must not look like a short answer
             raise httpx.ReadError("stream ended early")
         return "".join(text), finish
