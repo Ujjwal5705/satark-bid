@@ -2,28 +2,38 @@
 
 Without a model server the page runs on the replies of Patram that were recorded
 on our own packets. That works for the packets in data/packets and for nothing else.
+With PATRAM_ON_DEMAND=yes the server may sleep, and a button on the page wakes it.
 
 Text from a document or from the model is shown with st.text, st.code or
 st.dataframe only. The other calls read markdown, so they get our own words.
 """
 
 import hashlib
+import io
 import logging
 import os
 import tempfile
 from pathlib import Path
 
+import pymupdf
 import streamlit as st
+from PIL import Image
 
 from evals.replay import FOLDER, unpack
 from satark import view
-from satark.client import CacheMiss, ModelError, load_env
+from satark.client import CacheMiss, ModelError, PatramClient, load_env
 from satark.engine import ABSTAIN, ACCEPT, REVIEW
 from satark.pdf import BadFile
 from satark.reader import Reader
+from wake import FAILED, READY, WARMING, Server
 
 BOX = {"YES": st.success, "NO": st.error, None: st.warning}
 RECORDED = Path(__file__).resolve().parent / FOLDER
+# seconds after the click, taken from the log of the server
+USUAL = 120
+STEPS = ((0, "A GPU machine starts on Modal"), (55, "Patram 1.5 is loaded onto the GPU"),
+         (65, "The server gets ready for the first page"), (USUAL, "You can check your own packet"))
+MOST_PAGES, MOST_PIXELS = 12, 40_000_000    # for the public page, a packet has 4 or 5 pages
 
 
 @st.cache_resource(show_spinner=False)
@@ -40,38 +50,158 @@ def has_server():
     return bool(os.environ.get("PATRAM_BASE_URL"))
 
 
-def choose(server):
+def may_sleep():
+    """Any value but a clear no counts, since without the button a check would wake the server by itself."""
+    try:
+        if st.secrets.get("PATRAM_ON_DEMAND") is True:    # Streamlit does not hand on true or false
+            return True
+    except FileNotFoundError:
+        pass
+    return os.environ.get("PATRAM_ON_DEMAND", "").strip().lower() not in ("", "0", "no", "false", "off")
+
+
+@st.cache_resource(show_spinner=False)
+def _server(url, key):
+    return Server(url, key)
+
+
+def sleeper():
+    """The server that sleeps while nobody uses it, shared by all visitors."""
+    return _server(os.environ["PATRAM_BASE_URL"], os.environ.get("PATRAM_API_KEY", ""))
+
+
+def clock(seconds):
+    return f"{seconds // 60}:{seconds % 60:02d}"
+
+
+@st.fragment(run_every=1)
+def wait_for_server():
+    """Show the time and open the page again as soon as the server is ready."""
+    if sleeper().status() != WARMING:
+        st.rerun(scope="app")
+    waited = sleeper().waited()
+    st.warning("**The Patram server is being warmed up, please wait.** The page is disabled until the server is "
+               f"ready, usually about {USUAL // 60} minutes after the click. Then it opens by itself.")
+    left = USUAL - waited
+    st.progress(min(waited / USUAL, 0.97), text=f"{clock(waited)} since the click, " + (
+        f"about {clock(left)} left" if left > 0 else "this start takes longer than usual, please keep waiting"))
+    now = max(n for n, (begin, _) in enumerate(STEPS[:-1]) if begin <= waited)
+    lines = [f"{clock(begin)} &nbsp; {what}" for begin, what in STEPS]
+    lines[now] = f"**{lines[now]}** (about here)"
+    st.markdown("Usual timeline\n\n" + "\n".join(f"- {line}" for line in lines))
+
+
+def show_server(waiting):
+    """Say how the sleeping server is doing. Return True when it can read."""
+    if waiting:
+        wait_for_server()
+        return False
+    status = sleeper().status()
+    if status == READY:
+        st.success("**The Patram server is ready.** You can check your own tender packet now, which takes 1 to 2 "
+                   "minutes. Samples are read live as well. After about 5 minutes without work the server goes back "
+                   "to sleep. Files are sent to our server on Modal, so please do not upload confidential papers.")
+        return True
+    if status == FAILED:
+        st.error("The Patram server did not start. You can try again, or use the sample packets.")
+    st.info("The Patram server is asleep to save cost. The sample packets work right away, with replies of "
+            "Patram 1.5 in bf16 that we recorded. All of them are generated, and every name and amount in them is "
+            "invented. To check your own tender packet, start the server first. It is ready about "
+            f"{USUAL // 60} minutes after the click.")
+    st.button("Start the Patram server", on_click=sleeper().start, key="wake")
+    return False
+
+
+def small_enough(data):
+    """Look at the size of a file before anything is drawn. A tiny file can ask for a huge picture."""
+    def picture(width, height):
+        if width * height > MOST_PIXELS or height > 4 * width:
+            raise BadFile("This demo reads pages of a normal size only")
+
+    try:
+        doc = pymupdf.open(stream=data)
+        if doc.needs_pass:
+            return
+        if doc.page_count > MOST_PAGES:
+            raise BadFile(f"This demo reads packets of up to {MOST_PAGES} pages")
+        if not doc.is_pdf:
+            with Image.open(io.BytesIO(data)) as image:
+                picture(*image.size)
+            return
+        for page in doc:
+            picture(page.rect.width, page.rect.height)
+            for found in page.get_images(full=True):
+                if found[2] * found[3] > MOST_PIXELS:
+                    raise BadFile("This demo reads pages of a normal size only")
+    except BadFile:
+        raise
+    except Image.DecompressionBombError:
+        raise BadFile("This demo reads pages of a normal size only") from None
+    except Exception:
+        # the real check says what is wrong with a broken file
+        return
+
+
+def fresh_reader():
+    """Asks the server and keeps nothing after the check, since strangers may upload their papers."""
+    folder = tempfile.TemporaryDirectory(prefix="satark-")
+    reader = Reader(PatramClient(cache_dir=folder.name))
+    reader.folder = folder    # deleted together with the reader
+    return reader
+
+
+def choose(server, waiting=False):
     """Return (name, bytes) of the chosen packet, or None."""
     source = st.radio("Packet", ["Upload a file", "Use a sample"], index=0 if server else 1,
-                      horizontal=True, key="source")
+                      horizontal=True, key="source", disabled=waiting)
     if source == "Upload a file":
-        up = st.file_uploader("Bid packet as PDF or image", key="upload",
+        up = st.file_uploader("Bid packet as PDF or image", key="upload", disabled=waiting,
                               type=["pdf", "png", "jpg", "jpeg", "webp", "tif", "tiff", "bmp"])
         return (up.name, up.getvalue()) if up else None
     known = view.samples()
     if not known:
         st.info("There are no sample packets on this computer. Create them with: python -m bench.cases")
         return None
-    name = st.selectbox("Sample packet", list(known), key="sample")
+    name = st.selectbox("Sample packet", list(known), key="sample", disabled=waiting)
     return name, known[name].read_bytes()
 
 
-def run(data, offline, server):
+def reader_for(offline, server, on_demand):
+    if not server or (on_demand and offline):
+        return recorded_reader()
+    return fresh_reader() if on_demand else view.make_reader(offline)
+
+
+def run(data, offline, server, on_demand=False):
     """Show each step while the model works. Return a Result or None."""
+    live = on_demand and server and not offline
     with st.status("Checking the packet", expanded=True) as status:
         def notify(line):
             status.update(label=line)
             status.text(line)
+            if live:
+                sleeper().touch()
 
         try:
-            result = view.check(data, view.make_reader(offline) if server else recorded_reader(), notify)
+            if on_demand or not server:
+                small_enough(data)
+            result = view.check(data, reader_for(offline, server, on_demand), notify)
+            if live and (result.unread or result.partly):
+                sleeper().lost()
         except BadFile as e:
             problem = f"Cannot open this file. {e}."
         except ModelError as e:
             problem = view.explain(e)
-            if isinstance(e, CacheMiss) and not server:
+            if live:
+                sleeper().lost()
+                problem = "The Patram server stopped answering. Reload the page and start the server again."
+            if isinstance(e, CacheMiss) and (not server or on_demand):
                 problem = ("There are no recorded replies for this file. Without a Patram server this page "
                            "can only check the packets of our own tests.")
+                if on_demand:
+                    problem = ("There are no recorded replies for this file. " +
+                               ("Turn off 'Use recorded replies only' to ask Patram." if server else
+                                "Press 'Start the Patram server' above, then check it again."))
         except Exception:
             # the trace goes to the terminal, it may name the server
             logging.exception("The check stopped")
@@ -184,17 +314,25 @@ def main():
     st.title("Satark")
     st.write("Reads a bid packet with Patram 1.5 and shows which parts need your eyes.")
     server = has_server()
-    if not server:
+    on_demand = server and may_sleep()
+    # the same for everybody, so a reload during the start does not open the page too early
+    waiting = on_demand and sleeper().status() == WARMING
+    if on_demand:
+        server = show_server(waiting)
+    if not server and not on_demand:
         st.info("No Patram server is connected. This page uses replies of Patram 1.5 in bf16 that we "
                 "recorded on our own packets. The checks and the decisions are worked out again each time. All packets are generated, "
                 "and every name and amount in them is invented.")
-    chosen = choose(server)
+    chosen = choose(server and not on_demand, waiting)
     offline = server and st.checkbox(
         "Use recorded replies only", key="offline",
         help="Nothing is sent to the model. Works only for packets that were checked before.")
+    if waiting:
+        st.button("Check this packet", type="primary", disabled=True, key="go")
+        return
     if st.button("Check this packet", type="primary", disabled=chosen is None, key="go"):
         st.session_state.pop("result", None)
-        result = run(chosen[1], offline, server)
+        result = run(chosen[1], offline, server, on_demand)
         if result:
             st.session_state.result = (hashlib.sha256(chosen[1]).digest(), result)
     if chosen is None or "result" not in st.session_state:

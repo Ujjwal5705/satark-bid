@@ -7,3 +7,4 @@ gatherUsageStats = false
 [server]
 # do not ask for an email in the terminal at the first start
 showEmailPrompt = false
+maxUploadSize = 25
