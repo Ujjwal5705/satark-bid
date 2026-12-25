@@ -226,7 +226,9 @@ def add_up(reply):
         fits = [o for o in options if None not in (sub, total) and abs(sub + o[1] - total) <= slack]
         rate, b.gst = (fits or options)[0]
         if None not in (sub, rate):
-            b.tax = abs(sub * rate / 100 - b.gst) <= slack
+            # CGST and SGST are rounded on their own, two halves of .50 add a whole rupee
+            parts = [(rate, b.gst)] if whole else [(r, v) for _, r, v in split]
+            b.tax = all(abs(sub * r / 100 - v) <= slack for r, v in parts)
         if any(abs(v - b.gst) > slack for _, v in options):
             b.tax = False  # GST and its CGST and SGST parts are both printed and differ
         if None not in (sub, total):

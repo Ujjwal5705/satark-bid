@@ -435,3 +435,11 @@ def test_the_turnover_is_no_emd_even_when_a_corrigendum_changes_it(kinds):
 def test_a_unit_we_cannot_read_is_not_taken_from_the_net_worth():
     rows = ["Net worth (Rs. in Crore) 1.20", "Turnover (Rs. Lakhs)", "Average 33.00"]
     check({"avg_turnover": REVIEW}, first=certificate("30.00", "33.00", "36.00", "33.00"), printed={"certificate": rows})
+
+
+@pytest.mark.parametrize("cgst, status", [("5,001", ACCEPT), ("5,003", REVIEW)])
+def test_two_halves_of_gst_are_rounded_on_their_own(cgst, status):
+    bill = {"ITEM": [["20", "10,001", "2,00,020"]], "SUBTOTAL": "2,00,020", "TOTAL": "2,10,022",
+            "TAX": [["CGST", "2.5%", cgst], ["SGST", "2.5%", "5,001"]]}
+    form = {"PRICE": "Rs. 2,10,022", "WORDS": "Rupees Two Lakh Ten Thousand Twenty Two Only"}
+    check({"gst_amount": status, "grand_total": status}, first={"boq": bill, "bid_form": form})
