@@ -71,8 +71,8 @@ work for a person.
 
 Zero on 75 packets does not mean zero everywhere. The 4-bit run let three wrong tender numbers through, and on
 public forms, where there are no sums to check, about one accepted value in eleven is still wrong with either
-version. Planted instructions in plain sight raised no alarm in the final test, although none of them changed a
-value. The [write-up](docs/writeup.md) goes through the failures.
+version. Planted instructions in plain sight raised no alarm in the final test, although none of them led to a wrong
+accepted value. The [write-up](docs/writeup.md) goes through the failures.
 
 ## Setup
 
@@ -88,12 +88,13 @@ one Modal GPU, the way we ran them. The commands and the two secrets it needs ar
 
     .venv/bin/python -m satark packet.pdf --json report.json
 
-Or use the demo page, which shows the row behind every value that needs a person:
+Or use the demo page, which shows the page behind every value that needs a person and marks the row when it
+can be found:
 
     .venv/bin/streamlit run app.py
 
 Without a server in `.env` the page runs on Patram replies that we recorded. That works for every
-packet in `data/packets`. Those in `dev` are listed as samples and those in `test` can be uploaded.
+packet in `data/packets`, on Python 3.11 or newer. Those in `dev` are listed as samples and those in `test` can be uploaded.
 Any other file needs a server.
 
 ## Run the evaluation
