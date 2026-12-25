@@ -79,7 +79,7 @@ accepted value. The [write-up](docs/writeup.md) goes through the failures.
     uv venv --python 3.12 .venv
     uv pip install --python .venv/bin/python -e ".[dev,eval,demo]"
 
-This is enough for the demo page and the replay. To read new documents, copy the settings with
+This is enough for the replay. For the demo page and new documents, copy the settings with
 `cp .env.example .env`. Point `.env` at any OpenAI compatible server that runs Patram 1.5. Leave `PATRAM_MODEL`
 empty to use the Patram model that the server lists. `deploy/modal_app.py` starts the official bf16 weights on
 one Modal GPU, the way we ran them. The commands and the two secrets it needs are described at the top of the file.
@@ -93,9 +93,10 @@ can be found:
 
     .venv/bin/streamlit run app.py
 
-Without a server in `.env` the page runs on Patram replies that we recorded. That works for every
-packet in `data/packets`, on Python 3.11 or newer. Those in `dev` are listed as samples and those in `test` can be uploaded.
-Any other file needs a server.
+Every check on this page is read live by the Patram server in `.env`, nothing is recorded and no reply is kept.
+The page offers three example packets with a preview and a note on what is in them, one in order, one with two
+mistakes and one with a hidden instruction. They are in `data/live` and not part of our tests. You can also
+upload your own. Without a server the page shows the packets but cannot check them. It needs Python 3.11 or newer.
 
 A server that sleeps while nobody uses it can be started from the page. Set `PATRAM_ON_DEMAND=yes` next to
 the address and the key. The page then shows a button, and nothing contacts the server before somebody presses it.
