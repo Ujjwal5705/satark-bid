@@ -27,6 +27,14 @@ def load(folder=RESULTS):
     return {name: json.loads((Path(folder) / f"{name}.json").read_text(encoding="utf-8")) for name, _ in SETS}
 
 
+def version(reports):
+    """Which weights gave these numbers, taken from the reports themselves."""
+    names = {"4-bit" if "4bit" in r["model"] else "bf16" for r in reports.values()}
+    if len(names) > 1:
+        raise SystemExit("These reports come from different versions of the model")
+    return names.pop()
+
+
 def plain_axes(ax, title):
     ax.set_title(title, loc="left", fontsize=10.5, color=INK, pad=24)
     ax.spines[["top", "right", "left"]].set_visible(False)
@@ -38,7 +46,7 @@ def plain_axes(ax, title):
 
 
 def bars(ax, reports):
-    plain_axes(ax, "Wrong values among accepted answers")
+    plain_axes(ax, f"Wrong values among accepted answers, {version(reports)}")
     for who, colour, name, shift in (("plain", ORANGE, "Plain Patram", -0.16), ("satark", BLUE, "Satark", 0.16)):
         rates = [100 * reports[key][who]["silent_errors"] / reports[key][who]["accepted"] for key, _ in SETS]
         spots = [i + shift for i in range(len(SETS))]
@@ -52,8 +60,9 @@ def bars(ax, reports):
               handlelength=0.9, handleheight=0.9, borderaxespad=0.1)
 
 
-def steps(ax, report):
-    plain_axes(ax, "Tender packets: errors against work for a person")
+def steps(ax, reports):
+    report = reports["packets_test"]
+    plain_axes(ax, f"Tender packets: errors against work for a person, {version(reports)}")
     dots = [("Plain Patram", report["plain"], ORANGE, (9, 0))]
     dots += [(name, step, BLUE, PLACES[name]) for name, step in report["steps"].items()]
     for name, step, colour, place in dots:
@@ -74,7 +83,7 @@ def main():
     plt.rcParams["font.family"] = ["Helvetica", "Arial", "DejaVu Sans"]
     fig, (left, right) = plt.subplots(1, 2, figsize=(10, 3.7), gridspec_kw={"wspace": 0.16})
     bars(left, reports)
-    steps(right, reports["packets_test"])
+    steps(right, reports)
     fig.savefig(TARGET, dpi=200, bbox_inches="tight", facecolor="white")
     print("Saved", TARGET)
 
