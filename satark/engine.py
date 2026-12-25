@@ -49,6 +49,9 @@ DATES = (r"\d{1,4}[-/. ]\w+[-/. ,]+\d{2,4}", r"\d{1,2} ?(?:st|nd|rd|th)[-/. ]*[a
 _MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
 DAY_AND_MONTH = re.compile(rf"\d ?(?:st|nd|rd|th)?\W*(?:day )?(?:of )?{_MONTH}\W+\d{{2}}|\b{_MONTH}\W*\d{{1,2}}(?:st|nd|rd|th)?\W+\d{{4}}", re.I)
 ISSUED = re.compile(r"\bdated\b|\bdate of (?:issue|publi)|\b(?:tender|nit|ref)\b[\w. ]*\bno\b", re.I)
+LAST_DATE = re.compile(r"\b(?:last|due|clos\w*|submi\w*|extend\w*|up ?to)\b", re.I)
+# words that turn a figure into another amount, such as 2% of Rs. 25,00,000
+OTHER_AMOUNT = re.compile(r"%|\bper ?cent|\bless\b(?! than)|\bexempt|\bnot\b(?! less)|\blater\b", re.I)
 AGAIN_HAS_CODE = ("notice", "corrigendum", "bid_form", "boq")
 CHANGEABLE = {"min_turnover": "TURNOVER", "due_date": "DUE", "emd_required": "EMD", "validity_required": "VALIDITY"}
 
@@ -420,6 +423,8 @@ class Engine:
         own = [t for t in texts if unit_note([t]) and re.search("turnover|average", t, re.I)]
         if not own and any(self._unread(i) for i in self._where(kind)):
             scale = None  # the note we see may belong to the net worth, and the right one was not readable
+        if any(UNIT.search(t) and not unit_note([t]) and re.search("turnover|average", t, re.I) for t in texts):
+            scale = None  # the row of the turnover names a unit in a form we cannot read
         if scale is None:
             f.doubt("the turnover is too small, the page may print figures in lakhs")
             return
@@ -440,8 +445,11 @@ class Engine:
             lines = (self.pages[f.page].visible_text or "").splitlines() + [t for _, t in self.strips.get(f.page, [])]
             if name == "avg_turnover" and need is not None and f.value < need and not lines and self.second_look:
                 lines = [t for _, t in self._rows(f.page)]  # this figure would reject the bidder
-            # a figure of this size is never in lakhs or crores, so such a note belongs to another line
-            if f.value < 10_000_000 and 1000 in {unit_note([t]) for t in lines}:
+            # a figure of this size is hardly ever in lakhs, so such a note belongs to another line,
+            # unless the row of the turnover has it. 1,25,000 in lakhs is a very large company
+            own = not re.search(r"rs|inr|\u20b9|rupee", str(f.raw), re.I) and any(
+                unit_note([t]) and re.search("turnover|average", t, re.I) for t in lines)
+            if f.value < 10_000_000 and (own or 1000 in {unit_note([t]) for t in lines}):
                 f.doubt("the page names a unit such as thousands, but the figure looks like rupees")
 
     def _neighbours(self, found):
@@ -458,6 +466,8 @@ class Engine:
                 key = KEYS[other]
                 reads = [reply.get(key) for reply in (self.reads[f.page], self.again.get(f.page, {}))]
                 taken = "second look" not in f.evidence and any(same_figure(f.raw, r) for r in reads)
+                # a corrigendum moves the turnover to another page, the wrong EMD stays on the notice
+                taken = taken or all(same_figure(f.raw, r) for r in reads)
                 if taken or (g.page == f.page and same_figure(f.raw, g.raw)):
                     f.doubt("the same figure is the answer to two questions")
 
@@ -475,7 +485,7 @@ class Engine:
                 ok = _shows_code(text, value)
             elif vtype == "date":
                 # the date of the notice itself is no last date
-                ok = value in _dates(text) and not ISSUED.search(text)
+                ok = value in _dates(text) and (not ISSUED.search(text) or bool(LAST_DATE.search(text)))
             else:
                 scale = _scale(self.doc.get(self.kinds[i], {}))
                 shown = AMOUNT.findall(text)
@@ -885,7 +895,7 @@ class Engine:
                     f.support("second look")
                 elif other is not None:
                     self._settle(f, other, raw, "two reads of the same page disagree")
-                elif f.value not in [tidy(v) for v in readings(raw)] and _values(raw, vtype) != {f.value}:
+                elif f.value not in [tidy(v) for v in readings(raw)] and (_values(raw, vtype) != {f.value} or OTHER_AMOUNT.search(raw)):
                     # the close-up only shows that the figure is on the page, not that it is this field,
                     # but another page may still prove a value that the second read did not find
                     if last or not is_missing(raw):

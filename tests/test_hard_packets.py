@@ -398,3 +398,40 @@ def test_an_unreadable_unit_is_not_taken_from_another_row(unit_row, status):
 
 def test_a_validity_of_a_few_days_is_a_lost_digit():
     check({"validity_required": REVIEW}, first={"notice": {"VALIDITY": "9 days"}})
+
+
+# --- patterns from the last review before the freeze
+
+@pytest.mark.parametrize("head", ["NIT No. 101", "Dated 01-06-2026"])
+def test_a_last_date_next_to_the_tender_number_is_not_replaced(head):
+    rows = [head + " Last date for bids 06-07-2026", "Opening of bids 08-07-2026"]
+    for one, two in (("06-07-2026", "08-07-2026"), ("08-07-2026", "06-07-2026")):
+        check({"due_date": REVIEW}, first={"notice": {"DUE": one}}, second={"notice": {"DUE": two}}, printed={"notice": rows})
+
+
+@pytest.mark.parametrize("kind, key, name, short, full", [
+    ("notice", "EMD", "emd_required", "Rs. 25,00,000", "2% of Rs. 25,00,000"),
+    ("bid_form", "EMD_PAID", "emd_paid", "Rs. 50,000", "Exempted (MSE), EMD of Rs. 50,000 not paid")])
+def test_words_that_change_an_amount_go_to_a_person(kind, key, name, short, full):
+    found = check({name: REVIEW}, first={kind: {key: short}}, second={kind: {key: full}}, printed={kind: [full]})
+    assert verdict(found) == (None, REVIEW)
+
+
+def test_a_very_large_turnover_in_lakhs_does_not_reject_the_bidder():
+    rows = ["Turnover (Rs. in Lakhs)", "2023-24 1,20,000.00", "Average 1,25,000.00"]
+    figures = certificate("1,20,000.00", "1,25,000.00", "1,30,000.00", "1,25,000.00")
+    for text in (None, {"certificate": "\n".join(rows)}):
+        found = check({"avg_turnover": REVIEW}, first=figures, printed={"certificate": rows}, text=text)
+        assert verdict(found) == (None, REVIEW)
+
+
+@pytest.mark.parametrize("kinds", [FIVE, FIVE[:1] + FIVE[2:]])
+def test_the_turnover_is_no_emd_even_when_a_corrigendum_changes_it(kinds):
+    found = check({"emd_required": REVIEW}, kinds=kinds, first={"notice": {"EMD": "Rs. 20,00,000"}},
+                  printed={"notice": ["Minimum average turnover Rs. 20,00,000", "EMD Rs. 50,000"]})
+    assert verdict(found) == (None, REVIEW)
+
+
+def test_a_unit_we_cannot_read_is_not_taken_from_the_net_worth():
+    rows = ["Net worth (Rs. in Crore) 1.20", "Turnover (Rs. Lakhs)", "Average 33.00"]
+    check({"avg_turnover": REVIEW}, first=certificate("30.00", "33.00", "36.00", "33.00"), printed={"certificate": rows})
