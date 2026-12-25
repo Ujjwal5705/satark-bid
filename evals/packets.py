@@ -45,6 +45,9 @@ def one_packet(lab, folder, client):
     for step, options in STEPS.items():
         engine = Engine(Reader(client), **options)
         found = engine.run(pages)
+        if engine.failures:
+            # the engine goes on without the page, but a lost connection says nothing about Patram
+            raise ModelError("a page got no reply, the packet has to run again")
         steps[step] = _rows(found, common, engine.threshold)
     base, said, raw, usable = ask_baseline(client, pages)
     plain = [{**common(n), "value": base[n], "status": "ABSTAIN" if base[n] is None else "ACCEPT"} for n in FIELDS]
