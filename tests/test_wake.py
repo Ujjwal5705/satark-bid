@@ -190,7 +190,6 @@ def test_the_page_opens_again_when_the_server_is_ready(page):
     page.fake.state = READY
     page.run()
     assert "is ready" in page.success[0].value and not any(c.disabled for c in controls(page))
-    page.checkbox(key="offline").check().run()
     page.button(key="go").click().run()
     assert page.header[0].value == "Eligible" and page.fake.touched == 0
     page.fake.state = ASLEEP
@@ -206,15 +205,62 @@ def test_a_failed_start_is_said_and_can_be_repeated(page):
     assert not page.button(key="wake").disabled and not page.button(key="go").disabled
 
 
-def test_a_ready_server_is_asked_and_kept_awake(page):
-    page.fake.state = READY
+EXAMPLES = ("in_order.pdf", "two_mistakes.pdf", "hidden_instruction.pdf")
+
+
+def upload_side(page, state=READY):
+    page.fake.state = state
     page.run()
+    page.radio(key="source").set_value("Upload a file").run()
+    assert not page.exception
+    return [b.key for b in page.button if b.key in EXAMPLES]
+
+
+def test_the_boxes_come_with_the_server_and_there_is_no_checkbox(page):
+    assert page.radio(key="source").options == ["Upload a file", "Try a pre-recorded flow"]
+    assert upload_side(page, ASLEEP) == [] and page.file_uploader and not page.checkbox
+    assert upload_side(page) == list(EXAMPLES) and page.file_uploader and not page.checkbox
+    assert page.button(key="go").disabled
+
+
+def test_a_chosen_box_replaces_the_upload_until_it_is_undone(page):
+    upload_side(page)
+    page.button(key="two_mistakes.pdf").click().run()
+    assert not page.file_uploader and not page.button(key="go").disabled
+    page.button(key="in_order.pdf").click().run()
+    assert [page.button(key=k).label for k in EXAMPLES] == ["Chosen, undo", "Choose", "Choose"]
+    page.button(key="in_order.pdf").click().run()
+    assert page.file_uploader and page.button(key="go").disabled
+
+
+def test_a_chosen_box_is_read_live(page):
+    upload_side(page)
+    page.button(key="two_mistakes.pdf").click().run()
     page.button(key="go").click().run()
     assert page.fake.touched > 0 and not page.exception
     # the network is down in this test, so the button has to come back
     assert page.fake.state == ASLEEP
     page.run()
-    assert page.button(key="wake") and page.fake.starts == 0
+    assert page.button(key="wake") and page.button(key="go").disabled and page.fake.starts == 0
+
+
+def test_a_click_that_comes_after_the_server_fell_asleep_does_nothing(page):
+    upload_side(page)
+    page.button(key="in_order.pdf").click().run()
+    page.fake.state = ASLEEP
+    page.button(key="go").click().run()
+    assert not page.status and page.fake.touched == 0 and page.fake.starts == 0
+
+
+def test_the_recorded_flow_never_asks_the_server_and_its_answer_is_not_shown_as_live(page):
+    page.fake.state = READY
+    page.run()
+    page.button(key="go").click().run()
+    assert page.header[0].value == "Eligible" and page.fake.touched == 0
+    name = next(f for f in (ROOT / "data/packets/dev").glob("clean-digital-1900*.pdf"))
+    page.radio(key="source").set_value("Upload a file").run()
+    page.file_uploader(key="upload").upload("same.pdf", name.read_bytes(), "application/pdf").run()
+    assert not page.header
 
 
 def test_a_reload_during_the_start_stays_disabled(page):
