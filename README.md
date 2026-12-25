@@ -78,9 +78,9 @@ value. The [write-up](docs/writeup.md) goes through the failures.
 
     uv venv --python 3.12 .venv
     uv pip install --python .venv/bin/python -e ".[dev,eval,demo]"
-    cp .env.example .env
 
-Point `.env` at any OpenAI compatible server that runs Patram 1.5. Leave `PATRAM_MODEL`
+This is enough for the demo page and the replay. To read new documents, copy the settings with
+`cp .env.example .env`. Point `.env` at any OpenAI compatible server that runs Patram 1.5. Leave `PATRAM_MODEL`
 empty to use the Patram model that the server lists. `deploy/modal_app.py` starts the official bf16 weights on
 one Modal GPU, the way we ran them. The commands and the two secrets it needs are described at the top of the file.
 
@@ -92,7 +92,9 @@ Or use the demo page, which shows the row behind every value that needs a person
 
     .venv/bin/streamlit run app.py
 
-Sample packets are in `data/packets/dev`.
+Without a server in `.env` the page runs on the Patram replies we recorded in our final runs. That works
+for every packet in `data/packets`, the ones in `dev` are listed as samples and those in `test` can be uploaded.
+Any other file needs a server.
 
 ## Run the evaluation
 
