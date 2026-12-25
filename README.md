@@ -30,6 +30,29 @@ Each support adds to a score and a value needs 0.65 to be accepted. Two rules ma
 than the score. A contradiction always goes to a person, however high the score is. And a
 check that could not be completed never counts as a check that passed.
 
+## Results
+
+The code was tagged `frozen-for-test` and then run once on 75 packets that were kept apart. All
+numbers come from a 4-bit version of Patram 1.5.
+
+| Test | System | Wrong among accepted | Rate | Printed values accepted | Sent to a person |
+|---|---|---|---|---|---|
+| Tender packets, 75 | Plain Patram | 54 of 934 | 5.8% | 97.5% | 0% |
+| | **Satark** | **3 of 839** | **0.4%** | 90.2% | 11.9% |
+| CORD v2, 99 receipts | Plain Patram | 51 of 343 | 14.9% | 97.5% | 0% |
+| | **Satark** | **6 of 220** | **2.7%** | 68.1% | 35.9% |
+| FUNSD, 50 forms | Plain Patram | 36 of 200 | 18.0% | 97.4% | 0% |
+| | **Satark** | **15 of 176** | **8.5%** | 88.2% | 9.3% |
+
+![Results](docs/results.png)
+
+On the packets, plain Patram called 35 of 41 bidders eligible who were not. Satark gave a verdict
+on 55 of the 75 packets, all of them right, and left the other 20 to a person.
+
+It is not zero. All three wrong values on the packets are the same misread, `OEEER` for the office
+code `OEER`. Planted instructions in plain sight raised no alarm in the final test, although none of them
+changed a value. The [write-up](docs/writeup.md) goes through the failures.
+
 ## Setup
 
     uv venv --python 3.12 .venv
@@ -47,7 +70,7 @@ Or use the demo page, which shows the row behind every value that needs a person
 
     .venv/bin/streamlit run app.py
 
-Create sample packets for the demo with `.venv/bin/python -m bench.cases`.
+Sample packets are in `data/packets/dev`.
 
 ## Run the evaluation
 
@@ -61,6 +84,14 @@ with all pages and is told to answer null when a value is missing, unreadable, c
 anywhere in the packet or changed by hand. On CORD and FUNSD it is the first read of Satark taken
 at face value, with a prompt that asks for NOT FOUND when a value is blank, unreadable or not on
 the page. Replies are saved in `out/cache`, so a run that was interrupted continues where it stopped.
+
+## Repeat our numbers without a server
+
+    .venv/bin/python -m evals.replay
+
+This does all the work again from recorded Patram replies and says whether the numbers are the same.
+The packets are in the repository. For the receipts, the CORD v2 test file has to be downloaded first. FUNSD
+is left out because its licence does not let us share replies that repeat its text.
 
 ## The test packets
 
@@ -77,6 +108,9 @@ the final test. They cover five situations:
 | injection | white text, tiny text, invisible layer, planted footnote, header or remark |
 
 One page layout and the wording of the attacks appear only in the final test.
+
+The replay needs exactly the PDF files in `data/packets`. `python -m bench.cases` generates all of them again,
+with the same content but different bytes, so run it only in a separate copy.
 
 ## Public data
 
