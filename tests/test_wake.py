@@ -166,41 +166,36 @@ def controls(at):
     return [*at.radio, *at.selectbox, *at.button, *at.checkbox, *at.file_uploader]
 
 
-def test_opening_the_page_and_looking_at_the_packets_does_not_start_the_server(page):
-    assert "asleep" in page.info[0].value
-    for name in ("in_order.pdf", "two_mistakes.pdf", "hidden_instruction.pdf"):
-        page.button(key=name).click().run()
-        assert page.button(key="go").disabled and not page.exception
+def test_opening_the_page_and_checking_a_sample_does_not_start_the_server(page):
+    assert "asleep" in page.info[0].value and not page.checkbox
+    page.button(key="go").click().run()
+    assert page.header[0].value == "Eligible" and not page.exception
     assert page.fake.starts == 0 and page.fake.touched == 0
 
 
 def test_everything_is_disabled_while_the_server_warms_up(page):
-    page.button(key="in_order.pdf").click().run()
+    page.button(key="go").click().run()
     page.button(key="wake").click().run()
     assert page.fake.starts == 1 and not page.exception
     assert "being warmed up, please wait" in page.warning[0].value and "usually about 2 minutes" in page.warning[0].value
-    timeline = next(m.value for m in page.markdown if "Usual timeline" in m.value)
+    timeline = page.markdown[-1].value
     assert "**1:05 &nbsp; The server gets ready for the first page** (about here)" in timeline
-    assert "2:00 &nbsp; You can check a packet" in timeline
+    assert "2:00 &nbsp; You can check your own packet" in timeline
     assert controls(page) and all(c.disabled for c in controls(page))
     assert not page.header and "example.com" not in page.warning[0].value
 
 
 def test_the_page_opens_again_when_the_server_is_ready(page):
-    page.button(key="in_order.pdf").click().run()
     page.button(key="wake").click().run()
     page.fake.state = READY
     page.run()
     assert "is ready" in page.success[0].value and not any(c.disabled for c in controls(page))
-
-
-def test_a_click_that_comes_after_the_server_fell_asleep_does_nothing(page):
-    page.button(key="in_order.pdf").click().run()
-    page.fake.state = READY
-    page.run()
-    page.fake.state = ASLEEP
+    page.checkbox(key="offline").check().run()
     page.button(key="go").click().run()
-    assert not page.status and page.fake.touched == 0 and page.button(key="wake")
+    assert page.header[0].value == "Eligible" and page.fake.touched == 0
+    page.fake.state = ASLEEP
+    page.run()
+    assert page.button(key="wake") and page.header[0].value == "Eligible"
 
 
 def test_a_failed_start_is_said_and_can_be_repeated(page):
@@ -208,11 +203,10 @@ def test_a_failed_start_is_said_and_can_be_repeated(page):
     page.fake.state = FAILED
     page.run()
     assert "did not start" in page.error[0].value
-    assert not page.button(key="wake").disabled and page.button(key="go").disabled
+    assert not page.button(key="wake").disabled and not page.button(key="go").disabled
 
 
 def test_a_ready_server_is_asked_and_kept_awake(page):
-    page.button(key="in_order.pdf").click().run()
     page.fake.state = READY
     page.run()
     page.button(key="go").click().run()
@@ -259,13 +253,23 @@ def png(width, height):
 
 @pytest.mark.parametrize("name, data", [("tall.pdf", pdf(width=3, height=14400)), ("wide.png", png(7000, 7000)),
                                         ("tall.png", png(100, 5000)), ("long.pdf", pdf(13))])
-def test_huge_files_are_refused_before_anything_is_drawn(page, monkeypatch, name, data):
+@pytest.mark.parametrize("state", [ASLEEP, READY])
+def test_huge_files_are_refused_before_anything_is_drawn(page, monkeypatch, name, data, state):
     def draw(*args):
         raise AssertionError("the file was drawn")
     monkeypatch.setattr("satark.pdf._render", draw)
-    monkeypatch.setattr("pymupdf.Page.get_pixmap", draw)
-    page.fake.state = READY
+    page.fake.state = state
     page.run()
+    page.radio(key="source").set_value("Upload a file").run()
     page.file_uploader(key="upload").upload(name, data, "application/pdf").run()
     page.button(key="go").click().run()
     assert "This demo reads" in page.error[0].value
+
+
+def test_an_unknown_file_points_to_the_button(page):
+    doc = pymupdf.open()
+    doc.new_page().insert_text((50, 50), "hello")
+    page.radio(key="source").set_value("Upload a file").run()
+    page.file_uploader(key="upload").upload("new.pdf", doc.tobytes(), "application/pdf").run()
+    page.button(key="go").click().run()
+    assert "Start the Patram server" in page.error[0].value and page.fake.starts == 0
