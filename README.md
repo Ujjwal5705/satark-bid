@@ -92,8 +92,8 @@ Or use the demo page, which shows the row behind every value that needs a person
 
     .venv/bin/streamlit run app.py
 
-Without a server in `.env` the page runs on the Patram replies we recorded in our final runs. That works
-for every packet in `data/packets`, the ones in `dev` are listed as samples and those in `test` can be uploaded.
+Without a server in `.env` the page runs on Patram replies that we recorded. That works for every
+packet in `data/packets`. Those in `dev` are listed as samples and those in `test` can be uploaded.
 Any other file needs a server.
 
 ## Run the evaluation

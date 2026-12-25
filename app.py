@@ -1,7 +1,7 @@
 """Demo page: streamlit run app.py
 
 Without a model server the page runs on the replies of Patram that were recorded
-in our final runs. That works for the packets in data/packets and for nothing else.
+on our own packets. That works for the packets in data/packets and for nothing else.
 
 Text from a document or from the model is shown with st.text, st.code or
 st.dataframe only. The other calls read markdown, so they get our own words.
@@ -185,8 +185,8 @@ def main():
     st.write("Reads a bid packet with Patram 1.5 and shows which parts need your eyes.")
     server = has_server()
     if not server:
-        st.info("No Patram server is connected. This page uses the replies that Patram 1.5 in bf16 gave in our "
-                "final runs. The checks and the decisions are worked out again each time. All packets are generated, "
+        st.info("No Patram server is connected. This page uses replies of Patram 1.5 in bf16 that we "
+                "recorded on our own packets. The checks and the decisions are worked out again each time. All packets are generated, "
                 "and every name and amount in them is invented.")
     chosen = choose(server)
     offline = server and st.checkbox(
