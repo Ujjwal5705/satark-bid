@@ -94,12 +94,14 @@ can be found:
     .venv/bin/streamlit run app.py
 
 Without a server in `.env` the page runs on Patram replies that we recorded. That works for every
-packet in `data/packets`, on Python 3.11 or newer. Those in `dev` are listed as samples and those in `test` can be uploaded.
+packet in `data/packets`, on Python 3.11 or newer. Those in `dev` are listed
+under "Try a pre-recorded flow" and those in `test` can be uploaded.
 Any other file needs a server.
 
 A server that sleeps while nobody uses it can be started from the page. Set `PATRAM_ON_DEMAND=yes` next to
 the address and the key. The page then shows a button, and nothing contacts the server before somebody presses it.
-While the server warms up the page is disabled and shows a timeline. With `deploy/modal_app.py` that took about two
+While the server warms up the page is disabled and shows a timeline. Then "Upload a file" also offers three
+example packets from `data/live`, which are not part of our tests, and reads whatever is chosen there live. With `deploy/modal_app.py` that took about two
 minutes. After about 5 minutes without work the server sleeps again. On Streamlit Community Cloud the settings go
 into the secrets of the app, with quotes, and never into the repository:
 
