@@ -3,3 +3,7 @@ toolbarMode = "viewer"
 
 [browser]
 gatherUsageStats = false
+
+[server]
+# do not ask for an email in the terminal at the first start
+showEmailPrompt = false
