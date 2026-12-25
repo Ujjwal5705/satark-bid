@@ -4,6 +4,8 @@
     uvx modal deploy deploy/modal_app.py           start serving
     uvx modal app stop patram15                    stop serving
 
+The first request wakes the server. Without work for five minutes it goes back to sleep and costs nothing.
+
 It follows vllm_patch/launch_vllm.sh of the model repository: vLLM 0.30.0, bfloat16 and 32,768 tokens of
 context. Two Modal secrets are needed. huggingface-secret holds HF_TOKEN for an account that accepted the
 terms of the model, and patram-server-key holds VLLM_API_KEY, the key that clients have to send.
