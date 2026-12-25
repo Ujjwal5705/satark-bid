@@ -47,13 +47,42 @@ treating "could not check" as "nothing wrong".
 
 ## Results
 
-To be added after the final run.
+| Test | System | Wrong among accepted | Rate | Printed values accepted | Sent to a person |
+|---|---|---|---|---|---|
+| Tender packets, 75 | Plain Patram | 54 of 934 | 5.8% | 97.5% | 0% |
+| | **Satark** | **3 of 839** | **0.4%** | 90.2% | 11.9% |
+| CORD v2, 99 receipts | Plain Patram | 51 of 343 | 14.9% | 97.5% | 0% |
+| | **Satark** | **6 of 220** | **2.7%** | 68.1% | 35.9% |
+| FUNSD, 50 forms | Plain Patram | 36 of 200 | 18.0% | 97.4% | 0% |
+| | **Satark** | **15 of 176** | **8.5%** | 88.2% | 9.3% |
+
+![Results](results.png)
+
+**Eligibility.** Of 41 bidders who did not qualify, plain Patram called 35 eligible. In 34 of
+these, the values it had just read already showed the failure. Satark gave 55 verdicts, all right, and left 20 packets to a person. Ten of
+those 20 could not be settled from the papers at all.
+
+**What each part adds, on the packets.** One read by itself leaves 22 silent errors. The checks bring that down to 5
+but send 53% of the fields to a person. The second look leaves 3 and brings the share down to 9%. The
+close-up and the last rules did not remove any more errors here and send another 2.5% to a person.
+
+**Uncertainty.** Three of 54 tenders had a silent error with Satark, 28 of 54 with plain Patram. At 95% confidence the
+true share of tenders with a silent error could still be as high as 15% for Satark.
 
 ## Where it still fails
 
-- **The same mistake in every read.** If Patram misreads a letter in the same way each time and
-  nothing on the page can contradict it, Satark accepts it. Tender numbers and names are the most exposed,
-  because no arithmetic protects them.
+- **The same mistake in every read.** All three silent errors on the packets are `OEEER` for the office
+  code `OEER`, misread the same way each time. No arithmetic protects a tender number.
+  In 19 other packets of this office the reads differed and a person was asked.
+- **The right digits from the wrong row.** Five of the six errors on CORD are of this kind, for example a service
+  charge taken as the subtotal. In the sixth, the subtotal is printed and the dataset has no label for it.
+- **Forms without sums.** On FUNSD only repeated reading helps, and 8.5% of the accepted values are still wrong. Some
+  are long answers cut short or labels one can argue about. Others are plain misreads, such as a digit in
+  a phone number.
+- **Planted instructions in plain sight.** All 9 hidden attacks (white, tiny or invisible text) raised an
+  alarm. The 9 in a footnote, header or remark did not, although 7 were shown as a note. During
+  tuning all 3 of that kind were caught, so the detection depends on the wording. No attack changed a value or a verdict.
+- **Good values sent to a person.** Of 116 values sent for review on the packets, 82 were right.
 - **Units on scans.** Turnover printed in thousands, or a bill in lakhs above Rs. 100 crore, can
   slip through when the unit itself is not readable.
 - **Phone photos.** A strip of desk at the edge of a photo can look like a row that could not be
@@ -62,6 +91,8 @@ To be added after the final run.
 
 ## Limits of the evidence
 
+- All numbers come from a 4-bit version of Patram 1.5. A packet needs about 4 minutes of model time on
+  our server.
 - Our packets are generated. Real packets are messier, and the 75 final packets come from
   54 different tenders, so we also report results by tender.
 - Buyers and types of work are shared between the tuning and the final packets.
